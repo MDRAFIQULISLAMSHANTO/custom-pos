@@ -20,7 +20,8 @@ test("a count is scanned, submitted and approved into a stock adjustment", async
     .then(() => true)
     .catch(() => false);
   if (!openedNewCount) {
-    await page.getByRole("link").filter({ hasText: /Count #\d+/ }).first().click();
+    // By address, not text: the phone card says "Count #1", the tablet table just "1".
+    await page.locator('main a[href^="/stock-count/"]').filter({ visible: true }).first().click();
     await page.waitForURL(/\/stock-count\/[0-9a-f-]{36}/);
   }
 

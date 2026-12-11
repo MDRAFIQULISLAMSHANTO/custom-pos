@@ -49,7 +49,7 @@ configurable* is not.
 Both were closed on 6 Dec 2026 (§3). What follows is the audit as written, kept
 because it is the evidence the work was scoped from.
 
-**(a) Bangla is 5% done.** *(Now 911 of 911 keys in both locales.)* This is the largest single gap between the stories
+**(a) Bangla is 5% done.** *(Now 1,127 of 1,127 keys in both locales, enforced by `src/lib/messages.test.ts`.)* This is the largest single gap between the stories
 and the app.
 
 | Locale | Keys | Namespaces |
@@ -111,12 +111,12 @@ the status column says what has since changed (§3).
 | G4 | **Carton ↔ piece** | A trader buys 100 cartons of 24 and sells pieces. We have `unit` as a label only, no pack size, so purchase and sale quantities can't be in different units. | M | Open |
 | G5 | **Landed cost** | Van fare and C&F go into product cost at Hishab. Our `unit_cost_paisa` is the bill price only, so margins are overstated by transport. | M | Open |
 | G6 | **Opening balances** | No way to carry over an existing paper khata for shops or customers at go-live. The pilot gate needs this. | S | Done |
-| G7 | **Where your money is** | We record payment *methods* but hold no account balances. Cash in hand per shop, bKash, Nagad, Rocket, bank — each with a balance and statement. | M | Open |
+| G7 | **Where your money is** | We record payment *methods* but hold no account balances. Cash in hand per shop, bKash, Nagad, Rocket, bank — each with a balance and statement. | M | Done — Accounting: balance per journal (cash, bKash, Nagad, Rocket, bank) and the day book |
 | G8 | **CSV / Excel export** | Reports print to A4 and PDF. Nothing downloads as data. | S | Open |
 | G9 | **Reorder by selling pace** | Our alert is a fixed level per product. Hishab uses 30-day pace × lead time + safety stock, and says how much to order. | S | Open |
 | G10 | **Dead stock report** | Money tied up in what hasn't sold. We have fast/slow products but not value-at-rest. | S | Open |
 | G11 | **Batch and expiry** | Relevant for the FMCG we carry (milk powder, saline, formula). Earliest-expiry-first, block expired, write-off. Touches the stock ledger, so it is a schema change to a finished phase. | L | Open |
-| G12 | **Needs-attention feed** | One ranked list on the dashboard: overdue dues, expiring batches, unconfirmed invoices, open shortages. We scatter these across screens. | S | Open |
+| G12 | **Needs-attention feed** | One ranked list on the dashboard: overdue dues, expiring batches, unconfirmed invoices, open shortages. We scatter these across screens. | S | Done — "Needs attention" on both dashboards, most urgent first |
 | G13 | **Tap-to-call** | `tel:` links on dues lists. Trivial, and it is how collection actually happens. | XS | Done |
 | G14 | **Quotations and delivery challans** | Partial deliveries to shops have no challan; there is no quote → invoice path. | M | Open |
 | G15 | **Attachments** | Photo or PDF of the supplier's bill against a purchase. | S | Open |
@@ -142,7 +142,7 @@ reconcile; a general ledger would be rework, not new capability).
 The client picked three tranches. All are done; typecheck, lint, 19 unit, 64 db
 and 92 e2e tests pass, and the e2e suite is idempotent across consecutive runs.
 
-**Bangla.** 24 namespaces, 911 of 911 keys in both locales, zero missing or
+**Bangla.** 28 namespaces, 1,127 of 1,127 keys in both locales, zero missing or
 extra. Terminology unified against the pre-existing stubs: ক্রেতা, চালান, নগদ,
 হিসাব. Money formatting, digits and dates stay as R8 pins them (`৳1,00,000.00`,
 Western digits) — switching to Bangla digits would contradict R8 and is a client
@@ -185,7 +185,7 @@ offers the names already on the books. D11 holds: an own-business shop's
 supplier books stay its own unless `depot_visibility_own_business` says
 otherwise.
 
-Not built, and not asked for: G4, G5, G7–G12, G14, G15. Customer-side dues
+Not built, and not asked for: G4, G5, G8–G11, G14, G15. Customer-side dues
 ageing is also still open — only the shop side and the supplier side were built.
 
 ---

@@ -53,5 +53,9 @@
   "filterShelf": "ছাঁকুন",
   "shelfEmpty": "স্টকে মিল পাওয়া যায়নি।",
   "giftLines": "{count, plural, one {#টি উপহার} other {#টি উপহার}}",
-  "cartLabel": "বিলের পণ্য"
+  "cartLabel": "বিলের পণ্য",
+  "orderPanel": "অর্ডার",
+  "productsPanel": "পণ্য",
+  "methodsTitle": "পেমেন্টের মাধ্যম",
+  "cashCoversRest": "অন্য মাধ্যমে যতটুকু দেওয়া হয়নি, সেটুকু নগদে।"
 }

@@ -376,10 +376,10 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
               <li key={i.id}>
                 <Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-5">
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium">#{i.invoice_no} · {i.shops?.name}</span>
-                    <span className="text-xs text-muted-foreground">{formatDate(i.created_at)}</span>
+                    <span className="truncate text-sm font-medium">{i.shops?.name}</span>
+                    <span className="text-xs text-muted-foreground">#{i.invoice_no} · {formatDate(i.created_at)}</span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex shrink-0 flex-col items-end gap-1">
                     <Money paisa={i.total_paisa} className="text-sm font-semibold" />
                     <StatusBadge status={i.status} />
                   </span>

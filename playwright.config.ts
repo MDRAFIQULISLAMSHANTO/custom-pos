@@ -6,6 +6,10 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
+  // Against a hosted Supabase project in another region, a sign-in through
+  // the real form (lockout check, sign-in, context, redirect, first render)
+  // can take longer than Playwright's default 5s on `next dev`.
+  expect: { timeout: 15_000 },
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: "http://localhost:3000",

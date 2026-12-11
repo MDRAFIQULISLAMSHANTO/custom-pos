@@ -49,7 +49,7 @@ export function SplitBar({
   const sum = slices.reduce((a, s) => a + Math.max(s.value, 0), 0);
 
   return (
-    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("card-surface flex flex-col p-4 md:p-5", className)}>
+    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("card-surface @container flex flex-col p-4 md:p-5", className)}>
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id={id ? `${id}-title` : undefined} className="text-section-title">{title}</h2>
@@ -74,7 +74,9 @@ export function SplitBar({
         </div>
       )}
 
-      <dl className="mt-4 grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
+      {/* Two columns only when the card itself is wide: inside a third of a
+          tablet row the labels would truncate ("Card / …"). */}
+      <dl className="mt-4 grid gap-x-6 gap-y-3.5 @md:grid-cols-2">
         {slices.map((s, i) => (
           <div key={s.key} className="flex min-w-0 items-start gap-2.5">
             <span aria-hidden className={cn("mt-0.5 h-9 w-[3px] shrink-0 rounded-full", FILL[i % FILL.length])} />

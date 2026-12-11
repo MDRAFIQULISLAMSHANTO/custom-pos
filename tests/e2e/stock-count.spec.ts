@@ -12,17 +12,27 @@ test("a count is scanned, submitted and approved into a stock adjustment", async
   await signIn(page, "depot");
   await page.goto(`/stock-count?shop=${SONAPUR}`);
 
-  // Starting a count navigates straight to it. If one is already open from an
-  // earlier run, the RPC refuses, so open the newest count from the list.
+  // Starting a count navigates straight to it. If one is already in progress
+  // from an earlier run, the RPC refuses with a toast. Wait for whichever
+  // happens, not for a fixed time: against a hosted database the start can
+  // take longer than any guess, and a guess that runs out early opens an old,
+  // closed count from the list.
+  const countUrl = /\/stock-count\/[0-9a-f-]{36}/;
   await page.getByRole("button", { name: "Start a count" }).click();
-  const openedNewCount = await page
-    .waitForURL(/\/stock-count\/[0-9a-f-]{36}/, { timeout: 5000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!openedNewCount) {
+  const outcome = await Promise.race([
+    page.waitForURL(countUrl, { timeout: 30_000 }).then(() => "opened" as const, () => null),
+    page
+      .getByText("A stock count is already in progress for this shop.")
+      .waitFor({ timeout: 30_000 })
+      .then(() => "refused" as const, () => null),
+  ]);
+  expect(outcome).not.toBeNull();
+  if (outcome === "refused") {
+    // The count in progress is the newest: no other can start while it is open.
     // By address, not text: the phone card says "Count #1", the tablet table just "1".
+    await page.reload();
     await page.locator('main a[href^="/stock-count/"]').filter({ visible: true }).first().click();
-    await page.waitForURL(/\/stock-count\/[0-9a-f-]{36}/);
+    await page.waitForURL(countUrl);
   }
 
   // isVisible() does not wait, so let the count render before asking whether

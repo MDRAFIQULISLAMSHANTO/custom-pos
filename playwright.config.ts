@@ -10,6 +10,9 @@ export default defineConfig({
   // the real form (lockout check, sign-in, context, redirect, first render)
   // can take longer than Playwright's default 5s on `next dev`.
   expect: { timeout: 15_000 },
+  // A test that signs in and then follows a few redirects can need more than
+  // the default 30s on that setup, even though each step is within 15s.
+  timeout: 60_000,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: "http://localhost:3000",

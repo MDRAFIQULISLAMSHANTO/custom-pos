@@ -25,11 +25,18 @@ test("the day book lists today's cash sale", async ({ page, browser }) => {
   const saved = await page.getByText(/Bill #\d+ saved/).textContent();
   const bill = saved!.match(/#(\d+)/)![1];
 
-  const admin = await (await browser.newContext()).newPage();
-  await signIn(admin, "sonapur");
-  await admin.goto("/accounting/day-book");
-  await expect(admin.getByText(`Sale · Bill #${bill}`).filter({ visible: true })).toBeVisible();
-  await noHorizontalScroll(admin);
+  // Close it when done: a context left open keeps the admin's session
+  // heartbeating into later tests that sign the same admin in.
+  const context = await browser.newContext();
+  try {
+    const admin = await context.newPage();
+    await signIn(admin, "sonapur");
+    await admin.goto("/accounting/day-book");
+    await expect(admin.getByText(`Sale · Bill #${bill}`).filter({ visible: true })).toBeVisible();
+    await noHorizontalScroll(admin);
+  } finally {
+    await context.close();
+  }
 });
 
 test("staff have no accounting app", async ({ page }) => {

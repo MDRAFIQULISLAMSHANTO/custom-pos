@@ -71,7 +71,9 @@ export async function logout(reason?: string) {
   const store = await cookies();
   const sessionId = store.get(SESSION_COOKIE)?.value;
   if (sessionId) await supabase.rpc("end_session", { p_session_id: sessionId });
-  await supabase.auth.signOut();
+  // This device only. The default scope is global: a device signed out
+  // because the same user signed in elsewhere would end that new sign-in too.
+  await supabase.auth.signOut({ scope: "local" });
   store.delete(SESSION_COOKIE);
   redirect(reason ? `/login?reason=${encodeURIComponent(reason)}` : "/login");
 }

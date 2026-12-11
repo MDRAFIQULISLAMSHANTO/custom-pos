@@ -53,7 +53,7 @@
     "goLive": "Go live",
     "goLiveTitle": "Go live?",
     "goLiveBody": "This removes all demo data and turns the demo tools off for good.",
-    "goLivePassword": "Your own login stays.",
+    "goLivePassword": "Your own login stays. Any other depot admin session is signed out, and the approval PIN is cleared so you set a new one.",
     "goLiveHint": "Before you go live, change your password above: the demo password is public, so going live is blocked until you do.",
     "typeToConfirm": "Type {word} to confirm",
     "working": "Working… this takes a few seconds.",

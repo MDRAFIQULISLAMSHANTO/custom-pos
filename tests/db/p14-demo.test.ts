@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { as, fails, forgetSessions, ok, service, USERS } from "./helpers";
+import { as, fails, forgetSessions, ok, service, signIn, USERS } from "./helpers";
 
 // Demo data lives in Settings: the depot admin can load, remove or reset the
 // whole demo world while demo_mode is on, and "go live" turns it off for good.
@@ -16,11 +16,13 @@ const count = async (table: string) => {
 
 describe("demo data", () => {
   afterAll(async () => {
-    // Leave the stack as every other test expects it: demo on, demo loaded.
+    // Leave the stack as every other test expects it: demo on, demo loaded,
+    // the depot admin back on the seeded password and PIN.
     await service().auth.admin.updateUserById(USERS.depotAdmin.id, { password: USERS.depotAdmin.password });
     await ok(service().rpc("svc_set_demo_mode", { p_on: true }));
     const status = await ok<Status>((await as("depotAdmin")).rpc("demo_status"));
     if (status.shops === 0) await ok((await as("depotAdmin")).rpc("demo_load"));
+    await ok((await as("depotAdmin")).rpc("set_approval_pin", { p_pin: "111111" }));
     forgetSessions();
   });
 
@@ -67,9 +69,16 @@ describe("demo data", () => {
 
   it("after go live, demo tools refuse", async () => {
     await service().auth.admin.updateUserById(USERS.depotAdmin.id, { password: "A-real-password-9" });
-    // The depot admin's session survives go-live; only the shops' logins go.
+    // A second session, as if someone had signed in with the published password earlier.
+    const elsewhere = await signIn(USERS.depotAdmin.email, "A-real-password-9");
+    // The caller's own session survives go-live; the shops' logins and every
+    // other depot admin session go.
     const live = await ok<Status>((await as("depotAdmin")).rpc("go_live"));
     expect(live).toMatchObject({ demo_mode: false, shops: 0, products: 0 });
+    expect((await elsewhere.auth.refreshSession()).error).not.toBeNull();
+    // The seeded approval PIN (111111) is public too, so it is cleared.
+    const { data: pins } = await service().from("profiles").select("approval_pin_hash").eq("role", "depot_admin");
+    expect((pins ?? []).every((p) => p.approval_pin_hash === null)).toBe(true);
     await fails((await as("depotAdmin")).rpc("demo_reset"), "DEMO_MODE_OFF");
     await fails((await as("depotAdmin")).rpc("demo_load"), "DEMO_MODE_OFF");
   });

@@ -1,12 +1,12 @@
 import {
-  BarChart3, BookOpen, Boxes, ClipboardCheck, FileText, LayoutDashboard, Package, PackageX,
+  BarChart3, BookOpen, LayoutGrid, Boxes, ClipboardCheck, FileText, LayoutDashboard, Package, PackageX,
   ReceiptText, ScanBarcode, Settings, ShoppingCart, Store, Truck, Undo2, UserCog, Users, Wallet, Banknote,
   type LucideIcon,
 } from "lucide-react";
 import type { AppContext, Role, ShopType } from "./types";
 
 export type NavKey =
-  | "dashboard" | "sell" | "sales" | "customers" | "cash" | "products" | "purchases" | "stock"
+  | "apps" | "dashboard" | "sell" | "sales" | "customers" | "cash" | "products" | "purchases" | "stock"
   | "invoices" | "returns" | "damaged" | "stockCount" | "ledger" | "expenses" | "staff" | "shops"
   | "suppliers"
   | "reports" | "settings";
@@ -29,6 +29,8 @@ export type NavItem = {
 
 const ITEMS: NavItem[] = [
   { href: "/dashboard", key: "dashboard", icon: LayoutDashboard, group: "home", roles: ["depot_admin", "shop_admin"] },
+
+  { href: "/apps", key: "apps", icon: LayoutGrid, group: "home", roles: ["depot_admin", "shop_admin", "staff"] },
 
   { href: "/sell", key: "sell", icon: ScanBarcode, group: "counter", roles: ["shop_admin", "staff"] },
   { href: "/sales", key: "sales", icon: ReceiptText, group: "counter", roles: ["shop_admin", "staff"] },

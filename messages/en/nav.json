@@ -1,4 +1,6 @@
 {
+  "apps": "Apps",
+  "appsDescription": "Everything you can do, in one place.",
   "dashboard": "Dashboard",
   "sell": "Sell",
   "sales": "Sales",
@@ -19,12 +21,14 @@
   "reports": "Reports",
   "settings": "Settings",
   "groups": {
+    "home": "Start",
     "counter": "Counter",
     "stock": "Stock",
     "deliveries": "Deliveries",
     "buying": "Buying",
     "money": "Money",
-    "manage": "Manage"
+    "manage": "Manage",
+    "admin": "Admin"
   },
   "menu": "Menu",
   "primary": "Start selling"

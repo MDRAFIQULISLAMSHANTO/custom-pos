@@ -1085,6 +1085,9 @@ isOneToOne: false
               "customer_id": string,"due_paisa": number
             }[]
                            },
+"dashboard_sales":
+{ Args: { "p_from": string,"p_group"?: string,"p_shop_id": string,"p_to": string }; Returns: Json
+                           },
 "decide_customer_return":
 { Args: { "p_approve": boolean,"p_note"?: string,"p_return_id": string }; Returns: undefined
                            },

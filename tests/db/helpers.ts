@@ -29,15 +29,19 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /**
  * A real signed-in session, exactly like the app uses. A hosted project allows
  * about 30 sign-ins per 5 minutes from one address; when that is reached this
- * waits for the window to pass rather than failing the test.
+ * waits for the window to pass rather than failing the test. A dropped
+ * connection ("fetch failed") is retried a few times too: it is the network,
+ * not the code under test.
  */
 export async function signIn(email: string, password: string): Promise<SupabaseClient> {
   for (let attempt = 0; ; attempt++) {
     const client = anonClient();
     const { error } = await client.auth.signInWithPassword({ email, password });
     if (!error) return client;
-    if (!/rate limit/i.test(error.message) || attempt >= 12) throw new Error(`sign in ${email}: ${error.message}`);
-    await sleep(30_000);
+    const limited = /rate limit/i.test(error.message);
+    const dropped = /fetch failed/i.test(error.message) && attempt < 3;
+    if ((!limited && !dropped) || attempt >= 12) throw new Error(`sign in ${email}: ${error.message}`);
+    await sleep(limited ? 30_000 : 5_000);
   }
 }
 

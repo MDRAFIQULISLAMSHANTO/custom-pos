@@ -24,6 +24,9 @@ test("a count is scanned, submitted and approved into a stock adjustment", async
     await page.waitForURL(/\/stock-count\/[0-9a-f-]{36}/);
   }
 
+  // isVisible() does not wait, so let the count render before asking whether
+  // it is still open for scanning.
+  await expect(page.getByRole("heading", { level: 1, name: /Count #\d+/ })).toBeVisible();
   const scan = page.getByLabel("Scan a barcode (adds 1)");
   if (await scan.isVisible().catch(() => false)) {
     await scan.fill(SOYBEAN_1L);

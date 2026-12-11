@@ -16,6 +16,27 @@ To start again from clean demo data at any time: `npm run db:reset`.
 
 On a tablet or phone on the same Wi-Fi, open `http://<your-mac's-IP>:3000`.
 
+### Against a hosted Supabase project instead of Docker
+
+Put the project's keys in `.env.local` (never commit it):
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_SECRET_KEY=sb_secret_...
+```
+
+Apply every file in `supabase/migrations/` in order (`npx supabase db push`
+with the project linked, or `psql` against the session pooler), then run
+`select private.demo_seed();` once (it also creates the depot admin). After
+that the depot admin can remove, reload or reset it from **Settings → Demo
+data**. `npm run dev` then works as above.
+
+A hosted project allows about 30 sign-ins per 5 minutes from one address.
+The test helpers reuse sessions and wait out the limit, so a full
+`test:db` or `test:e2e` run is slower against a hosted project, not
+flaky. Run the two one after the other, never at the same time.
+
 ## 2. Logins
 
 Every admin password is `Admin@1234`. Every staff PIN is `123456`, except
@@ -91,6 +112,7 @@ data** until they press **Go live**.
 ## 3. Journeys to try
 
 **Depot (admin@moonstar.test)**
+0. Dashboard: key figures against the period before, sales by day (arrow keys walk the bars), sales by shop, payment methods, top products, shops at a glance with a Record payment button on each row, and what needs attention. Change the period or the shop at the top; every figure links to the screen behind it.
 1. Products: add a product, edit prices, import a CSV (Products → Import CSV → download the template), print barcode labels.
 2. Purchases → New purchase: buy stock from the company. Stock → check saleable went up; open a product to see every movement.
 3. Invoices → New invoice: send stock to Sonapur. Try more than the depot has: it is blocked.
@@ -136,3 +158,20 @@ npm run test:e2e    # browser tests at 360px phone and 10" tablet sizes
 
 Receipts open in a new tab sized for 80mm thermal paper and call print automatically. On the Android tablet, use Chrome's
 print dialog with the thermal printer's print service. Invoices, ledgers, statements and reports print on A4 or save as PDF.
+
+## 6. Deploying and going live
+
+The app deploys to Vercel from `main`. The Vercel project needs three
+environment variables: `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`.
+
+While the demo is loaded, anyone who reads this file can sign in. Before the
+client uses it for real:
+
+1. Sign in as `admin@moonstar.test` → **Settings → Your password**. Go live
+   refuses while the demo password `Admin@1234` is still set.
+2. **Settings → Demo data → Go live** (type `GO LIVE`). This removes every demo
+   shop, user, product and sale, signs every depot admin out, clears the
+   approval PIN, and turns the demo tools off for good.
+3. Sign in again with the new password, set a new approval PIN in Settings,
+   then open the real shops under **Shops**.

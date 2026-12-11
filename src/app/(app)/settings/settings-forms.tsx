@@ -81,12 +81,16 @@ export function PasswordForm() {
       onSubmit={async (e) => {
         e.preventDefault();
         setSaving(true);
-        const { error } = await supabaseBrowser().auth.updateUser({ password: next });
-        setSaving(false);
+        const auth = supabaseBrowser().auth;
+        const { error } = await auth.updateUser({ password: next });
         if (error) {
+          setSaving(false);
           toast.error(t("passwordFailed"));
           return;
         }
+        // Anyone signed in elsewhere with the old password is signed out.
+        await auth.signOut({ scope: "others" });
+        setSaving(false);
         toast.success(t("passwordSaved"));
         setNext("");
         setAgain("");

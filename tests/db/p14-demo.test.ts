@@ -19,6 +19,7 @@ describe("demo data", () => {
     // Leave the stack as every other test expects it: demo on, demo loaded,
     // the depot admin back on the seeded password and PIN.
     await service().auth.admin.updateUserById(USERS.depotAdmin.id, { password: USERS.depotAdmin.password });
+    forgetSessions();
     await ok(service().rpc("svc_set_demo_mode", { p_on: true }));
     const status = await ok<Status>((await as("depotAdmin")).rpc("demo_status"));
     if (status.shops === 0) await ok((await as("depotAdmin")).rpc("demo_load"));
@@ -67,23 +68,30 @@ describe("demo data", () => {
     await fails((await as("depotAdmin")).rpc("go_live"), "DEMO_PASSWORD_IN_USE");
   });
 
-  it("after go live, demo tools refuse", async () => {
-    await service().auth.admin.updateUserById(USERS.depotAdmin.id, { password: "A-real-password-9" });
+  it("go live ends every depot admin session, and demo tools refuse after it", async () => {
+    const password = "A-real-password-9";
+    await service().auth.admin.updateUserById(USERS.depotAdmin.id, { password });
     // A second session, as if someone had signed in with the published password earlier.
-    const elsewhere = await signIn(USERS.depotAdmin.email, "A-real-password-9");
-    // The caller's own session survives go-live; the shops' logins and every
-    // other depot admin session go.
-    const live = await ok<Status>((await as("depotAdmin")).rpc("go_live"));
+    const elsewhere = await signIn(USERS.depotAdmin.email, password);
+    const caller = await as("depotAdmin");
+    const live = await ok<Status>(caller.rpc("go_live"));
     expect(live).toMatchObject({ demo_mode: false, shops: 0, products: 0 });
+
+    // Every depot admin signs in again, the caller included: any of those
+    // sessions could have been opened with the published password.
     expect((await elsewhere.auth.refreshSession()).error).not.toBeNull();
+    await fails(caller.rpc("get_my_context"), "NOT_PERMITTED");
+    forgetSessions();
+
     // The seeded approval PIN (111111) is public too, so it is cleared.
     const { data: pins } = await service().from("profiles").select("approval_pin_hash").eq("role", "depot_admin");
     expect((pins ?? []).every((p) => p.approval_pin_hash === null)).toBe(true);
-    await fails((await as("depotAdmin")).rpc("demo_reset"), "DEMO_MODE_OFF");
-    await fails((await as("depotAdmin")).rpc("demo_load"), "DEMO_MODE_OFF");
-  });
 
-  it("demo mode cannot be switched back on from the rules screen", async () => {
-    await fails((await as("depotAdmin")).rpc("set_business_rule", { p_key: "demo_mode", p_shop_id: null, p_value: true }), "NOT_PERMITTED");
+    const again = await signIn(USERS.depotAdmin.email, password);
+    await ok(again.rpc("get_my_context"));
+    await fails(again.rpc("demo_reset"), "DEMO_MODE_OFF");
+    await fails(again.rpc("demo_load"), "DEMO_MODE_OFF");
+    // Nor can the rules screen switch demo mode back on.
+    await fails(again.rpc("set_business_rule", { p_key: "demo_mode", p_shop_id: null, p_value: true }), "NOT_PERMITTED");
   });
 });

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { DatabaseZap, RotateCcw, Rocket, Trash2 } from "lucide-react";
 import { useRpc } from "@/hooks/use-rpc";
+import { supabaseBrowser } from "@/lib/supabase/client";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -64,8 +65,14 @@ export function DemoData({ status }: { status: DemoStatus }) {
 
   const onRun = async (action: Action) => {
     setBusy(action);
-    await run(action, {}, { success: t(`done.${action}`) });
+    const live = action === "go_live";
+    const { error } = await run(action, {}, { success: t(`done.${action}`), refresh: !live });
     setBusy(null);
+    // Go-live ends every depot admin session, this one included.
+    if (live && !error) {
+      await supabaseBrowser().auth.signOut({ scope: "local" });
+      window.location.assign("/login?reason=signed_out");
+    }
   };
 
   if (!status.demo_mode) {

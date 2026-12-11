@@ -72,7 +72,7 @@ export function PaymentSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={isMobile ? "bottom" : "right"} className="flex max-h-[92dvh] flex-col gap-0 rounded-t-3xl p-0 sm:max-w-md md:rounded-none">
+      <SheetContent side={isMobile ? "bottom" : "right"} className="flex max-h-[92dvh] flex-col gap-0 rounded-t-3xl p-0 sm:max-w-md md:h-dvh md:max-h-none md:rounded-none data-[side=right]:md:max-w-3xl">
         <SheetHeader className="border-b px-5 py-4">
           <SheetTitle className="flex items-baseline justify-between font-display">
             <span>{t("payTitle")}</span>
@@ -80,6 +80,21 @@ export function PaymentSheet({
           </SheetTitle>
         </SheetHeader>
 
+        {/* Tablet: Odoo-style, methods as tiles on the left, what is being paid on the right. */}
+        <div className="flex min-h-0 flex-1 md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+        <div role="group" aria-label={t("methodsTitle")} className="hidden md:flex md:flex-col md:gap-2 md:overflow-y-auto md:border-r md:bg-surface md:p-4">
+          <span className="field-label">{t("methodsTitle")}</span>
+          <p className="text-xs text-muted-foreground">{t("cashCoversRest")}</p>
+          {OTHER_METHODS.map((m) => {
+            const added = others.some((o) => o.method === m);
+            return (
+              <Button key={m} type="button" variant="outline" size="xl" className={added ? "justify-start border-primary bg-primary-soft" : "justify-start"} disabled={added || (m === "due" && !customer)} onClick={() => addMethod(m)}>
+                {tc(`paymentMethod.${m}`)}
+              </Button>
+            );
+          })}
+          {!customer && <p className="text-xs text-muted-foreground">{t("dueNeedsCustomer")}</p>}
+        </div>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
           {others.map((o, i) => (
             <div key={`${o.method}-${i}`} className="flex flex-col gap-2 rounded-xl border p-3">
@@ -129,7 +144,7 @@ export function PaymentSheet({
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="self-start"><Plus /> {t("addMethod")}</Button>
+              <Button variant="outline" className="self-start md:hidden"><Plus /> {t("addMethod")}</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               {OTHER_METHODS.filter((m) => !others.some((o) => o.method === m)).map((m) => (
@@ -139,6 +154,7 @@ export function PaymentSheet({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+        </div>
         </div>
 
         <SheetFooter className="gap-3 border-t px-5 py-4">

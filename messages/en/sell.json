@@ -55,5 +55,7 @@
   "giftLines": "{count, plural, one {# gift item} other {# gift items}}",
   "cartLabel": "Bill items",
   "orderPanel": "Order",
-  "productsPanel": "Products"
+  "productsPanel": "Products",
+  "methodsTitle": "Payment methods",
+  "cashCoversRest": "Cash covers whatever the other methods do not."
 }

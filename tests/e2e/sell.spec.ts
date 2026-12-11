@@ -61,3 +61,19 @@ test("on a tablet the product grid sits beside the order and a tap adds a line",
   await expect(cart(page).getByRole("listitem")).toHaveCount(1);
   await noHorizontalScroll(page);
 });
+
+test("on a tablet the payment step is a wide panel with payment methods as tiles", async ({ page }, info) => {
+  test.skip(info.project.name !== "tablet-10in", "tablet layout");
+  await openCounter(page, "sonapur", "rahim", "123456");
+  const scan = page.getByLabel("Barcode");
+  await scan.fill(SOYBEAN_1L);
+  await scan.press("Enter");
+  await page.getByRole("button", { name: /Charge ৳/ }).first().click();
+  const panel = page.getByRole("dialog");
+  const methods = panel.getByRole("group", { name: "Payment methods" });
+  await expect(methods.getByRole("button", { name: "bKash" })).toBeVisible();
+  const box = await panel.boundingBox();
+  expect(box && box.width >= 700, "payment panel is wide on a tablet").toBe(true);
+  await methods.getByRole("button", { name: "bKash" }).click();
+  await expect(panel.getByLabel("Reference")).toBeVisible();
+});

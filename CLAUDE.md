@@ -77,7 +77,7 @@ Roles are `depot_admin | shop_admin | staff`. Staff sign in with shop code + use
 - Any RPC removing saleable stock first takes a per-shop-product row lock via `private.lock_stock`.
 - Multi-line documents take items as `jsonb` arrays normalised by `private.json_items`.
 - Document numbers come from `private.next_no` over `private.doc_counters`.
-- `supabase/seed/` (01_auth, 02_data) creates the demo shops, users and products that both `test:db` and `test:e2e` rely on; `npm run db:reset` applies migrations and seed together.
+- The demo world (shops, users, products, a month of sales) that both `test:db` and `test:e2e` rely on is `private.demo_seed()` in `20261211000200_demo_data.sql`; `supabase/seed/demo.sql` calls it, and `npm run db:reset` applies migrations and seed together. The depot admin can load, remove or reset it from Settings while the `demo_mode` rule is true; `go_live` turns that off for good. To change demo data, add a migration that replaces `private.demo_seed()`.
 
 **Never edit a migration that has already been applied. Add a new one.** After a schema change run `npm run db:types` to regenerate `src/lib/database.types.ts`.
 

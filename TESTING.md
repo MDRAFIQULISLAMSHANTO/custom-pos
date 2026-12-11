@@ -80,8 +80,13 @@ Each shop is given a reorder level of 20 of its own. The global default is
 100, which is the depot's number — it holds hundreds of each line — and left
 unchanged it makes every product a shop stocks read as low.
 
-The seed is three files: `supabase/seed/01_auth.sql` (users), `02_data.sql`
-(the working shops) and `03_states.sql` (everything above).
+All of it is one function, `private.demo_seed()` (migration
+`20261211000200_demo_data.sql`), which `supabase/seed/demo.sql` calls. On top
+of the states above it adds the full depot catalogue (61 lines from three
+companies), seven regular customers at each working shop, and 30 days of
+sales in every payment method, so charts and the day book have a month to
+show. The depot admin can reload, remove or reset it from **Settings → Demo
+data** until they press **Go live**.
 
 ## 3. Journeys to try
 

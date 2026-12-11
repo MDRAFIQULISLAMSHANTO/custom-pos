@@ -1091,6 +1091,18 @@ isOneToOne: false
 "decide_stock_count":
 { Args: { "p_approve": boolean,"p_count_id": string,"p_note"?: string }; Returns: undefined
                            },
+"demo_load":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"demo_remove":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"demo_reset":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"demo_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "depot_overview":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
@@ -1103,6 +1115,9 @@ isOneToOne: false
             }[]
                            },
 "get_my_context":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"go_live":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "heartbeat":
@@ -1330,6 +1345,9 @@ isOneToOne: false
                            },
 "svc_record_login":
 { Args: { "p_login": string,"p_succeeded": boolean }; Returns: undefined
+                           },
+"svc_set_demo_mode":
+{ Args: { "p_on": boolean }; Returns: undefined
                            },
 "svc_shop_scoped_tables":
 { Args: Record<PropertyKey, never>; Returns: {

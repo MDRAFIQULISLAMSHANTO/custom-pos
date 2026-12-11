@@ -17,8 +17,9 @@ export default defineConfig({
           environment: "node",
           setupFiles: ["tests/db/setup.ts"],
           fileParallelism: false,
-          testTimeout: 30000,
-          hookTimeout: 60000,
+          // Long enough to wait out the hosted Auth sign-in limit (helpers.signIn).
+          testTimeout: 420_000,
+          hookTimeout: 420_000,
         },
       },
     ],

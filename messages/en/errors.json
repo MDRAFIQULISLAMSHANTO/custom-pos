@@ -46,5 +46,7 @@
   "UNKNOWN": "Something went wrong. Try again.",
   "ALREADY_PAUSED": "This shop's subscription is already paused.",
   "NOT_PAUSED": "This shop's subscription is not paused.",
-  "SHOP_PAUSED": "This shop is paused. Start its subscription again before making changes."
+  "SHOP_PAUSED": "This shop is paused. Start its subscription again before making changes.",
+  "DEMO_MODE_OFF": "The business is live. Demo tools are switched off, so real data can never be reset.",
+  "DEMO_NOT_EMPTY": "There is already data here. Remove it first, or use Reset."
 }

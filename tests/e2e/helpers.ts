@@ -41,7 +41,7 @@ export async function noHorizontalScroll(page: Page) {
   expect(overflow, `scrollWidth ${scrollWidth} exceeds viewport ${viewport}`).toBeLessThanOrEqual(1);
 }
 
-/** Seeded shop admins all share this password (supabase/seed/01_auth.sql). */
+/** Seeded shop admins all share this password (private.demo_seed, migration 20261211000200_demo_data.sql). */
 export const ADMIN_PASSWORD = "Admin@1234";
 
 export const SHOP_ADMIN = {

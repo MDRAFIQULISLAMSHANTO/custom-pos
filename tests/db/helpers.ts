@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import fs from "node:fs";
+import path from "node:path";
 import { expect } from "vitest";
 
 const URL = () => process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -21,16 +23,62 @@ export function service(): SupabaseClient {
   return createClient(URL(), process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-/** A real signed-in session, exactly like the app uses. */
+const anonClient = () => createClient(URL(), PUBLISHABLE(), { auth: { persistSession: false, autoRefreshToken: false } });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * A real signed-in session, exactly like the app uses. A hosted project allows
+ * about 30 sign-ins per 5 minutes from one address; when that is reached this
+ * waits for the window to pass rather than failing the test.
+ */
 export async function signIn(email: string, password: string): Promise<SupabaseClient> {
-  const client = createClient(URL(), PUBLISHABLE(), { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error) throw new Error(`sign in ${email}: ${error.message}`);
+  for (let attempt = 0; ; attempt++) {
+    const client = anonClient();
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (!error) return client;
+    if (!/rate limit/i.test(error.message) || attempt >= 12) throw new Error(`sign in ${email}: ${error.message}`);
+    await sleep(30_000);
+  }
+}
+
+// The seeded users' sessions are reused across files and runs (they are never
+// revoked by a test), so a full run signs each of them in about once an hour.
+const SESSIONS = path.join("node_modules", ".cache", "moonstar-db-sessions.json");
+type Saved = Record<string, { access_token: string; refresh_token: string; expires_at: number }>;
+const readSaved = (): Saved => { try { return JSON.parse(fs.readFileSync(SESSIONS, "utf8")) as Saved; } catch { return {}; } };
+const seeded = new Map<string, Promise<SupabaseClient>>();
+
+async function seededClient(user: keyof typeof USERS): Promise<SupabaseClient> {
+  const saved = readSaved()[user];
+  if (saved && saved.expires_at * 1000 > Date.now() + 10 * 60_000) {
+    const client = anonClient();
+    const { error } = await client.auth.setSession(saved);
+    if (!error) return client;
+  }
+  const client = await signIn(USERS[user].email, USERS[user].password);
+  const { data } = await client.auth.getSession();
+  if (data.session) {
+    const { access_token, refresh_token, expires_at = 0 } = data.session;
+    fs.mkdirSync(path.dirname(SESSIONS), { recursive: true });
+    fs.writeFileSync(SESSIONS, JSON.stringify({ ...readSaved(), [user]: { access_token, refresh_token, expires_at } }));
+  }
   return client;
 }
 
 export function as(user: keyof typeof USERS) {
-  return signIn(USERS[user].email, USERS[user].password);
+  let client = seeded.get(user);
+  if (!client) {
+    client = seededClient(user);
+    client.catch(() => seeded.delete(user));
+    seeded.set(user, client);
+  }
+  return client;
+}
+
+/** Drops every cached seeded session: the demo tools delete and recreate those logins. */
+export function forgetSessions() {
+  seeded.clear();
+  fs.rmSync(SESSIONS, { force: true });
 }
 
 let counter = 0;

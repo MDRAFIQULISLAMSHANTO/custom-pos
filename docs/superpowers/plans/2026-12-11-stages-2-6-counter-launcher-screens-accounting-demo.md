@@ -209,3 +209,15 @@ Copy (fixed): title "Demo data". A status line, either "Demo mode is on: the sys
 - [ ] `npm run typecheck; npm run lint; npm run test; npx vitest run --project db; npx playwright test`. Ledger the results, with the pre-existing hosted-DB timeouts listed separately against the baseline run.
 - [ ] Update `TESTING.md` (hosted setup, demo tools) and BUILD_PLAN §6 if it tracks phases.
 - [ ] Push the branch and tell the owner it is ready for the Vercel deploy. The env vars needed are `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`.
+
+## Stage 7: Admin dashboard (added by the user mid-run)
+
+Request: "a dynamic, smart, advanced, connected dashboard for admin, like an Odoo ERP dashboard. Can perform actions from there easily. Make the graphs, KPIs and all things standard."
+
+Design (ruled inline; the user asked for the whole system without review stops):
+- **Dynamic:** one filter strip drives everything below it — period (presets incl. new "Last 30 days", the default) and, for the depot, shop. URL params `from`, `to`, `shop`, so a view is linkable.
+- **KPI row:** six linked tiles, each with change against the previous period of equal length. Depot: sales to shops, collected from shops, shop counter sales, counter gross profit, due from shops (now, with the over-60-days part), depot stock value. Shop admin: sales, bills, gross profit, customer dues, due to depot, expenses.
+- **Charts (dataviz method; `--chart-1…5` replaced with the validated reference categorical slots 1–5):** sales by day (one series, one axis, hover tooltip, table for screen readers; months past 62 days); sales by shop and top products as ranked bars (one hue, value labels, each row a link); payment methods as `SplitBar` (legend carries amounts, so the contrast WARN has its relief).
+- **Connected:** every tile, bar and row opens the screen behind it (report tab, shop, stock card, invoice).
+- **Actions:** a quick-actions row of large buttons (new invoice, new purchase, add product, shops/payments, day book; shop admin: sell, receive invoice, expense, customer), plus the existing needs-attention panel whose items are links.
+- **Data:** reuse `depot_overview`, `report_sales`, `report_shop_ranking`, `report_product_movement`, `shop_dues_ageing`. One DB change: `report_payments(p_shop_id => null)` means every shop the caller can read (RLS bounds it). Test: `tests/db/p15-dashboard.test.ts`. E2E: `tests/e2e/dashboard.spec.ts`.

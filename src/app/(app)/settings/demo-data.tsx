@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { DatabaseZap, RotateCcw, Rocket, Trash2 } from "lucide-react";
 import { useRpc } from "@/hooks/use-rpc";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -60,6 +61,7 @@ function TypedConfirm({ action, word, label, title, body, icon, variant, onRun, 
 export function DemoData({ status }: { status: DemoStatus }) {
   const t = useTranslations("settings.demo");
   const { run, refreshing } = useRpc();
+  const router = useRouter();
   const [busy, setBusy] = useState<Action | null>(null);
   const empty = status.shops === 0 && status.products === 0;
 
@@ -71,7 +73,7 @@ export function DemoData({ status }: { status: DemoStatus }) {
     // Go-live ends every depot admin session, this one included.
     if (live && !error) {
       await supabaseBrowser().auth.signOut({ scope: "local" });
-      window.location.assign("/login?reason=signed_out");
+      router.push("/login?reason=signed_out");
     }
   };
 

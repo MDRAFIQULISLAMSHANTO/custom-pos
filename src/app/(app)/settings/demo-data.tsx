@@ -2,10 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { DatabaseZap, RotateCcw, Rocket, Trash2 } from "lucide-react";
 import { useRpc } from "@/hooks/use-rpc";
-import { supabaseBrowser } from "@/lib/supabase/client";
+import { logout } from "@/app/actions/auth";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -61,7 +60,6 @@ function TypedConfirm({ action, word, label, title, body, icon, variant, onRun, 
 export function DemoData({ status }: { status: DemoStatus }) {
   const t = useTranslations("settings.demo");
   const { run, refreshing } = useRpc();
-  const router = useRouter();
   const [busy, setBusy] = useState<Action | null>(null);
   const empty = status.shops === 0 && status.products === 0;
 
@@ -70,11 +68,10 @@ export function DemoData({ status }: { status: DemoStatus }) {
     const live = action === "go_live";
     const { error } = await run(action, {}, { success: t(`done.${action}`), refresh: !live });
     setBusy(null);
-    // Go-live ends every depot admin session, this one included.
-    if (live && !error) {
-      await supabaseBrowser().auth.signOut({ scope: "local" });
-      router.push("/login?reason=signed_out");
-    }
+    // Go-live ends every depot admin session, this one included. The app's
+    // own logout clears the cookies and redirects on the server, so no
+    // signed-in screen survives in the client router cache.
+    if (live && !error) await logout("signed_out");
   };
 
   if (!status.demo_mode) {

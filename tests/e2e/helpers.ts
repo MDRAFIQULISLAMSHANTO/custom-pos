@@ -1,6 +1,49 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
-export async function loginStaff(page: Page, shopCode: string, username: string, pin: string) {
+// --- Session reuse -----------------------------------------------------------
+// A hosted Supabase project allows about 30 sign-ins per 5 minutes from one
+// address, and the suite signs in well over a hundred times. signIn and
+// openCounter therefore reuse each seeded user's browser session. A saved
+// session is dropped once it has been idle 20 minutes (the app closes a
+// session silent for 30) or is 50 minutes old (tokens last an hour), and a
+// reused one that lands on /login falls back to the form. loginAdmin and
+// loginStaff always use the form, because that is what auth tests exercise,
+// and a fresh sign-in replaces the user's earlier session, so they forget it.
+
+type Saved = { cookies: Awaited<ReturnType<BrowserContext["cookies"]>>; created: number; used: number };
+const AUTH_DIR = path.join("node_modules", ".cache", "moonstar-e2e-auth");
+const file = (id: string) => path.join(AUTH_DIR, `${id.replace(/[^a-z0-9]+/gi, "_")}.json`);
+
+function forget(id: string) {
+  fs.rmSync(file(id), { force: true });
+}
+
+async function reuse(page: Page, id: string): Promise<boolean> {
+  let saved: Saved;
+  try { saved = JSON.parse(fs.readFileSync(file(id), "utf8")) as Saved; } catch { return false; }
+  const now = Date.now();
+  if (now - saved.used > 20 * 60_000 || now - saved.created > 50 * 60_000) { forget(id); return false; }
+  await page.context().addCookies(saved.cookies);
+  await page.goto("/");
+  await page.waitForURL(/\/(dashboard|sell|login|locked)(\?|$)/);
+  if (!/\/(dashboard|sell)$/.test(new URL(page.url()).pathname)) {
+    await page.context().clearCookies();
+    forget(id);
+    return false;
+  }
+  fs.writeFileSync(file(id), JSON.stringify({ ...saved, used: now }));
+  return true;
+}
+
+async function remember(page: Page, id: string) {
+  fs.mkdirSync(AUTH_DIR, { recursive: true });
+  const now = Date.now();
+  fs.writeFileSync(file(id), JSON.stringify({ cookies: await page.context().cookies(), created: now, used: now } satisfies Saved));
+}
+
+async function staffForm(page: Page, shopCode: string, username: string, pin: string) {
   await page.goto("/login");
   await page.getByLabel("Shop code").fill(shopCode);
   await page.getByLabel("Username").fill(username);
@@ -9,18 +52,33 @@ export async function loginStaff(page: Page, shopCode: string, username: string,
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+export async function loginStaff(page: Page, shopCode: string, username: string, pin: string) {
+  forget(`staff:${shopCode}:${username}`);
+  await staffForm(page, shopCode, username, pin);
+}
+
 /**
  * Signs staff in and waits until the counter is interactive. Typing into the
  * barcode box before React hydrates loses the keystrokes (the controlled input
  * is reset), and against a remote database that gap is seconds wide.
  */
 export async function openCounter(page: Page, shopCode: string, username: string, pin: string) {
-  await loginStaff(page, shopCode, username, pin);
+  const id = `staff:${shopCode}:${username}`;
+  if (!(await reuse(page, id))) {
+    await staffForm(page, shopCode, username, pin);
+    await page.waitForURL(/\/sell$/);
+    await remember(page, id);
+  }
   await page.waitForURL(/\/sell$/);
   await page.waitForLoadState("networkidle");
 }
 
 export async function loginAdmin(page: Page, email: string, password: string) {
+  forget(`admin:${email}`);
+  await adminForm(page, email, password);
+}
+
+async function adminForm(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByRole("tab", { name: "Admin" }).click();
   await page.getByLabel("Email").fill(email);
@@ -54,10 +112,16 @@ export const SHOP_ADMIN = {
 
 /** Signs in as one of the seeded admins and waits for the landing page. */
 export async function signIn(page: Page, who: keyof typeof SHOP_ADMIN) {
-  await loginAdmin(page, SHOP_ADMIN[who], ADMIN_PASSWORD);
-  // loginAdmin returns on submit; the server action is still in flight, and
-  // navigating before it lands cancels it and loses the session.
-  await page.waitForURL(/\/(dashboard|sell)$/);
+  const id = `admin:${SHOP_ADMIN[who]}`;
+  if (!(await reuse(page, id))) {
+    await adminForm(page, SHOP_ADMIN[who], ADMIN_PASSWORD);
+    // The form returns on submit; the server action is still in flight, and
+    // navigating before it lands cancels it and loses the session.
+    await page.waitForURL(/\/(dashboard|sell)$/);
+    await remember(page, id);
+  }
+  // The landing page streams in; tests that look at it need it whole.
+  await page.waitForLoadState("networkidle");
 }
 
 /** Adds a product to an items editor through the picker dialog. */

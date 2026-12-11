@@ -58,6 +58,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -105,9 +107,10 @@
   --danger: #e5484d;
   --danger-soft: #fdecec;
   --danger-text: #c4272d;
-  --info: #0091ff;
-  --info-soft: #e6f4ff;
-  --info-text: #006bc2;
+  /* Info is the accent family: one blue in the app, not two. */
+  --info: #0b63ce;
+  --info-soft: #e7f0fc;
+  --info-text: #0952ab;
   /* Categorical ramp for proportion bars. Distinct in hue and in lightness, so
      the series survive both a greyscale print and red-green colour blindness —
      and every slice is labelled anyway, never colour alone. */
@@ -117,6 +120,7 @@
   --chart-4: #efb429;
   --chart-5: #d9679a;
 
+  /* Brand purple is the logo only (brand-mark.tsx). Never UI. */
   --brand: #6647f0;
   --brand-soft: #efebfe;
   --brand-text: #4c2fd6;
@@ -126,24 +130,26 @@
   --card-foreground: #202020;
   --popover: #ffffff;
   --popover-foreground: #202020;
-  --primary: #202020;
+  --primary: #0b63ce;
+  --primary-hover: #0952ab;
+  --primary-soft: #e7f0fc;
   --primary-foreground: #ffffff;
   --secondary: #eeeeee;
   --secondary-foreground: #202020;
   --accent: #f8f9fa;
   --accent-foreground: #202020;
   --destructive: #e5484d;
-  --ring: #0091ff;
+  --ring: #0b63ce;
   --radius: 9px;
 
   --sidebar: #ffffff;
   --sidebar-foreground: #202020;
-  --sidebar-primary: #202020;
+  --sidebar-primary: #0b63ce;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eeeeee;
+  --sidebar-accent: #e7f0fc;
   --sidebar-accent-foreground: #202020;
   --sidebar-border: #eaeaee;
-  --sidebar-ring: #0091ff;
+  --sidebar-ring: #0b63ce;
 }
 
 @layer base {
@@ -169,7 +175,7 @@
     @apply font-display;
   }
   :focus-visible {
-    outline: 2px solid var(--info);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {

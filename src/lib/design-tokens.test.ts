@@ -58,6 +58,10 @@ describe("palette", () => {
     expect(cssVar("--danger")).toBe("#e5484d");
   });
 
+  it("draws focus outside the control", () => {
+    expect(css).toMatch(/:focus-visible\s*{[^}]*outline:\s*2px solid var\(--ring\)[^}]*outline-offset:\s*2px/);
+  });
+
   it("white text on the accent passes AA", () => {
     expect(contrast("#ffffff", cssVar("--primary"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(cssVar("--info-text"), cssVar("--info-soft"))).toBeGreaterThanOrEqual(4.5);

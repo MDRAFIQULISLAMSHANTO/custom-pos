@@ -1,6 +1,6 @@
 # Moon Star's Traders POS: design system
 
-A working tool for a depot and its shops, used all day on Android tablets and phones at a shop counter. The look is a calm grayscale canvas, near-black pill buttons, tight lists and status pills, with color used only to signal state (ok, warning, error, info).
+A working tool for a depot and its shops, used all day on Android tablets and phones at a shop counter. The look is a calm grayscale canvas, one standard blue accent for actions and selection, tight lists and status pills, and color otherwise used only to signal state (ok, warning, error).
 
 Derived from an earlier marketing-site style reference (grayscale palette, pill geometry, Plus Jakarta Sans + Inter, 4px grid, flat elevation) and adapted for an app: an app-sized type scale, semantic state colors, a Bangla font, Tailwind-safe tokens and the components a POS needs.
 
@@ -10,7 +10,17 @@ Derived from an earlier marketing-site style reference (grayscale palette, pill 
 
 ## 1. Color
 
-All colors are CSS variables in `src/app/globals.css` and exposed to Tailwind through `@theme inline`. Use the semantic names in components, never raw hex.
+All colors are CSS variables in `src/app/globals.css` and exposed to Tailwind through `@theme inline`. Use the semantic names in components, never raw hex. Every screen follows this one palette: no one-off colors. `src/lib/design-tokens.test.ts` enforces it.
+
+### Accent
+
+One blue, for the thing you can do and the thing that is chosen.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--primary` | `#0B63CE` | Primary buttons, active nav tile and tab, chosen chip, focus ring. White text on it is 5.4:1 |
+| `--primary-hover` | `#0952AB` | Hover and pressed state of a primary control |
+| `--primary-soft` | `#E7F0FC` | Soft selected state: selected row, avatar, count dot |
 
 ### Neutrals
 
@@ -18,12 +28,12 @@ All colors are CSS variables in `src/app/globals.css` and exposed to Tailwind th
 | --- | --- | --- |
 | `--background` | `#ffffff` | Page canvas |
 | `--surface` | `#f8f9fa` | Cards, secondary panels, table header rows |
-| `--band` | `#e9ebf0` | App background behind cards on tablet, section bands |
-| `--foreground` | `#202020` | Primary text, primary button fill |
+| `--band` | `#f3f4f7` | App background behind cards on tablet, section bands |
+| `--foreground` | `#202020` | Primary text |
 | `--muted-foreground` | `#646464` | Secondary text, labels, nav labels |
 | `--subtle-foreground` | `#838383` | Tertiary text, meta, placeholders, disabled text |
-| `--border` | `#e8e8e8` | Default border (cards, list rows, buttons) |
-| `--input` | `#d4d4d4` | Input outlines, hairlines |
+| `--border` | `#eaeaee` | Default border (cards, list rows, buttons) |
+| `--input` | `#d8d8de` | Input outlines, hairlines |
 | `--muted` | `#eeeeee` | Neutral chip and badge fill, hover fill |
 
 ### State colors
@@ -35,11 +45,13 @@ Each state has a strong color (icons, outlines, focus), a soft fill (pill and ba
 | `success` | `#00c07a` | `#e6f9f1` | `#00744a` | Received, paid, cash matches, in stock |
 | `warning` | `#f59e0b` | `#fff6e5` | `#8a5300` | Shortage, low stock, expiring soon, grace period, returned bucket |
 | `danger` | `#e5484d` | `#fdecec` | `#c4272d` | Errors, negative differences, damaged bucket, expired, out of stock |
-| `info` | `#0091ff` | `#e6f4ff` | `#006bc2` | Links, sent/in-progress, focus ring |
-| `brand` | `#6647f0` | `#efebfe` | `#4c2fd6` | Brand mark, role badges. **Never** a button fill |
+| `info` | `#0B63CE` | `#E7F0FC` | `#0952AB` | The accent family: links, sent/in-progress pills |
+
+`brand` purple (`#6647f0`) survives only in the logo (`brand-mark.tsx`). It is never UI: not a button, a badge or a fill.
 
 Rules:
-- The primary action is always `--foreground` (#202020) with white text.
+- The primary action is always `--primary` (#0B63CE) with white text.
+- Solid blue means "the one in force" (the active tile, the chosen chip). Soft blue means selected. A status pill is never solid blue, so it never looks like a button.
 - Money that is owed or negative uses `danger` text; never color alone. Always show the sign (`−৳300`).
 - Do not use pure `#000` for text or large fills.
 - No gradients anywhere in the app.

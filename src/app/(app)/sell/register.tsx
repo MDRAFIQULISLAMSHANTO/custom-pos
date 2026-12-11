@@ -404,7 +404,7 @@ export function Register({
           {t("charge", { amount: formatBDT(total) })}
         </Button>
       </div>
-      <div className="h-32 md:hidden" aria-hidden />
+      <div className="order-last h-32 md:hidden" aria-hidden />
 
       {pickerProducts(false)}
       {pickerProducts(true)}

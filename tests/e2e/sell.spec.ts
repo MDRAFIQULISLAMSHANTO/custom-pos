@@ -77,3 +77,10 @@ test("on a tablet the payment step is a wide panel with payment methods as tiles
   await methods.getByRole("button", { name: "bKash" }).click();
   await expect(panel.getByLabel("Reference")).toBeVisible();
 });
+
+test("on a phone the scan box is the first thing under the app bar", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone-360", "phone layout");
+  await openCounter(page, "sonapur", "rahim", "123456");
+  const box = await page.getByLabel("Barcode").boundingBox();
+  expect(box && box.y < 120, `scan box top at ${box?.y}px`).toBe(true);
+});

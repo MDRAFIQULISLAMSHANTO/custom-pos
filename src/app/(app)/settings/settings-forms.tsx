@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { useRpc } from "@/hooks/use-rpc";
+import { supabaseBrowser } from "@/lib/supabase/client";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -62,5 +65,44 @@ export function GlobalRules({ defs, values }: { defs: Def[]; values: Record<stri
         );
       })}
     </ul>
+  );
+}
+
+/** An admin changes their own sign-in password (staff use a PIN their admin resets). */
+export function PasswordForm() {
+  const t = useTranslations("settings");
+  const [next, setNext] = useState("");
+  const [again, setAgain] = useState("");
+  const [saving, setSaving] = useState(false);
+  const mismatch = again.length > 0 && next !== again;
+  return (
+    <form
+      className="flex max-w-sm flex-col gap-3"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        const { error } = await supabaseBrowser().auth.updateUser({ password: next });
+        setSaving(false);
+        if (error) {
+          toast.error(t("passwordFailed"));
+          return;
+        }
+        toast.success(t("passwordSaved"));
+        setNext("");
+        setAgain("");
+      }}
+    >
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="new-password">{t("newPassword")}</Label>
+        <Input id="new-password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="new-password-again">{t("newPasswordAgain")}</Label>
+        <Input id="new-password-again" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)}
+          aria-invalid={mismatch || undefined} aria-describedby={mismatch ? "password-mismatch" : undefined} />
+        {mismatch && <p id="password-mismatch" className="text-sm text-danger-text">{t("passwordMismatch")}</p>}
+      </div>
+      <Button type="submit" className="self-start" disabled={saving || next.length < 8 || next !== again}>{t("savePassword")}</Button>
+    </form>
   );
 }

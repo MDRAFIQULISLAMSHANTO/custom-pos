@@ -25,5 +25,43 @@
     "payment_terms_days": "D12 · Payment terms (days)"
   },
   "free_item": "Free item at ৳0",
-  "language": "Language"
+  "language": "Language",
+  "passwordTitle": "Your password",
+  "passwordBody": "At least 8 characters. Pick one only you know.",
+  "newPassword": "New password",
+  "newPasswordAgain": "Type it again",
+  "savePassword": "Change password",
+  "passwordSaved": "Password changed",
+  "passwordMismatch": "The two passwords do not match.",
+  "passwordFailed": "The password could not be changed. Try a different one.",
+  "demo": {
+    "title": "Demo data",
+    "demo": "Demo",
+    "live": "Live",
+    "statusOn": "Demo mode is on: the system holds sample shops, products and sales.",
+    "statusOff": "Live: demo tools are off.",
+    "counts": "{shops, plural, one {# shop} other {# shops}} · {products, plural, one {# product} other {# products}} · {sales, plural, one {# sale} other {# sales}}",
+    "load": "Load demo data",
+    "loadTitle": "Load demo data?",
+    "loadBody": "This adds eight sample shops with their logins, the depot's products, and a month of sales.",
+    "reset": "Reset demo data",
+    "resetTitle": "Reset demo data?",
+    "resetBody": "This deletes every shop, product, sale and login except the depot admins, then loads fresh demo data.",
+    "remove": "Remove demo data",
+    "removeTitle": "Remove demo data?",
+    "removeBody": "This deletes every shop, product, sale and login except the depot admins. The system will be empty.",
+    "goLive": "Go live",
+    "goLiveTitle": "Go live?",
+    "goLiveBody": "This removes all demo data and turns the demo tools off for good.",
+    "goLivePassword": "Your own login stays.",
+    "goLiveHint": "Before you go live, change your password above: the demo password is public, so going live is blocked until you do.",
+    "typeToConfirm": "Type {word} to confirm",
+    "working": "Working… this takes a few seconds.",
+    "done": {
+      "demo_load": "Demo data loaded",
+      "demo_reset": "Demo data reset",
+      "demo_remove": "Demo data removed",
+      "go_live": "The system is live"
+    }
+  }
 }

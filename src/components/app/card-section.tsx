@@ -3,23 +3,27 @@ import { cn } from "@/lib/utils";
 
 /** The paper a content block sits on: white, 12px, hairline + soft lift. */
 export function Section({
+  id,
   title,
   actions,
   children,
   className,
   bodyClassName,
 }: {
+  /** Names the section by its title, so it is a landmark screen readers can jump to. */
+  id?: string;
   title?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
 }) {
+  const titleId = id && title ? `${id}-title` : undefined;
   return (
-    <section className={cn("card-surface overflow-hidden", className)}>
+    <section id={id} aria-labelledby={titleId} className={cn("card-surface overflow-hidden", className)}>
       {(title || actions) && (
         <header className="flex items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
-          {title && <h2 className="text-section-title">{title}</h2>}
+          {title && <h2 id={titleId} className="text-section-title">{title}</h2>}
           {actions && <div className="flex items-center gap-2 print:hidden">{actions}</div>}
         </header>
       )}

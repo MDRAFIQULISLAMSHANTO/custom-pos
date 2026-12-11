@@ -3,7 +3,8 @@ import { requireRole } from "@/lib/session";
 import { db } from "@/lib/data";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
-import { ApprovalPinForm, GlobalRules } from "./settings-forms";
+import { ApprovalPinForm, GlobalRules, PasswordForm } from "./settings-forms";
+import { DemoData, type DemoStatus } from "./demo-data";
 
 const GLOBAL_RULES = [
   { key: "partnership_profit_share_pct", kind: "number" as const },
@@ -25,10 +26,15 @@ export default async function SettingsPage() {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("settings");
   let values: Record<string, unknown> = {};
+  let demo: DemoStatus | null = null;
   if (ctx.role === "depot_admin") {
     const supabase = await db();
-    const { data } = await supabase.from("business_rules").select("key, value").is("shop_id", null);
+    const [{ data }, { data: status }] = await Promise.all([
+      supabase.from("business_rules").select("key, value").is("shop_id", null),
+      supabase.rpc("demo_status"),
+    ]);
     values = Object.fromEntries(((data ?? []) as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
+    demo = (status as DemoStatus | null) ?? null;
   }
   return (
     <>
@@ -39,10 +45,19 @@ export default async function SettingsPage() {
           <p className="mb-4 text-sm font-medium">{ctx.hasApprovalPin ? t("pinSet") : t("pinNotSet")}</p>
           <ApprovalPinForm />
         </Section>
+        <Section id="password" title={t("passwordTitle")}>
+          <p className="mb-4 text-sm text-muted-foreground">{t("passwordBody")}</p>
+          <PasswordForm />
+        </Section>
         {ctx.role === "depot_admin" && (
           <Section title={t("rulesTitle")}>
             <p className="mb-4 text-sm text-muted-foreground">{t("rulesBody")}</p>
             <GlobalRules defs={GLOBAL_RULES} values={values} />
+          </Section>
+        )}
+        {demo && (
+          <Section id="demo-data" title={t("demo.title")}>
+            <DemoData status={demo} />
           </Section>
         )}
       </div>

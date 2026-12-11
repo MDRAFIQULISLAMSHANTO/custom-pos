@@ -93,15 +93,18 @@ export async function noHorizontalScroll(page: Page) {
   // window.innerWidth grows with the overflow and hides it (Reports' tab strip
   // once pushed a 360px phone page to 722px and passed); and on long pages
   // innerWidth reads 23px wider than the layout viewport anyway. A box inside
-  // something that scrolls or clips sideways, and itself fits, is fine: that
-  // is how a tab strip is meant to scroll.
+  // something that scrolls or clips sideways is that container's business
+  // (the container is checked on its own): that is how a tab strip scrolls.
+  // Fixed boxes never make the page scroll, so they are left out.
   const width = page.viewportSize()!.width;
   const offenders = await page.evaluate((vw) => {
     const escapes = (el: Element) => {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.right <= vw + 1) return false;
-      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-        if (getComputedStyle(p).overflowX !== "visible") return p.getBoundingClientRect().right > vw + 1;
+      for (let p: Element | null = el; p && p !== document.body; p = p.parentElement) {
+        const style = getComputedStyle(p);
+        if (style.position === "fixed") return false;
+        if (p !== el && style.overflowX !== "visible") return false;
       }
       return true;
     };

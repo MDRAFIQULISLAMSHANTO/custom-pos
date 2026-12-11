@@ -48,7 +48,9 @@ export function Toolbar({ children, meta }: { children?: ReactNode; meta?: React
   }
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 rounded-xl border bg-surface px-3 py-2.5 print:hidden">
-      <div className="flex flex-wrap items-end gap-3">{children}</div>
+      {/* max-w-full: a wrapping row inside a wrapping row keeps its one-line
+          width unless capped, and on a phone that pushed the page sideways. */}
+      <div className="flex min-w-0 max-w-full flex-wrap items-end gap-3">{children}</div>
       {meta && <span className="ml-auto self-center text-xs text-muted-foreground tabular-nums">{meta}</span>}
     </div>
   );

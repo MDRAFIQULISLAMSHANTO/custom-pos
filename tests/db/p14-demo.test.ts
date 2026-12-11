@@ -77,7 +77,10 @@ describe("demo data", () => {
     await service().auth.admin.updateUserById(USERS.depotAdmin.id, { password });
     // A second session, as if someone had signed in with the published password earlier.
     const elsewhere = await signIn(USERS.depotAdmin.email, password);
-    const caller = await as("depotAdmin");
+    // Changing the password ends the sessions opened before it, so the caller
+    // signs in afresh too rather than reusing a cached one.
+    forgetSessions();
+    const caller = await signIn(USERS.depotAdmin.email, password);
     const live = await ok<Status>(caller.rpc("go_live"));
     expect(live).toMatchObject({ demo_mode: false, shops: 0, products: 0 });
 
@@ -85,6 +88,10 @@ describe("demo data", () => {
     // sessions could have been opened with the published password.
     expect((await elsewhere.auth.refreshSession()).error).not.toBeNull();
     await fails(caller.rpc("get_my_context"), "NOT_PERMITTED");
+    // Its access token stays signed for up to an hour, so every API request
+    // checks the session still exists — not just the app's context call.
+    await fails(caller.from("shops").select("id"), "NOT_PERMITTED");
+    await fails(caller.rpc("depot_overview", { p_from: "2026-01-01", p_to: "2026-01-31" }), "NOT_PERMITTED");
     forgetSessions();
 
     // The seeded approval PIN (111111) is public too, so it is cleared.

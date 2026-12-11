@@ -1,0 +1,24 @@
+import { defineConfig, devices } from "@playwright/test";
+
+// Needs the local Supabase stack with seed data: `npm run db:start && npm run db:reset && npm run db:env`.
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: false,
+  workers: 1,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? "github" : "list",
+  use: {
+    baseURL: "http://localhost:3000",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "phone-360", use: { ...devices["Pixel 5"], viewport: { width: 360, height: 780 } } },
+    { name: "tablet-10in", use: { ...devices["Galaxy Tab S4"], viewport: { width: 1280, height: 800 } } },
+  ],
+  webServer: {
+    command: "npm run dev",
+    url: "http://localhost:3000/login",
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
+});

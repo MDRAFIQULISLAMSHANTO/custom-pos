@@ -1,0 +1,29 @@
+{
+  "title": "Settings",
+  "pinTitle": "Your approval PIN",
+  "pinBody": "Staff need an admin's PIN to switch a bill to wholesale prices. Set a 6-digit PIN only you know.",
+  "pinSet": "A PIN is set. Enter a new one to change it.",
+  "pinNotSet": "No PIN set yet.",
+  "pinSaved": "Approval PIN saved",
+  "savePin": "Save PIN",
+  "rulesTitle": "Business rules (all shops)",
+  "rulesBody": "Defaults for the client's open decisions (D1–D11). Shops can override some of these on their page.",
+  "rule": {
+    "partnership_profit_share_pct": "D1 · Depot's share of partnership profit (%)",
+    "partnership_billing_mode": "D2 · Partnership billing",
+    "expiry_grace_days": "D4 · Read-only days after expiry",
+    "own_business_prices_own_products": "D5 · Own business sets prices of its own products",
+    "default_reorder_level": "D6 · Default reorder level",
+    "due_permanent_only": "D7 · Only saved customers buy on due",
+    "incentive_mode": "D8 · Incentives",
+    "customer_returns_enabled": "D9 · Customer returns",
+    "staff_discount_enabled": "D9 · Staff discounts",
+    "offline_mode": "D10 · Sell offline",
+    "depot_visibility_own_business": "D11 · What the depot sees of own-business shops",
+    "idle_lock_minutes": "Idle lock (minutes)",
+    "session_timeout_minutes": "Session timeout (minutes)",
+    "payment_terms_days": "D12 · Payment terms (days)"
+  },
+  "free_item": "Free item at ৳0",
+  "language": "Language"
+}

@@ -1,0 +1,31 @@
+{
+  "dashboard": "ড্যাশবোর্ড",
+  "sell": "বিক্রি",
+  "sales": "বিক্রয়",
+  "customers": "ক্রেতা",
+  "cash": "নগদ",
+  "products": "পণ্য",
+  "purchases": "ক্রয়",
+  "suppliers": "সরবরাহকারী",
+  "stock": "স্টক",
+  "invoices": "চালান",
+  "returns": "ফেরত",
+  "damaged": "নষ্ট",
+  "stockCount": "স্টক গণনা",
+  "ledger": "হিসাব",
+  "expenses": "খরচ",
+  "staff": "স্টাফ",
+  "shops": "দোকান",
+  "reports": "রিপোর্ট",
+  "settings": "সেটিংস",
+  "groups": {
+    "counter": "কাউন্টার",
+    "stock": "স্টক",
+    "deliveries": "সরবরাহ",
+    "buying": "ক্রয়",
+    "money": "টাকা",
+    "manage": "ব্যবস্থাপনা"
+  },
+  "menu": "মেনু",
+  "primary": "বিক্রি শুরু"
+}

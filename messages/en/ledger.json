@@ -1,0 +1,27 @@
+{
+  "title": "Ledger with the depot",
+  "description": "What the shop owes the depot. The depot sees the same ledger.",
+  "balance": "Balance due",
+  "charge": "Charge",
+  "credit": "Credit",
+  "opening": "Opening balance",
+  "print": "Print ledger",
+  "empty": "No entries in this period.",
+  "type": {
+    "invoice": "Invoice",
+    "return": "Return",
+    "payment": "Payment",
+    "adjustment": "Adjustment"
+  },
+  "recordPayment": "Record payment",
+  "paymentTitle": "Payment from {shop}",
+  "paymentSaved": "Payment saved. Due now {amount}",
+  "receivedAt": "Received on",
+  "adjust": "Adjustment",
+  "adjustTitle": "Ledger adjustment",
+  "adjustHint": "Positive adds to what the shop owes; negative reduces it. Use for opening balances and corrections.",
+  "adjustSaved": "Adjustment saved",
+  "reason": "Reason",
+  "openDoc": "Open",
+  "printReceipt": "Receipt"
+}

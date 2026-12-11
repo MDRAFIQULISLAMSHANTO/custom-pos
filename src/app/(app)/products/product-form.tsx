@@ -1,0 +1,144 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Pencil, Plus } from "lucide-react";
+import { tryTaka, toTakaInput } from "@/lib/money";
+import type { Product } from "@/lib/types";
+import { useRpc } from "@/hooks/use-rpc";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { MoneyInput } from "@/components/app/money-input";
+
+export function ProductFormButton({
+  ownerShopId,
+  product,
+  compact,
+  defaultReorder,
+}: {
+  ownerShopId: string;
+  product?: Product;
+  compact?: boolean;
+  defaultReorder: number;
+}) {
+  const t = useTranslations("products");
+  const tc = useTranslations("common");
+  const { run } = useRpc();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState(() => ({
+    name: product?.name ?? "",
+    barcode: product?.barcode ?? "",
+    unit: product?.unit ?? "pcs",
+    purchase: product ? toTakaInput(product.purchase_price_paisa) : "",
+    wholesale: product ? toTakaInput(product.wholesale_price_paisa) : "",
+    retail: product ? toTakaInput(product.retail_price_paisa) : "",
+    reorder: product?.reorder_level?.toString() ?? "",
+    active: product?.is_active ?? true,
+  }));
+  const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
+  const purchase = tryTaka(form.purchase);
+  const wholesale = tryTaka(form.wholesale);
+  const retail = tryTaka(form.retail);
+  const valid = form.name.trim() && purchase !== null && wholesale !== null && retail !== null && purchase >= 0 && wholesale >= 0 && retail >= 0
+    && (form.reorder === "" || /^\d+$/.test(form.reorder));
+
+  const submit = async () => {
+    if (!valid) return;
+    setBusy(true);
+    const { error } = await run("upsert_product", {
+      p_id: product?.id ?? null,
+      p_owner_shop_id: ownerShopId,
+      p_name: form.name,
+      p_barcode: form.barcode,
+      p_unit: form.unit,
+      p_purchase_price_paisa: purchase,
+      p_wholesale_price_paisa: wholesale,
+      p_retail_price_paisa: retail,
+      p_reorder_level: form.reorder === "" ? null : Number(form.reorder),
+      p_is_active: form.active,
+    }, { success: t("created") });
+    setBusy(false);
+    if (!error) setOpen(false);
+  };
+
+  return (
+    <>
+      {/* 36px of ink, but the tappable area reaches past the glyph: a denser
+          row is worth more than a bigger icon, and a thumb should not have to
+          find the pencil. */}
+      {compact ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => setOpen(true)}
+          aria-label={tc("edit")}
+          className="relative before:absolute before:-inset-2 before:content-['']"
+        >
+          <Pencil />
+        </Button>
+      ) : (
+        <Button onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>
+      )}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{product ? t("editTitle") : t("addTitle")}</DialogTitle>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <Field>
+              <FieldLabel htmlFor="p-name">{t("name")}</FieldLabel>
+              <Input id="p-name" value={form.name} onChange={(e) => set("name", e.target.value)} required autoFocus />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field>
+                <FieldLabel htmlFor="p-barcode">{t("barcode")}</FieldLabel>
+                <Input id="p-barcode" value={form.barcode} onChange={(e) => set("barcode", e.target.value.trim())} className="font-mono" />
+                <FieldDescription>{t("barcodeHint")}</FieldDescription>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="p-unit">{t("unit")}</FieldLabel>
+                <Input id="p-unit" value={form.unit} onChange={(e) => set("unit", e.target.value)} />
+              </Field>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Field>
+                <FieldLabel htmlFor="p-purchase">{t("purchasePrice")}</FieldLabel>
+                <MoneyInput id="p-purchase" value={form.purchase} onChange={(e) => set("purchase", e.target.value)} aria-invalid={form.purchase !== "" && purchase === null} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="p-wholesale">{t("wholesalePrice")}</FieldLabel>
+                <MoneyInput id="p-wholesale" value={form.wholesale} onChange={(e) => set("wholesale", e.target.value)} aria-invalid={form.wholesale !== "" && wholesale === null} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="p-retail">{t("retailPrice")}</FieldLabel>
+                <MoneyInput id="p-retail" value={form.retail} onChange={(e) => set("retail", e.target.value)} aria-invalid={form.retail !== "" && retail === null} />
+              </Field>
+            </div>
+            <Field>
+              <FieldLabel htmlFor="p-reorder">{t("reorderLevel")}</FieldLabel>
+              <Input id="p-reorder" inputMode="numeric" value={form.reorder} onChange={(e) => set("reorder", e.target.value.replace(/\D/g, ""))} className="w-32" />
+              <FieldDescription>{t("reorderHint", { level: defaultReorder })}</FieldDescription>
+            </Field>
+            <label className="flex items-center gap-3 text-sm">
+              <Switch checked={form.active} onCheckedChange={(v) => set("active", v)} /> {t("active")}
+            </label>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
+              <Button type="submit" disabled={!valid || busy}>{busy ? tc("saving") : tc("save")}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

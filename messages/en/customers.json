@@ -1,0 +1,33 @@
+{
+  "title": "Customers",
+  "description": "Saved customers can buy on due.",
+  "add": "Add customer",
+  "addTitle": "New customer",
+  "editTitle": "Edit customer",
+  "name": "Name",
+  "phone": "Phone",
+  "address": "Address",
+  "dueLimit": "Due limit",
+  "dueLimitHint": "Empty means no limit. 0 means no due allowed.",
+  "noLimit": "No limit",
+  "due": "Due",
+  "saved": "Customer saved",
+  "empty": "No customers yet.",
+  "searchPlaceholder": "Search by name or phone",
+  "withDue": "With due",
+  "ledger": "Due history",
+  "takePayment": "Take payment",
+  "paymentTitle": "Take a due payment",
+  "paymentSaved": "Payment saved. Due now {amount}",
+  "statement": "Print statement",
+  "entry": {
+    "sale_due": "Bill on due",
+    "payment": "Payment",
+    "return": "Return",
+    "adjustment": "Adjustment"
+  },
+  "bills": "Bills",
+  "noEntries": "No due history.",
+  "inactive": "Inactive",
+  "active": "Active"
+}

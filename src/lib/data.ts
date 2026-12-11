@@ -1,0 +1,53 @@
+import "server-only";
+import { supabaseServer } from "./supabase/server";
+import type { Product, Shop, StockBalance } from "./types";
+
+export async function db() {
+  return supabaseServer();
+}
+
+export async function getShops(): Promise<Shop[]> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("shops").select("*").order("type").order("name");
+  return (data ?? []) as Shop[];
+}
+
+/** Products a shop can stock: depot catalogue plus the shop's own (RLS applies). */
+export async function getProducts(owners: string[], includeInactive = false): Promise<Product[]> {
+  const supabase = await supabaseServer();
+  let q = supabase.from("products").select("*").in("owner_shop_id", owners).order("name");
+  if (!includeInactive) q = q.eq("is_active", true);
+  const { data } = await q;
+  return (data ?? []) as Product[];
+}
+
+export async function getBalances(shopId: string): Promise<Map<string, StockBalance>> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("stock_balances").select("*").eq("shop_id", shopId);
+  return new Map(((data ?? []) as StockBalance[]).map((b) => [b.product_id, b]));
+}
+
+export async function getProfilesMap(): Promise<Map<string, string>> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("profiles").select("user_id, display_name");
+  return new Map((data ?? []).map((p: { user_id: string; display_name: string }) => [p.user_id, p.display_name]));
+}
+
+export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | null> {
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) {
+    console.error(`rpc ${fn} failed`, error.message);
+    return null;
+  }
+  return data as T;
+}
+
+/** A business rule for a shop (per-shop override, else global). BUILD_PLAN.md §2. */
+export async function getRule<T = unknown>(key: string, shopId?: string | null): Promise<T | null> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("business_rules").select("shop_id, value").eq("key", key);
+  const rows = (data ?? []) as { shop_id: string | null; value: T }[];
+  const own = shopId ? rows.find((r) => r.shop_id === shopId) : undefined;
+  return (own ?? rows.find((r) => r.shop_id === null))?.value ?? null;
+}

@@ -1,0 +1,29 @@
+{
+  "title": "সেটিংস",
+  "pinTitle": "আপনার অনুমোদন পিন",
+  "pinBody": "বিল পাইকারি দামে বদলাতে স্টাফের অ্যাডমিন পিন লাগে। শুধু আপনি জানেন এমন ৬ সংখ্যার পিন দিন।",
+  "pinSet": "পিন দেওয়া আছে। বদলাতে নতুন পিন লিখুন।",
+  "pinNotSet": "এখনও কোনো পিন দেওয়া হয়নি।",
+  "pinSaved": "অনুমোদন পিন সংরক্ষিত হয়েছে",
+  "savePin": "পিন সংরক্ষণ করুন",
+  "rulesTitle": "ব্যবসার নিয়ম (সব দোকান)",
+  "rulesBody": "ক্লায়েন্টের অমীমাংসিত সিদ্ধান্তগুলোর (D1–D11) ডিফল্ট। কিছু নিয়ম দোকান নিজের পাতায় বদলাতে পারে।",
+  "rule": {
+    "partnership_profit_share_pct": "D1 · পার্টনারশিপ লাভে ডিপোর অংশ (%)",
+    "partnership_billing_mode": "D2 · পার্টনারশিপ বিলিং",
+    "expiry_grace_days": "D4 · মেয়াদ শেষের পর শুধু-পড়ার দিন",
+    "own_business_prices_own_products": "D5 · নিজস্ব ব্যবসা নিজের পণ্যের দাম ঠিক করে",
+    "default_reorder_level": "D6 · ডিফল্ট পুনঃঅর্ডারের মাত্রা",
+    "due_permanent_only": "D7 · শুধু তালিকাভুক্ত ক্রেতা বাকিতে কেনে",
+    "incentive_mode": "D8 · ইনসেনটিভ",
+    "customer_returns_enabled": "D9 · ক্রেতার ফেরত",
+    "staff_discount_enabled": "D9 · স্টাফ ছাড়",
+    "offline_mode": "D10 · ইন্টারনেট ছাড়া বিক্রি",
+    "depot_visibility_own_business": "D11 · নিজস্ব ব্যবসার দোকানের যা ডিপো দেখে",
+    "idle_lock_minutes": "নিষ্ক্রিয় থাকলে লক (মিনিট)",
+    "session_timeout_minutes": "সেশন শেষ হওয়ার সময় (মিনিট)",
+    "payment_terms_days": "D12 · পরিশোধের সময় (দিন)"
+  },
+  "free_item": "৳০-তে ফ্রি পণ্য",
+  "language": "ভাষা"
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Returns",
+  "toDepot": "Returns to depot",
+  "fromShops": "Returns from shops",
+  "customerReturns": "Customer returns",
+  "new": "Return to depot",
+  "newTitle": "Return goods to the depot",
+  "newBody": "Pick what goes back and whether each item is good or damaged. The depot credits every piece in full at the invoice price.",
+  "items": "Items",
+  "addItem": "Add product",
+  "send": "Send return",
+  "number": "Return #{no}",
+  "empty": "No returns yet.",
+  "credit": "Credit",
+  "creditTotal": "Credited to shop",
+  "afterSaleNoCredit": "After-sale items: no due to credit",
+  "inspectTitle": "Inspect returned goods",
+  "inspectBody": "Split each line into restock (back to saleable) and damaged.",
+  "restock": "Restock",
+  "damaged": "Damaged",
+  "inspect": "Save inspection",
+  "inspected": "Inspection saved",
+  "sent": "Return sent",
+  "reported": "Reported as",
+  "result": "Result",
+  "customer": {
+    "empty": "No customer returns waiting.",
+    "bill": "Bill #{no}",
+    "refund": "Refund",
+    "refundMethod": {
+      "cash": "Cash refund",
+      "due_reduction": "Reduce due"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Return approved",
+    "rejected": "Return rejected",
+    "requestedBy": "Requested by {name}",
+    "off": "Customer returns are turned off."
+  }
+}

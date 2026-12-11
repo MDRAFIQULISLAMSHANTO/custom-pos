@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test";
+import { loginStaff, noHorizontalScroll } from "./helpers";
+
+// The quick-add shelf lists product names as well, so anything about what is on
+// the bill has to be asked of the cart itself.
+const cart = (page: import("@playwright/test").Page) => page.getByRole("list", { name: "Bill items" });
+
+const SOYBEAN_1L = "8901000000011"; // seeded at ৳185 retail
+
+test("scan twice → one line of 2; cash ৳1,000 → change; bill saved", async ({ page }) => {
+  await loginStaff(page, "sonapur", "karim", "234567");
+  const scan = page.getByLabel("Barcode");
+  await scan.fill(SOYBEAN_1L);
+  await scan.press("Enter");
+  await scan.fill(SOYBEAN_1L);
+  await scan.press("Enter");
+
+  await expect(cart(page).getByText("Soybean Oil 1L")).toHaveCount(1);
+  await expect(page.locator(`input[aria-label="Quantity"]`).first()).toHaveValue("2");
+  await noHorizontalScroll(page);
+
+  await page.getByRole("button", { name: /Charge ৳370\.00/ }).first().click();
+  await page.getByLabel("Cash received").fill("1000");
+  await expect(page.getByText("৳630.00")).toBeVisible();
+  await page.getByRole("button", { name: "Complete sale" }).click();
+  await expect(page.getByText(/Bill #\d+ saved/)).toBeVisible();
+  await expect(page.getByText("Change to give: ৳630.00")).toBeVisible();
+  await page.getByRole("button", { name: "New sale" }).click();
+  await expect(page.getByText("Scan a product to start a bill.")).toBeVisible();
+});
+
+test("an unknown barcode shows an error and keeps the cart", async ({ page }) => {
+  await loginStaff(page, "sonapur", "karim", "234567");
+  const scan = page.getByLabel("Barcode");
+  await scan.fill(SOYBEAN_1L);
+  await scan.press("Enter");
+  await scan.fill("0000000000000");
+  await scan.press("Enter");
+  await expect(page.getByText("No product with barcode 0000000000000")).toBeVisible();
+  await expect(cart(page).getByText("Soybean Oil 1L")).toBeVisible();
+});
+
+test("there is no way to edit a unit price at the counter", async ({ page }) => {
+  await loginStaff(page, "sonapur", "karim", "234567");
+  const scan = page.getByLabel("Barcode");
+  await scan.fill(SOYBEAN_1L);
+  await scan.press("Enter");
+  await expect(page.locator(`input[aria-label*="price" i]`)).toHaveCount(0);
+});

@@ -1,0 +1,89 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { formatBDT } from "@/lib/money";
+import { Input } from "@/components/ui/input";
+import type { RegisterProduct } from "./register";
+
+/**
+ * A scanner is the fast path, but plenty of goods on a depot shelf carry no
+ * barcode, and reaching them through a dialog costs three taps every time.
+ * These tiles are the shelf: in stock, in name order, one tap to the cart.
+ */
+export function QuickPicks({
+  products,
+  priceType,
+  inCart,
+  onPick,
+  disabled,
+}: {
+  products: RegisterProduct[];
+  priceType: "retail" | "wholesale";
+  inCart: (productId: string) => number;
+  onPick: (p: RegisterProduct) => void;
+  disabled?: boolean;
+}) {
+  const t = useTranslations("sell");
+  const [q, setQ] = useState("");
+
+  const shelf = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return products
+      .filter((p) => p.stock > 0 && (!needle || p.name.toLowerCase().includes(needle) || p.barcode?.includes(needle)))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [products, q]);
+
+  return (
+    <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-background">
+      <header className="flex items-center gap-3 border-b px-3 py-2.5">
+        <h2 className="text-card-title shrink-0">{t("quickAdd")}</h2>
+        <div className="relative ml-auto min-w-0 flex-1 md:max-w-56">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-subtle-foreground" aria-hidden />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("filterShelf")}
+            aria-label={t("filterShelf")}
+            className="h-9 pl-8"
+          />
+        </div>
+      </header>
+      {shelf.length === 0 ? (
+        <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("shelfEmpty")}</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 md:max-h-[46vh] md:overflow-y-auto xl:grid-cols-4">
+          {shelf.map((p) => {
+            const price = priceType === "wholesale" ? p.wholesale : p.retail;
+            const taken = inCart(p.id);
+            const left = p.stock - taken;
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  disabled={disabled || left <= 0}
+                  onClick={() => onPick(p)}
+                  className={cn(
+                    "flex h-full min-h-20 w-full flex-col items-start justify-between gap-1 rounded-lg border p-2.5 text-left transition-colors duration-150",
+                    "hover:border-input hover:bg-surface disabled:opacity-40",
+                    taken > 0 && "border-foreground/30 bg-surface",
+                  )}
+                >
+                  <span className="line-clamp-2 text-xs leading-4 font-medium">{p.name}</span>
+                  <span className="flex w-full items-baseline justify-between gap-1">
+                    <span className="money text-sm font-semibold">{formatBDT(price)}</span>
+                    <span className={cn("money text-[11px]", left <= 3 ? "text-warning-text" : "text-subtle-foreground")}>
+                      {left}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

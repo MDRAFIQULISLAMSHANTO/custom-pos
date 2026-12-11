@@ -1,0 +1,22 @@
+{
+  "sent": "Sent",
+  "received": "Received",
+  "received_with_shortage": "Shortage",
+  "pending": "Pending",
+  "inspected": "Inspected",
+  "approved": "Approved",
+  "rejected": "Rejected",
+  "open": "Open",
+  "submitted": "Submitted",
+  "active": "Active",
+  "grace": "Read-only",
+  "paused": "Paused",
+  "locked": "Locked",
+  "inactive": "Revoked",
+  "low": "Low stock",
+  "out": "Out of stock",
+  "restock": "Restocked",
+  "write_off": "Written off",
+  "voided": "Voided",
+  "closed": "Closed"
+}

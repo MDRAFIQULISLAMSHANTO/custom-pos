@@ -1,0 +1,17 @@
+{
+  "title": "Expenses",
+  "description": "Shop costs. Net profit = gross profit − expenses.",
+  "add": "Add expense",
+  "addTitle": "New expense",
+  "editTitle": "Edit expense",
+  "category": "Category",
+  "categoryPlaceholder": "e.g. Rent, Electricity, Transport",
+  "spentOn": "Date",
+  "saved": "Expense saved",
+  "void": "Void",
+  "voidTitle": "Void this expense?",
+  "voided": "Expense voided",
+  "empty": "No expenses in this period.",
+  "total": "Total expenses",
+  "suggestions": "Rent,Electricity,Transport,Salary,Snacks,Internet,Maintenance"
+}

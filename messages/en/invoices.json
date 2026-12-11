@@ -1,0 +1,42 @@
+{
+  "title": "Invoices",
+  "depotTitle": "Invoices to shops",
+  "shopTitle": "Invoices from the depot",
+  "new": "New invoice",
+  "newTitle": "New invoice to a shop",
+  "toShop": "Shop",
+  "pickShop": "Pick a shop",
+  "items": "Items",
+  "addItem": "Add product",
+  "send": "Send invoice",
+  "sent": "Invoice #{no} sent",
+  "number": "Invoice #{no}",
+  "empty": "No invoices yet.",
+  "billingMode": "Billing",
+  "billing": {
+    "on_arrival": "Due on arrival",
+    "after_sale": "After sale (partnership)"
+  },
+  "billingHint": {
+    "on_arrival": "The shop owes the depot for what it receives.",
+    "after_sale": "No due is added. Settle with the shop by hand."
+  },
+  "ordered": "Sent",
+  "received": "Received",
+  "unitPrice": "Wholesale",
+  "receivedTotal": "Received value",
+  "confirmTitle": "Confirm what arrived",
+  "confirmBody": "Count what arrived. Change a number if something is missing; the difference is reported to the depot as a shortage.",
+  "confirm": "Confirm received",
+  "confirmed": "Stock added to your shop",
+  "shortage": "Shortage",
+  "shortages": "Shortages",
+  "shortageQty": "{count, plural, one {# piece missing} other {# pieces missing}}",
+  "resolveRestock": "Back to depot stock",
+  "resolveWriteOff": "Write off",
+  "resolved": "Shortage resolved",
+  "resolution": "Resolution",
+  "receivedBy": "Received {date} by {name}",
+  "printInvoice": "Print invoice",
+  "stockWarning": "The depot has only {count} of this."
+}

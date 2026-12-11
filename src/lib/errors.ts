@@ -1,0 +1,45 @@
+/** Stable error codes raised by the database RPCs (BUILD_PLAN.md §3.4). */
+export const ERROR_CODES = [
+  "NOT_PERMITTED", "NOT_FOUND", "SHOP_EXPIRED", "SHOP_INACTIVE", "INSUFFICIENT_STOCK",
+  "DUE_LIMIT_EXCEEDED", "FLYING_CUSTOMER_NO_DUE", "PAYMENT_MISMATCH", "DUPLICATE_METHOD",
+  "INVALID_METHOD", "INVALID_AMOUNT", "INVALID_QTY", "CASH_SHORT", "NO_ITEMS", "APPROVAL_REQUIRED",
+  "INVALID_PIN", "PIN_LOCKED", "DUPLICATE_BARCODE", "DUPLICATE_BILL", "DUPLICATE_CODE", "DUPLICATE_USERNAME",
+  "DUPLICATE_PHONE", "INVALID_PHONE", "PRICE_LOCKED", "ALREADY_RECEIVED", "ALREADY_RESOLVED",
+  "INVALID_RESOLUTION", "INVALID_CONDITION", "ALREADY_INSPECTED", "ALREADY_VOIDED", "OVERPAYMENT",
+  "REFUND_EXCEEDS_DUE", "ALREADY_DECIDED", "ALREADY_CLOSED", "COUNT_IN_PROGRESS", "COUNT_CLOSED",
+  "COUNT_NOT_SUBMITTED", "INVALID_PLAN", "ALREADY_PAUSED", "NOT_PAUSED", "SHOP_PAUSED", "SESSION_CLOSED", "IMMUTABLE", "LOGIN_FAILED",
+  "LOGIN_LOCKED", "INVALID_EMAIL", "NETWORK", "UNKNOWN",
+] as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export type AppError = {
+  code: ErrorCode;
+  /** key=value pairs from the detail, e.g. `available=99` → `{ available: "99" }`. */
+  params: Record<string, string>;
+  raw: string;
+};
+
+const known = new Set<string>(ERROR_CODES);
+
+export function parseError(error: unknown): AppError {
+  const raw =
+    typeof error === "string"
+      ? error
+      : error && typeof error === "object" && "message" in error && typeof error.message === "string"
+        ? error.message
+        : String(error);
+  const match = /^([A-Z_]+)(?::\s*(.*))?$/s.exec(raw.trim());
+  const params: Record<string, string> = {};
+  if (match?.[2]) {
+    for (const part of match[2].split(/\s+/)) {
+      const [k, ...rest] = part.split("=");
+      if (k && rest.length) params[k] = rest.join("=");
+    }
+  }
+  if (/fetch|network/i.test(raw) && !match) {
+    return { code: "NETWORK", params, raw };
+  }
+  const code = match && known.has(match[1] ?? "") ? (match[1] as ErrorCode) : "UNKNOWN";
+  return { code, params, raw };
+}

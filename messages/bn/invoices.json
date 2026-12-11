@@ -1,0 +1,42 @@
+{
+  "title": "চালান",
+  "depotTitle": "দোকানে পাঠানো চালান",
+  "shopTitle": "ডিপো থেকে আসা চালান",
+  "new": "নতুন চালান",
+  "newTitle": "দোকানে নতুন চালান",
+  "toShop": "দোকান",
+  "pickShop": "দোকান বাছুন",
+  "items": "পণ্য",
+  "addItem": "পণ্য যোগ করুন",
+  "send": "চালান পাঠান",
+  "sent": "চালান #{no} পাঠানো হয়েছে",
+  "number": "চালান #{no}",
+  "empty": "এখনও কোনো চালান নেই।",
+  "billingMode": "বিলিং",
+  "billing": {
+    "on_arrival": "মাল পৌঁছালেই বাকি",
+    "after_sale": "বিক্রির পরে (পার্টনারশিপ)"
+  },
+  "billingHint": {
+    "on_arrival": "দোকান যা গ্রহণ করে তার জন্য ডিপোকে দিতে হবে।",
+    "after_sale": "কোনো বাকি যোগ হবে না। দোকানের সঙ্গে হাতে হিসাব মেলান।"
+  },
+  "ordered": "পাঠানো",
+  "received": "গৃহীত",
+  "unitPrice": "পাইকারি",
+  "receivedTotal": "গৃহীত মূল্য",
+  "confirmTitle": "যা এসেছে তা নিশ্চিত করুন",
+  "confirmBody": "যা এসেছে গুনে দেখুন। কিছু কম থাকলে সংখ্যা বদলান; পার্থক্য ডিপোকে ঘাটতি হিসেবে জানানো হবে।",
+  "confirm": "গ্রহণ নিশ্চিত করুন",
+  "confirmed": "আপনার দোকানে স্টক যোগ হয়েছে",
+  "shortage": "ঘাটতি",
+  "shortages": "ঘাটতি",
+  "shortageQty": "{count, plural, one {#টি কম} other {#টি কম}}",
+  "resolveRestock": "ডিপোর স্টকে ফেরত",
+  "resolveWriteOff": "বাদ দিন",
+  "resolved": "ঘাটতির নিষ্পত্তি হয়েছে",
+  "resolution": "নিষ্পত্তি",
+  "receivedBy": "{date}-এ গ্রহণ করেছেন {name}",
+  "printInvoice": "চালান প্রিন্ট করুন",
+  "stockWarning": "ডিপোতে এটি আছে মাত্র {count}টি।"
+}

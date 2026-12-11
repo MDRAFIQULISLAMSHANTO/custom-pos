@@ -1,0 +1,22 @@
+{
+  "sent": "পাঠানো",
+  "received": "গৃহীত",
+  "received_with_shortage": "ঘাটতি",
+  "pending": "অপেক্ষমাণ",
+  "inspected": "পরীক্ষিত",
+  "approved": "অনুমোদিত",
+  "rejected": "বাতিল",
+  "open": "চলমান",
+  "submitted": "জমা দেওয়া",
+  "active": "চালু",
+  "grace": "শুধু পড়া",
+  "paused": "বিরতিতে",
+  "locked": "বন্ধ",
+  "inactive": "বাতিল করা",
+  "low": "স্টক কম",
+  "out": "স্টক শেষ",
+  "restock": "স্টকে ফেরত",
+  "write_off": "বাদ দেওয়া",
+  "voided": "বাতিল",
+  "closed": "বন্ধ"
+}

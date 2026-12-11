@@ -1,0 +1,328 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Tokens: DESIGN.md. Light theme only. */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-band: var(--band);
+  --color-subtle-foreground: var(--subtle-foreground);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+
+  --font-sans: var(--font-inter), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 9px; /* inputs */
+  --radius-xl: 12px; /* cards */
+  --radius-2xl: 16px;
+  --radius-3xl: 20px; /* sheets, dialogs */
+  --radius-4xl: 9999px; /* pills */
+
+  --shadow-float:
+    0 1px 1px -0.5px rgb(18 43 165 / 0.04), 0 3px 3px -1.5px rgb(18 43 165 / 0.04),
+    0 6px 6px -3px rgb(18 43 165 / 0.04), 0 12px 12px -6px rgb(18 43 165 / 0.04),
+    0 0 0 1px rgb(0 0 0 / 0.04);
+
+  /* Negative tracking is the display signature. Scale it with size. */
+  --tracking-body: -0.01em;   /* 14-16px body and button labels */
+  --tracking-title: -0.01em;  /* 18px card/section titles */
+  --tracking-heading: -0.02em; /* 20px headings */
+  --tracking-display: -0.03em; /* 24px+ page titles, stats, POS total */
+
+  --ease-settle: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+:root {
+  --background: #ffffff;
+  --surface: #f8f9fa;
+  --band: #f3f4f7;
+  --foreground: #202020;
+  --muted-foreground: #646464;
+  --subtle-foreground: #838383;
+  --border: #eaeaee;
+  --input: #d8d8de;
+  --muted: #eeeeee;
+
+  --success: #00c07a;
+  --success-soft: #e6f9f1;
+  --success-text: #00744a;
+  --warning: #f59e0b;
+  --warning-soft: #fff6e5;
+  --warning-text: #8a5300;
+  --danger: #e5484d;
+  --danger-soft: #fdecec;
+  --danger-text: #c4272d;
+  --info: #0091ff;
+  --info-soft: #e6f4ff;
+  --info-text: #006bc2;
+  /* Categorical ramp for proportion bars. Distinct in hue and in lightness, so
+     the series survive both a greyscale print and red-green colour blindness —
+     and every slice is labelled anyway, never colour alone. */
+  --chart-1: #3b6ef6;
+  --chart-2: #e8663c;
+  --chart-3: #2bb673;
+  --chart-4: #efb429;
+  --chart-5: #d9679a;
+
+  --brand: #6647f0;
+  --brand-soft: #efebfe;
+  --brand-text: #4c2fd6;
+
+  /* shadcn semantic mapping */
+  --card: #ffffff;
+  --card-foreground: #202020;
+  --popover: #ffffff;
+  --popover-foreground: #202020;
+  --primary: #202020;
+  --primary-foreground: #ffffff;
+  --secondary: #eeeeee;
+  --secondary-foreground: #202020;
+  --accent: #f8f9fa;
+  --accent-foreground: #202020;
+  --destructive: #e5484d;
+  --ring: #0091ff;
+  --radius: 9px;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #202020;
+  --sidebar-primary: #202020;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eeeeee;
+  --sidebar-accent-foreground: #202020;
+  --sidebar-border: #eaeaee;
+  --sidebar-ring: #0091ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "calt" 0;
+    letter-spacing: var(--tracking-body);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  :focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Cards sit on the grey page as paper, not as outlined boxes: a hairline plus
+   a shadow that only suggests a lift. A 1px grey border on white reads flat. */
+@utility card-surface {
+  background: var(--card);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 0 0 1px rgb(16 24 40 / 0.055),
+    0 1px 1px -0.5px rgb(16 24 40 / 0.04),
+    0 3px 8px -5px rgb(16 24 40 / 0.07);
+}
+
+/* The label above a figure. Sentence case at 13px reads as a caption; mono
+   uppercase at 11px reads as a system tag, and eleven of those is a wall. */
+@utility field-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+
+@utility meta-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+/* A strip that scrolls sideways on a phone should not pay for a scrollbar
+   gutter: on a trackpad the bar is drawn over the hairline it sits on. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+
+/* ----------------------------------------------------------------------------
+   Type scale (DESIGN.md §2). Every heading size in the app comes from one of
+   these four classes, so a page cannot grow its own. Sizes are deliberately
+   small: this is a dense working tool read at arm's length on a tablet, not a
+   marketing page. Nothing is set in a component with a raw text-* size.
+   ------------------------------------------------------------------------- */
+@layer components {
+  .text-page-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .text-section-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .text-card-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .text-page-description {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+  }
+  @media (min-width: 768px) {
+    .text-page-title {
+      font-size: 20px;
+      line-height: 28px;
+    }
+    .text-section-title {
+      font-size: 15px;
+      line-height: 22px;
+    }
+  }
+
+  /* Figures. Three steps, and a screen earns only one of the largest. */
+  .figure-hero {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .figure-default {
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .figure-compact {
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 768px) {
+    .figure-hero {
+      font-size: 30px;
+      line-height: 36px;
+    }
+    .figure-default {
+      font-size: 22px;
+      line-height: 28px;
+    }
+  }
+}
+
+/* The counter's own total is the one figure that stays big: it is read
+   standing up, across a counter, and it is the number the customer pays. */
+@utility pos-total {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+}

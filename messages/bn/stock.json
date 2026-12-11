@@ -1,0 +1,30 @@
+{
+  "title": "স্টক",
+  "description": "বিক্রয়যোগ্য, ফেরত আসা ও নষ্ট স্টক। প্রতিটি সংখ্যা তার লেনদেনের যোগফল।",
+  "saleable": "বিক্রয়যোগ্য",
+  "returned": "ফেরত আসা",
+  "damaged": "নষ্ট",
+  "value": "ক্রয়মূল্যে মূল্য",
+  "totalValue": "বিক্রয়যোগ্য মোট মূল্য",
+  "lowOnly": "শুধু কম স্টক",
+  "empty": "এই দোকানে এখনও স্টক নেই।",
+  "history": "লেনদেন",
+  "movementType": {
+    "opening_stock": "প্রারম্ভিক স্টক",
+    "company_purchase": "কোম্পানি থেকে ক্রয়",
+    "own_purchase": "নিজের ক্রয়",
+    "invoice_out": "দোকানে চালান",
+    "invoice_receive": "চালান গৃহীত",
+    "shortage_resolve": "ঘাটতি স্টকে ফেরত",
+    "shop_return_out": "ডিপোতে ফেরত",
+    "shop_return_in": "দোকান থেকে ফেরত",
+    "return_inspect": "ফেরত পরীক্ষিত",
+    "mark_damaged": "নষ্ট চিহ্নিত",
+    "company_return": "কোম্পানিকে ফেরত",
+    "sale": "বিক্রি",
+    "incentive": "ইনসেনটিভ",
+    "customer_return": "ক্রেতার ফেরত",
+    "count_adjustment": "গণনা সমন্বয়",
+    "purchase_void": "ক্রয় বাতিল"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Stock",
+  "description": "Saleable, returned and damaged stock. Every number is the sum of its movements.",
+  "saleable": "Saleable",
+  "returned": "Returned",
+  "damaged": "Damaged",
+  "value": "Value at cost",
+  "totalValue": "Total saleable value",
+  "lowOnly": "Low stock only",
+  "empty": "No stock at this shop yet.",
+  "history": "Movements",
+  "movementType": {
+    "opening_stock": "Opening stock",
+    "company_purchase": "Company purchase",
+    "own_purchase": "Own purchase",
+    "invoice_out": "Invoice to shop",
+    "invoice_receive": "Invoice received",
+    "shortage_resolve": "Shortage restocked",
+    "shop_return_out": "Returned to depot",
+    "shop_return_in": "Return from shop",
+    "return_inspect": "Return inspected",
+    "mark_damaged": "Marked damaged",
+    "company_return": "Returned to company",
+    "sale": "Sale",
+    "incentive": "Incentive",
+    "customer_return": "Customer return",
+    "count_adjustment": "Count adjustment",
+    "purchase_void": "Purchase voided"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Needs attention",
+  "mostUrgent": "Most urgent first",
+  "nothingUrgent": "Nothing is waiting on you",
+  "allClear": "All clear",
+  "otherChecks": "{count, plural, one {# other check passed} other {# other checks passed}}",
+  "incoming": {
+    "title": "{count, plural, one {# invoice is waiting to be received} other {# invoices are waiting to be received}}",
+    "body": "The goods are not in your stock and cannot be sold until each invoice is received and checked against what arrived."
+  },
+  "incomingOk": "Every depot invoice has been received",
+  "lowStock": {
+    "title": "{count, plural, one {# product is at or below its reorder level} other {# products are at or below their reorder level}}",
+    "body": "Order these before the shelf runs out. The counter blocks a sale once stock reaches zero."
+  },
+  "lowStockOk": "Nothing is at its reorder level",
+  "depotDue": {
+    "title": "{amount} is owed to the depot",
+    "body": "Settle it from the ledger, or record a payment you have already made so the balance is right."
+  },
+  "depotDueOk": "Nothing is owed to the depot",
+  "overdueDues": {
+    "title": "{amount} has been owed for more than 60 days",
+    "body": "Oldest first: these are the shops to call. A payment clears the oldest charge unless you pick the invoices."
+  },
+  "overdueDuesOk": "No shop has owed money for over 60 days",
+  "shortages": {
+    "title": "{count, plural, one {# shortage is still open} other {# shortages are still open}}",
+    "body": "A shop received less than its invoice said. Settle each one against the shop or write it off."
+  },
+  "shortagesOk": "No shortages are open",
+  "returns": {
+    "title": "{count, plural, one {# return is waiting to be inspected} other {# returns are waiting to be inspected}}",
+    "body": "Until it is inspected, the goods count as neither saleable nor damaged stock."
+  },
+  "returnsOk": "No returns are waiting",
+  "expiring": {
+    "title": "{count, plural, one {# subscription expires within 7 days} other {# subscriptions expire within 7 days}}",
+    "body": "After it expires the shop is read-only for its grace days, and then the account locks."
+  },
+  "expiringOk": "No subscription expires this week",
+  "supplierBills": {
+    "title": "{count, plural, one {# supplier bill falls due this week} other {# supplier bills fall due this week}}",
+    "body": "Pay them on terms or agree a date, before the supplier is left chasing you."
+  },
+  "supplierBillsOk": "No supplier bills are due this week"
+}

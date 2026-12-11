@@ -1,0 +1,31 @@
+{
+  "dashboard": "Dashboard",
+  "sell": "Sell",
+  "sales": "Sales",
+  "customers": "Customers",
+  "cash": "Cash",
+  "products": "Products",
+  "purchases": "Purchases",
+  "suppliers": "Suppliers",
+  "stock": "Stock",
+  "invoices": "Invoices",
+  "returns": "Returns",
+  "damaged": "Damaged",
+  "stockCount": "Stock count",
+  "ledger": "Ledger",
+  "expenses": "Expenses",
+  "staff": "Staff",
+  "shops": "Shops",
+  "reports": "Reports",
+  "settings": "Settings",
+  "groups": {
+    "counter": "Counter",
+    "stock": "Stock",
+    "deliveries": "Deliveries",
+    "buying": "Buying",
+    "money": "Money",
+    "manage": "Manage"
+  },
+  "menu": "Menu",
+  "primary": "Start selling"
+}

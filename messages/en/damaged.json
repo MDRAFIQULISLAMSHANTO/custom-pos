@@ -1,0 +1,21 @@
+{
+  "title": "Damaged goods",
+  "tabDamaged": "Mark damaged",
+  "tabCompany": "Return to company",
+  "tabShortages": "Shortages",
+  "markTitle": "Mark stock as damaged",
+  "markBody": "Moves pieces from saleable to the damaged bucket.",
+  "mark": "Mark damaged",
+  "marked": "Moved to damaged",
+  "recent": "Recently marked",
+  "empty": "Nothing marked damaged yet.",
+  "companyTitle": "Return damaged goods to the company",
+  "companyBody": "Takes pieces out of the depot's damaged bucket.",
+  "supplier": "Company",
+  "send": "Send to company",
+  "sentToCompany": "Company return #{no} saved",
+  "companyEmpty": "No company returns yet.",
+  "companyNumber": "Company return #{no}",
+  "shortagesEmpty": "No open shortages.",
+  "invoice": "Invoice #{no}"
+}

@@ -18,7 +18,7 @@ import { MoneyInput } from "@/components/app/money-input";
 
 export type Expense = { id: string; category: string; amount_paisa: number; spent_on: string; note: string | null };
 
-export function ExpenseButton({ shopId, expense, compact }: { shopId: string; expense?: Expense; compact?: boolean }) {
+export function ExpenseButton({ shopId, expense, compact, variant }: { shopId: string; expense?: Expense; compact?: boolean; variant?: "default" | "outline" }) {
   const t = useTranslations("expenses");
   const tc = useTranslations("common");
   const { run } = useRpc();
@@ -33,7 +33,7 @@ export function ExpenseButton({ shopId, expense, compact }: { shopId: string; ex
       {compact ? (
         <Button variant="ghost" size="icon-sm" onClick={() => setOpen(true)} aria-label={tc("edit")}><Pencil /></Button>
       ) : (
-        <Button onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>
+        <Button variant={variant} onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">

@@ -114,11 +114,11 @@
   /* Categorical ramp for proportion bars. Distinct in hue and in lightness, so
      the series survive both a greyscale print and red-green colour blindness —
      and every slice is labelled anyway, never colour alone. */
-  --chart-1: #3b6ef6;
-  --chart-2: #e8663c;
-  --chart-3: #2bb673;
-  --chart-4: #efb429;
-  --chart-5: #d9679a;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
 
   /* Brand purple is the logo only (brand-mark.tsx). Never UI. */
   --brand: #6647f0;

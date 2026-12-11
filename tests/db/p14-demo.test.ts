@@ -45,6 +45,10 @@ describe("demo data", () => {
     const { data, error } = await service().from("sales").select("business_date").gte("business_date", since);
     if (error) throw new Error(error.message);
     expect(new Set(data.map((r) => r.business_date)).size).toBeGreaterThanOrEqual(25);
+    // The lines go back with their bills, or every line-based report says "today".
+    const { data: lines, error: linesError } = await service().from("sale_items").select("business_date").gte("business_date", since);
+    if (linesError) throw new Error(linesError.message);
+    expect(new Set(lines.map((r) => r.business_date)).size).toBeGreaterThanOrEqual(25);
 
     // The seed logins still work after the world is rebuilt.
     const rahim = await as("rahim");

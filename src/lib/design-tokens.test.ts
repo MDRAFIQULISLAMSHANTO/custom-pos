@@ -66,6 +66,13 @@ describe("palette", () => {
     expect(contrast("#ffffff", cssVar("--primary"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(cssVar("--info-text"), cssVar("--info-soft"))).toBeGreaterThanOrEqual(4.5);
   });
+
+  // Validated with the dataviz palette validator (adjacent CVD ΔE ≥ 11.8,
+  // normal-vision ΔE ≥ 20.5 on white). Order is part of the safety: do not
+  // reorder or swap a hue without re-running it.
+  it("uses the validated categorical chart order", () => {
+    expect([1, 2, 3, 4, 5].map((n) => cssVar(`--chart-${n}`))).toEqual(["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]);
+  });
 });
 
 describe("source follows the palette", () => {

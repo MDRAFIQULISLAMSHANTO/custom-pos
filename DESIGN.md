@@ -211,11 +211,21 @@ Never as a row of stat cards. Parts rendered as peers claim to be headlines, and
 
 `TrendBars` is the only chart: one bar per calendar day including zero days, a dashed halfway mark, two axis captions, and colour on the last bar alone. It renders on the server with plain elements, so it costs no client JavaScript.
 
+`SalesChart` (`components/app/sales-chart.tsx`) is the dashboard's interactive version: one series, one axis, one bar per day (per month past 62 days), all in `--chart-1`, with the bar under the pointer or keyboard focus in `--info-text`. Its readout sits **above** the plot (never a floating tooltip over the bars), so a phone gets it by tapping. The chart is one tab stop; the arrow keys walk the bars; a hidden table carries every figure for screen readers.
+
+`RankBars` (`components/app/rank-bars.tsx`) is a ranked list — sales by shop, top products — with a thin `--chart-1` bar on a `--band` track under each row. Every row prints its own figure and is a link to the screen behind it.
+
+The chart palette `--chart-1` … `--chart-5` is blue, orange, aqua, yellow, magenta (`#257de0 #f47230 #00b894 #f2a600 #ee7fac`), validated for colour-blind separation in this order — do not reorder or swap a hue without re-running the validator (`design-tokens.test.ts` pins it). Four of the five are under 3:1 on white, so a chart using them always labels its parts. A category keeps its colour whatever the period holds: payment methods are always passed in the same fixed order, zeros included.
+
 The scale's ceiling is `niceMax` — the next round number — never the tallest bar's own amount, which is a data point pretending to be a scale. Fewer than three periods is not a trend and draws nothing.
 
 `SplitBar` is for one total split by where it sits: a stacked proportion bar over a legend, using `--chart-1` … `--chart-5`. The bar answers "mostly bank or mostly drawer?" without reading a figure; the legend answers "how much". Every slice is labelled — colour is never the only carrier.
 
 `HeroTrend` combines the two things a day starts with: the headline figure with its delta, and the month of days behind it, over a divided footer of up to three related figures.
+
+### Dashboard
+
+The admin dashboard reads top to bottom as: greeting → **Quick actions** (a horizontally scrolling row; dialogs open in place, the rest are links; one solid button, the rest outline) → the filter strip (period, and for the depot, shop; the URL carries it) → **Key figures** (six linked `StatCard`s, each against the previous period of equal length) → sales chart beside Needs attention → three cards (sales by shop or payment methods, top products, …) → shops at a glance (busiest eight, with an in-row action) → lists. Every figure opens the screen behind it.
 
 ### Filter strip
 

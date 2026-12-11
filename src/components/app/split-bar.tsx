@@ -24,6 +24,7 @@ const FILL = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-
  * answer, which is the one they wanted.
  */
 export function SplitBar({
+  id,
   title,
   description,
   total,
@@ -34,6 +35,8 @@ export function SplitBar({
   actions,
   className,
 }: {
+  /** Names the card as a region, from its title. */
+  id?: string;
   title: ReactNode;
   description?: ReactNode;
   total: ReactNode;
@@ -46,10 +49,10 @@ export function SplitBar({
   const sum = slices.reduce((a, s) => a + Math.max(s.value, 0), 0);
 
   return (
-    <section className={cn("card-surface flex flex-col p-4 md:p-5", className)}>
+    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("card-surface flex flex-col p-4 md:p-5", className)}>
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-section-title">{title}</h2>
+          <h2 id={id ? `${id}-title` : undefined} className="text-section-title">{title}</h2>
           {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="shrink-0 print:hidden">{actions}</div>}

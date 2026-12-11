@@ -25,7 +25,7 @@ function useParamSetter() {
   return { set, pending, params };
 }
 
-const PRESETS = ["today", "yesterday", "thisMonth", "lastMonth", "thisYear"] as const;
+const PRESETS = ["today", "yesterday", "last30", "thisMonth", "lastMonth", "thisYear"] as const;
 
 export function PeriodFilter({ from, to }: { from: string; to: string }) {
   const t = useTranslations("common");

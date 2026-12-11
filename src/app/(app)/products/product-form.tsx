@@ -18,7 +18,9 @@ export function ProductFormButton({
   product,
   compact,
   defaultReorder,
+  variant,
 }: {
+  variant?: "default" | "outline";
   ownerShopId: string;
   product?: Product;
   compact?: boolean;
@@ -81,7 +83,7 @@ export function ProductFormButton({
           <Pencil />
         </Button>
       ) : (
-        <Button onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>
+        <Button variant={variant} onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">

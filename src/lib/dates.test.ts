@@ -55,3 +55,11 @@ describe("daysBetween", () => {
     expect(daysBetween("2026-12-09", "2026-12-07")).toBe(-2);
   });
 });
+
+describe("formatMonth", () => {
+  it("names a YYYY-MM month in Dhaka", async () => {
+    const { formatMonth } = await import("./dates");
+    expect(formatMonth("2026-12")).toBe("Dec 2026");
+    expect(formatMonth("2027-01")).toBe("Jan 2027");
+  });
+});

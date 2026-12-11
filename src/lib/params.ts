@@ -1,4 +1,4 @@
-import { addDaysToDate, businessMonth, todayDhaka } from "./dates";
+import { addDaysToDate, businessMonth, daysBetween, todayDhaka } from "./dates";
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -10,9 +10,9 @@ export function param(sp: Record<string, string | string[] | undefined>, key: st
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** `from`/`to` (inclusive Dhaka dates) from the URL; defaults to this month so far. */
-export function periodFromParams(sp: Record<string, string | string[] | undefined>, fallback: "month" | "today" = "month") {
+export function periodFromParams(sp: Record<string, string | string[] | undefined>, fallback: "month" | "today" | "last30" = "month") {
   const today = todayDhaka();
-  const defFrom = fallback === "today" ? today : `${businessMonth()}-01`;
+  const defFrom = fallback === "today" ? today : fallback === "last30" ? addDaysToDate(today, -29) : `${businessMonth()}-01`;
   const from = param(sp, "from");
   const to = param(sp, "to");
   const f = from && DATE.test(from) ? from : defFrom;
@@ -25,7 +25,7 @@ export function groupFromParams(sp: Record<string, string | string[] | undefined
   return g === "month" || g === "year" ? g : "day";
 }
 
-export function presetRange(preset: "today" | "yesterday" | "thisMonth" | "lastMonth" | "thisYear") {
+export function presetRange(preset: "today" | "yesterday" | "last30" | "thisMonth" | "lastMonth" | "thisYear") {
   const today = todayDhaka();
   switch (preset) {
     case "today":
@@ -34,6 +34,8 @@ export function presetRange(preset: "today" | "yesterday" | "thisMonth" | "lastM
       const y = addDaysToDate(today, -1);
       return { from: y, to: y };
     }
+    case "last30":
+      return { from: addDaysToDate(today, -29), to: today };
     case "thisMonth":
       return { from: `${today.slice(0, 7)}-01`, to: today };
     case "lastMonth": {
@@ -44,4 +46,10 @@ export function presetRange(preset: "today" | "yesterday" | "thisMonth" | "lastM
     case "thisYear":
       return { from: `${today.slice(0, 4)}-01-01`, to: today };
   }
+}
+
+/** The period of the same length that ends the day before `from`, for a fair comparison. */
+export function previousPeriod(from: string, to: string) {
+  const days = daysBetween(from, to) + 1;
+  return { from: addDaysToDate(from, -days), to: addDaysToDate(from, -1), days };
 }

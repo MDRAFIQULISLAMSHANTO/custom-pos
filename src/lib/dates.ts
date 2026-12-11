@@ -117,6 +117,13 @@ export function formatDate(value: string | Date): string {
   return shortDateFormatter.format(typeof value === "string" ? new Date(value) : value);
 }
 
+const monthFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: DHAKA_TZ, month: "short", year: "numeric" });
+
+/** A `YYYY-MM` month key, e.g. "Dec 2026". */
+export function formatMonth(month: string): string {
+  return monthFormatter.format(startOf(`${month}-01`));
+}
+
 const hourFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: DHAKA_TZ,
   hour: "2-digit",

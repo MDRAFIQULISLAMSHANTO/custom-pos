@@ -24,7 +24,11 @@ import { MoneyInput } from "@/components/app/money-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
-export function NewShopButton() {
+
+/** How the opening button looks where it is placed: a dashboard keeps it quiet. */
+type Trigger = { variant?: "default" | "outline"; size?: "default" | "sm" };
+
+export function NewShopButton({ variant, size }: Trigger = {}) {
   const t = useTranslations("shops");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -34,7 +38,7 @@ export function NewShopButton() {
   const valid = form.name.trim() && /^[a-z0-9]{2,20}$/.test(form.code);
   return (
     <>
-      <Button onClick={() => setOpen(true)}><Plus /> {t("new")}</Button>
+      <Button variant={variant} size={size} onClick={() => setOpen(true)}><Plus /> {t("new")}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>{t("newTitle")}</DialogTitle></DialogHeader>
@@ -136,7 +140,7 @@ const METHODS: ShopPaymentMethod[] = ["cash", "bkash", "nagad", "rocket", "bank"
 /** PY1: depot records a payment from a shop. */
 type OpenCharge = { id: string; due_date: string; note: string | null; outstanding_paisa: number; days_overdue: number };
 
-export function RecordPaymentButton({ shop }: { shop: Shop }) {
+export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Trigger) {
   const t = useTranslations("ledger");
   const td = useTranslations("dues");
   const tc = useTranslations("common");
@@ -178,7 +182,7 @@ export function RecordPaymentButton({ shop }: { shop: Shop }) {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}><Wallet /> {t("recordPayment")}</Button>
+      <Button variant={variant} size={size} onClick={() => setOpen(true)}><Wallet /> {t("recordPayment")}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>{t("paymentTitle", { shop: shop.name })}</DialogTitle></DialogHeader>

@@ -1125,6 +1125,16 @@ isOneToOne: false
 "mark_damaged":
 { Args: { "p_note"?: string,"p_product_id": string,"p_qty": number,"p_shop_id": string }; Returns: string
                            },
+"money_book":
+{ Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
+              "amount_paisa": number,"business_date": string,"direction": string,"happened_at": string,"journal": string,"kind": string,"party": string,"ref": string
+            }[]
+                           },
+"money_position":
+{ Args: { "p_shop_id": string }; Returns: {
+              "balance": number,"journal": string,"money_in": number,"money_out": number
+            }[]
+                           },
 "my_cash_closes":
 { Args: { "p_limit"?: number }; Returns: {
               "business_date": string,"counted_cash_paisa": number,"id": string,"submitted_at": string

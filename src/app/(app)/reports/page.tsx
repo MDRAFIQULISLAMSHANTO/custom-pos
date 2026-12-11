@@ -337,7 +337,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         description={tab === "dues" ? td("description") : `${formatDate(from)} – ${formatDate(to)}${shopId && isDepot ? ` · ${shopName.get(shopId) ?? ""}` : ""}`}
         actions={<PrintButton />}
       />
-      <div className="grid gap-4 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6 print:block">
+      {/* grid-cols-1 is minmax(0,1fr): without it the phone's single implicit
+          column grows to the tab strip's full width and the page scrolls sideways. */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-6 print:block">
         <SectionNav value={tab} options={tabs.map((v) => ({ value: v, label: t(`tabs.${v}` as never) }))} />
         <div className="flex min-w-0 flex-col gap-4">
           {/* The controls are a strip of their own, so they stop competing with

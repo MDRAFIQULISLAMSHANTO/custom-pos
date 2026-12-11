@@ -87,16 +87,32 @@ async function adminForm(page: Page, email: string, password: string) {
 }
 
 export async function noHorizontalScroll(page: Page) {
-  // Measure content against the LAYOUT viewport. Under Playwright's mobile emulation
-  // documentElement.clientWidth (360) is narrower than window.innerWidth (383), so
-  // comparing scrollWidth to clientWidth reports a phantom 23px on every page long
-  // enough to scroll -- it stays even with all fixed elements removed.
-  const { overflow, scrollWidth, viewport } = await page.evaluate(() => {
-    const viewport = Math.max(window.innerWidth, document.documentElement.clientWidth);
-    const scrollWidth = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
-    return { viewport, scrollWidth, overflow: scrollWidth - viewport };
-  });
-  expect(overflow, `scrollWidth ${scrollWidth} exceeds viewport ${viewport}`).toBeLessThanOrEqual(1);
+  // Look for boxes that run past the right edge of the width the page was laid
+  // out for, rather than comparing scrollWidth with the window. Under mobile
+  // emulation Chrome zooms out to fit content that overflows, so
+  // window.innerWidth grows with the overflow and hides it (Reports' tab strip
+  // once pushed a 360px phone page to 722px and passed); and on long pages
+  // innerWidth reads 23px wider than the layout viewport anyway. A box inside
+  // something that scrolls or clips sideways, and itself fits, is fine: that
+  // is how a tab strip is meant to scroll.
+  const width = page.viewportSize()!.width;
+  const offenders = await page.evaluate((vw) => {
+    const escapes = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.right <= vw + 1) return false;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        if (getComputedStyle(p).overflowX !== "visible") return p.getBoundingClientRect().right > vw + 1;
+      }
+      return true;
+    };
+    const all = [...document.body.querySelectorAll("*")].filter(escapes);
+    // Report the outermost ones only.
+    return all
+      .filter((el) => !all.includes(el.parentElement as Element))
+      .slice(0, 5)
+      .map((el) => `<${el.tagName.toLowerCase()} class="${String(el.getAttribute("class") ?? "").slice(0, 80)}"> right=${Math.round(el.getBoundingClientRect().right)}`);
+  }, width);
+  expect(offenders, `content wider than the ${width}px viewport`).toEqual([]);
 }
 
 /** Seeded shop admins all share this password (private.demo_seed, migration 20261211000200_demo_data.sql). */

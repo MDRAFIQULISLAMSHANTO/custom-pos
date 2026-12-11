@@ -38,7 +38,10 @@ export function PeriodFilter({ from, to }: { from: string; to: string }) {
     return r.from === from && r.to === to;
   });
   return (
-    <div className="flex flex-wrap items-end gap-2" aria-busy={pending}>
+    // max-w-full: as an item of a wrapping filter strip this row otherwise keeps
+    // its one-line width (345px at 360) and pushes the page sideways instead
+    // of letting the dates wrap under the period.
+    <div className="flex max-w-full flex-wrap items-end gap-2" aria-busy={pending}>
       <label className="flex min-w-0 flex-col gap-1">
         <span className="meta-label">{t("period")}</span>
         <NativeSelect
@@ -57,7 +60,7 @@ export function PeriodFilter({ from, to }: { from: string; to: string }) {
       </label>
       {/* Two dates side by side even at 360px: they are one range, and stacking
           them read as two unrelated questions. */}
-      <div className="flex min-w-0 flex-1 gap-2 sm:flex-initial">
+      <div className="flex min-w-0 flex-1 basis-full gap-2 sm:flex-initial sm:basis-auto">
         <label className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-initial">
           <span className="meta-label">{t("from")}</span>
           <Input type="date" value={from} max={to} onChange={(e) => set({ from: e.target.value })} className="min-w-0 sm:w-40" />

@@ -40,9 +40,10 @@ export function LoginForms() {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="pin">{t("pin")}</Label>
-            <InputOTP id="pin" name="pin" maxLength={6} inputMode="numeric" pattern="^[0-9]*$" value={pin} onChange={setPin}>
-              <InputOTPGroup>
-                {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="size-11 text-lg" />)}
+            {/* Full width, so the six boxes line up with the fields above and the button below. */}
+            <InputOTP id="pin" name="pin" maxLength={6} inputMode="numeric" pattern="^[0-9]*$" value={pin} onChange={setPin} containerClassName="w-full">
+              <InputOTPGroup className="w-full">
+                {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-11 flex-1 text-lg" />)}
               </InputOTPGroup>
             </InputOTP>
           </div>

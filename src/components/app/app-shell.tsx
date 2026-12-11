@@ -47,7 +47,7 @@ function NavTile({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
       className={cn(
         "flex flex-col items-center gap-1 rounded-xl px-0.5 py-2 text-center text-muted-foreground transition-colors duration-150",
         "hover:bg-muted hover:text-foreground",
-        active && "bg-foreground text-background hover:bg-foreground hover:text-background",
+        active && "bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground",
       )}
     >
       <Icon className="size-[18px] shrink-0" aria-hidden strokeWidth={active ? 2.25 : 1.9} />
@@ -71,7 +71,7 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-10 items-center gap-3 rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground",
-        active && "bg-foreground font-semibold text-background hover:bg-foreground hover:text-background",
+        active && "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground",
       )}
     >
       <Icon className="size-4 shrink-0" aria-hidden />
@@ -132,7 +132,7 @@ function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="gap-2 px-2" aria-label={t("signedInAs", { name: ctx.displayName })}>
-          <span className="flex size-8 items-center justify-center rounded-full bg-foreground font-display text-xs font-bold text-background">
+          <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft font-display text-xs font-bold text-info-text">
             {ctx.displayName.slice(0, 1).toUpperCase()}
           </span>
           <span className="hidden max-w-32 truncate text-sm sm:inline">{ctx.displayName}</span>
@@ -199,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span className="truncate font-display text-sm font-bold md:text-[15px]">{ctx.shop.name}</span>
-            <Badge variant="brand" className="hidden sm:inline-flex">{t(`common.role.${ctx.role}`)}</Badge>
+            <Badge variant="info" className="hidden sm:inline-flex">{t(`common.role.${ctx.role}`)}</Badge>
           </div>
           {/* The counter's one job is an action, and an action belongs in the
               bar, not as a second "Sell" above the Sell link in the rail. */}
@@ -231,7 +231,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-current={active ? "page" : undefined}
                   className={cn("flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[10.5px] font-medium text-muted-foreground", active && "font-semibold text-foreground")}
                 >
-                  <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150", active && "bg-foreground text-background")}>
+                  <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150", active && "bg-primary text-primary-foreground")}>
                     <Icon className="size-[18px]" aria-hidden strokeWidth={active ? 2.25 : 1.9} />
                   </span>
                   <span className="max-w-full truncate">{t(`nav.${item.key}`)}</span>

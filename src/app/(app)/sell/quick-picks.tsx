@@ -68,7 +68,7 @@ export function QuickPicks({
                   className={cn(
                     "flex h-full min-h-20 w-full flex-col items-start justify-between gap-1 rounded-lg border p-2.5 text-left transition-colors duration-150",
                     "hover:border-input hover:bg-surface disabled:opacity-40",
-                    taken > 0 && "border-foreground/30 bg-surface",
+                    taken > 0 && "border-primary/40 bg-primary-soft",
                   )}
                 >
                   <span className="line-clamp-2 text-xs leading-4 font-medium">{p.name}</span>

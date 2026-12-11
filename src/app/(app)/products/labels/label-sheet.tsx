@@ -91,7 +91,7 @@ export function LabelSheet({ products }: { products: Product[] }) {
         {labels.map(({ p, key }) => (
           <div
             key={key}
-            className="flex flex-col items-center justify-center overflow-hidden border border-dashed border-[#d4d4d4] text-center text-black"
+            className="flex flex-col items-center justify-center overflow-hidden border border-dashed border-input text-center text-black"
             style={{ width: `${dim.w}mm`, height: `${dim.h}mm`, padding: "1mm", breakInside: "avoid" }}
           >
             <span className="w-full truncate text-[9px] leading-tight font-semibold">{p.name}</span>

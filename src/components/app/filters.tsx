@@ -159,7 +159,7 @@ export function SectionNav({
             onClick={() => set({ [paramName]: o.value })}
             className={cn(
               "flex h-9 items-center rounded-lg px-3 text-left text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground",
-              o.value === value && "bg-foreground font-semibold text-background hover:bg-foreground hover:text-background",
+              o.value === value && "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground",
             )}
           >
             <span className="truncate">{o.label}</span>

@@ -144,8 +144,9 @@ Inputs use 16px text on phones (prevents zoom on focus).
 - **Groups are told apart by a hairline, not a heading.** At 88px a heading
   would be an abbreviation, and eight of them would cost more height than the
   links they label. The phone sheet, which has the width, still names them.
-- The active tile is a `--foreground` fill with background-coloured text and a
+- The active tile is a `--primary` fill with white text and a
   slightly heavier icon stroke; hover is `--muted`. One solid tile at a time.
+  The active bottom tab on a phone takes the same `--primary` fill behind its icon.
 - **The primary action lives in the app bar, not the rail.** "Start selling"
   above a "Sell" link was the same destination twice. It is hidden on the
   selling screen itself, and on phones the bottom tab bar carries it.
@@ -170,7 +171,7 @@ Nav lives in `src/lib/nav.ts`, in eight groups of **at most four items each**:
 - Cart as a list of rows: name, unit price, quantity stepper (− qty +), line total.
 - Sticky bottom bar: item count, total (POS total style), and a 56px full-width Charge button within thumb reach.
 - Customer picker and retail/wholesale toggle sit above the cart as compact pills.
-- **Quick-add shelf** below the cart: in-stock products as 2–4 column tiles (name, price, remaining), with a filter box in its own header. The scanner is the fast path, but unbarcoded goods must not cost three taps through a dialog. Tiles already in the cart carry a darker outline; a tile at zero remaining is disabled, not hidden.
+- **Quick-add shelf** below the cart: in-stock products as 2–4 column tiles (name, price, remaining), with a filter box in its own header. The scanner is the fast path, but unbarcoded goods must not cost three taps through a dialog. Tiles already in the cart carry a blue outline on a `--primary-soft` fill; a tile at zero remaining is disabled, not hidden.
 - Payment opens as a bottom sheet (phone) or right sheet (tablet).
 - Tablet: cart on the left (60%), payment and summary panel on the right (40%).
 
@@ -232,7 +233,7 @@ announced where you were. They are now told apart by what they *do*
 - **`TabBar`** — switches which **view** you are on: a different set of rows,
   a different page of the same subject (Depot products / Our products, invoice
   status, the tabs on a shop). One line of 13px labels over a hairline, the
-  current one carrying a 2px underline in `--foreground` and full-strength
+  current one carrying a 2px underline in `--primary` and full-strength
   text. Optional count pill per tab, so "Shortage 15" is answerable without
   opening it. Full-bleed and scrolling on a phone, inside the gutter from
   768px. It sits above the filter strip and never inside it.
@@ -243,7 +244,7 @@ announced where you were. They are now told apart by what they *do*
 - **`ChoiceChips`** — the same job when the options are too many or too
   variable in length to share a track (payment methods run to five, and they
   are translated). Outline pills that wrap, the chosen one taking the solid
-  `--foreground` fill the rest of the app uses for "this is the one in force".
+  `--primary` fill the rest of the app uses for "this is the one in force".
 
 Never use a `Button` row, a bare `ToggleGroup`, or a `Select` for any of the
 three.
@@ -264,7 +265,7 @@ Figures belong here, not in the page description. Three balances run together in
 
 | Need | shadcn component | Notes |
 | --- | --- | --- |
-| Actions | Button, Button Group | Variants: `default` (dark pill), `outline` (1px border pill), `ghost`, `secondary` (`--muted` fill), `destructive` (danger fill). Sizes `sm` 36px, `default` 44px, `lg` 48px, `xl` 56px |
+| Actions | Button, Button Group | Variants: `default` (blue `--primary` pill, `--primary-hover` on hover), `outline` (1px border pill), `ghost`, `secondary` (`--muted` fill), `destructive` (danger fill). Sizes `sm` 36px, `default` 44px, `lg` 48px, `xl` 56px |
 | Forms | Field, Label, Input, Input Group, Textarea, Native Select, Select, Checkbox, Switch, Radio Group | Errors show below the field in `danger` text with an icon |
 | PIN entry | Input OTP | 6 boxes, numeric keyboard (`inputMode="numeric"`) |
 | Search pickers | Command, Combobox, Popover | Customer by phone, product by name or barcode |
@@ -293,12 +294,12 @@ Badge, pill-shaped, 12px weight 600, padding 2px 10px, soft fill + state text co
 
 | Status | State |
 | --- | --- |
-| Invoice sent, In transit | info |
+| Invoice sent, In transit, Open | info (`--primary-soft` fill, `--info-text` text) |
 | Received, Paid, Matched, Active | success |
 | Received with shortage, Low stock, Expiring soon, Read-only (grace), Returned | warning |
 | Damaged, Expired, Revoked, Out of stock, Difference | danger |
 | Draft, Closed, Neutral | muted (`--muted` fill, `--muted-foreground` text) |
-| Role (Depot admin, Shop admin, Staff) | brand |
+| Role (Depot admin, Shop admin, Staff), Gift (incentive line) | info |
 
 ## 8. Money and numbers
 
@@ -317,13 +318,15 @@ Badge, pill-shaped, 12px weight 600, padding 2px 10px, soft fill + state text co
 ## 10. Do and don't
 
 **Do**
-- Keep one primary (dark) button per screen area.
+- Keep one primary (blue) button per screen area.
+- Solid blue means the one in force; soft blue means selected. Never a solid blue pill.
 - Show state with an icon and text, not color alone.
 - Keep the scan input focused on the selling screen after every action.
 - Use pills for every button, chip and badge.
 
 **Don't**
-- Don't use brand violet for actions.
+- Don't use brand violet anywhere but the logo.
+- Don't use `--foreground` as a fill: it is text.
 - Don't add gradients, glows or decorative animations.
 - Don't use Plus Jakarta Sans below 14px.
 - Don't use letter spacing wider than 0 except on uppercase mono meta labels.

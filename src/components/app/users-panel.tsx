@@ -56,7 +56,7 @@ export function UsersPanel({ shopId, shopCode, users, roles }: { shopId: string;
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="flex items-center gap-2 text-sm font-medium">
                 {u.display_name}
-                <Badge variant="brand">{tc(`role.${u.role}`)}</Badge>
+                <Badge variant="info">{tc(`role.${u.role}`)}</Badge>
                 {!u.is_active && <Badge variant="danger">{t("revoked")}</Badge>}
                 {u.user_id === ctx.userId && <Badge variant="muted">{t("you")}</Badge>}
               </span>

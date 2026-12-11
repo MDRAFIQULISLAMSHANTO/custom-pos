@@ -63,7 +63,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
           rowKey={(r) => r.id}
           mobile={(r) => ({ title: r.product_name, subtitle: `${r.qty} × ${formatBDT(r.unit_price_paisa)}${r.is_incentive ? ` · ${t("gift")}` : ""}`, right: <Money paisa={r.line_total_paisa} /> })}
           columns={[
-            { key: "name", header: tc("product"), cell: (r) => <span className="flex items-center gap-2">{r.product_name}{r.is_incentive && <Badge variant="brand">{t("gift")}</Badge>}</span> },
+            { key: "name", header: tc("product"), cell: (r) => <span className="flex items-center gap-2">{r.product_name}{r.is_incentive && <Badge variant="info">{t("gift")}</Badge>}</span> },
             { key: "qty", header: tc("qty"), align: "right", cell: (r) => r.qty },
             { key: "price", header: tc("price"), align: "right", cell: (r) => <Money paisa={r.unit_price_paisa} /> },
             { key: "total", header: tc("total"), align: "right", cell: (r) => <Money paisa={r.line_total_paisa} /> },

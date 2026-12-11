@@ -32,7 +32,7 @@ export async function NeedsAttention({ items, passed }: { items: Attention[]; pa
           <span className="text-xs text-muted-foreground">{sorted.length ? t("mostUrgent") : t("nothingUrgent")}</span>
         </div>
         {sorted.length > 0 && (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-xs font-bold text-background tabular-nums">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft font-display text-xs font-bold text-info-text tabular-nums">
             {sorted.length}
           </span>
         )}

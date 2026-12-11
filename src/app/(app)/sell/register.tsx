@@ -329,7 +329,7 @@ export function Register({
                     <div className="flex min-w-0 flex-col">
                       <span className="flex items-center gap-2 text-sm font-medium">
                         <span className="truncate">{p.name}</span>
-                        {l.gift && <Badge variant="brand"><Gift /> {t("gift")}</Badge>}
+                        {l.gift && <Badge variant="info"><Gift /> {t("gift")}</Badge>}
                       </span>
                       <span className={cn("text-xs text-muted-foreground", short && "text-danger-text")}>
                         <Money paisa={unit} tone="plain" /> · {t("inStock", { count: p.stock })}

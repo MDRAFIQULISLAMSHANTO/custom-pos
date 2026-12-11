@@ -59,7 +59,7 @@ export function TabBar({
               className={cn(
                 "relative -mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-[13px] font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-150",
                 "hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
-                active && "border-foreground text-foreground",
+                active && "border-primary text-foreground",
               )}
             >
               {o.label}
@@ -67,7 +67,7 @@ export function TabBar({
                 <span
                   className={cn(
                     "rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
-                    active ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
+                    active ? "bg-primary-soft text-info-text" : "bg-muted text-muted-foreground",
                   )}
                 >
                   {o.count}
@@ -126,7 +126,7 @@ export function ChoiceChip({ className, ...props }: ComponentProps<typeof Toggle
       className={cn(
         "h-9 rounded-full border border-border bg-background px-3.5 text-[13px] font-semibold text-muted-foreground transition-colors duration-150",
         "hover:border-input hover:bg-muted hover:text-foreground",
-        "data-[state=on]:border-foreground data-[state=on]:bg-foreground data-[state=on]:text-background",
+        "data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
         "disabled:pointer-events-none disabled:opacity-40",
         className,
       )}

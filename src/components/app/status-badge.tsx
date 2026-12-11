@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 
-type Variant = "info" | "success" | "warning" | "danger" | "muted" | "brand";
+type Variant = "info" | "success" | "warning" | "danger" | "muted";
 
 const VARIANTS: Record<string, Variant> = {
   sent: "info",

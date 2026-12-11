@@ -271,10 +271,86 @@ export function Register({
   );
 
   return (
-    <div className="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:items-start md:gap-4">
-      <div className="flex min-w-0 flex-col gap-3">
+    // Phone: one column in thumb order (scan, customer, bill, shelf) over a sticky
+    // charge bar; the two sections dissolve (display: contents) so their children
+    // can interleave. Tablet: Odoo-style, the order on the left and the products
+    // on the right, each scrolling inside its own panel.
+    <div className="flex flex-col gap-3 md:grid md:h-[calc(100dvh-6.5rem)] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-4">
+      <section aria-label={t("orderPanel")} className="contents md:flex md:min-h-0 md:flex-col md:gap-3 md:card-surface md:p-4">
+        <div className="order-2">{summary}</div>
+        <div className="order-3 md:min-h-0 md:flex-1 md:overflow-y-auto">
+          {lines.length === 0 ? (
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed bg-background px-4 py-5 text-center text-sm text-muted-foreground">
+              <ScanBarcode className="size-4 shrink-0 text-subtle-foreground" aria-hidden />
+              {t("emptyCart")}
+            </div>
+          ) : (
+            <ul className="divide-y overflow-hidden rounded-xl border bg-background" aria-live="polite" aria-label={t("cartLabel")}>
+              {lines.map((l) => {
+                const p = byId.get(l.productId);
+                if (!p) return null;
+                const unit = unitOf(l);
+                const short = problem === p.id || qtyInCart(p.id) > p.stock;
+                return (
+                  <li key={l.key} className={cn("flex flex-col gap-2 px-3 py-3", short && "bg-danger-soft")}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 flex-col">
+                        <span className="flex items-center gap-2 text-sm font-medium">
+                          <span className="truncate">{p.name}</span>
+                          {l.gift && <Badge variant="info"><Gift /> {t("gift")}</Badge>}
+                        </span>
+                        <span className={cn("text-xs text-muted-foreground", short && "text-danger-text")}>
+                          <Money paisa={unit} tone="plain" /> · {t("inStock", { count: p.stock })}
+                        </span>
+                      </div>
+                      <Button variant="ghost" size="icon-sm" onClick={() => removeLine(l.key)} aria-label={tc("remove")}>
+                        <Trash2 />
+                      </Button>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <QtyStepper value={l.qty} max={Math.max(1, p.stock - (qtyInCart(p.id) - l.qty))} onChange={(v) => setQty(l.key, v)} />
+                      <Money paisa={lineTotal(unit, l.qty)} className="text-base font-semibold" />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        {incentivesEnabled && lines.length > 0 && (
+          <Button variant="ghost" className="order-4 self-start" onClick={() => setGiftOpen(true)}>
+            <Gift /> {t("addGift")}
+          </Button>
+        )}
+        <div className="order-6 hidden md:flex md:flex-col md:gap-3">
+          <div className="flex flex-col gap-2 border-t pt-4">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>{t("items", { count: itemCount })}</span>
+              <Money paisa={total} className="font-medium" tone="plain" />
+            </div>
+            {giftCount > 0 && (
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>{t("giftLines", { count: giftCount })}</span>
+                <span className="money">{tc("free")}</span>
+              </div>
+            )}
+            <div className="flex items-end justify-between border-t pt-3">
+              <span className="text-sm font-semibold">{tc("total")}</span>
+              <Money paisa={total} className="pos-total" tone="plain" />
+            </div>
+          </div>
+          <Button size="xl" disabled={!lines.length || readOnly} onClick={() => { setPayKey((k) => k + 1); setPayOpen(true); }}>
+            {t("charge", { amount: formatBDT(total) })}
+          </Button>
+          {lines.length > 0 && (
+            <Button variant="ghost" onClick={reset}><X /> {t("clear")}</Button>
+          )}
+        </div>
+      </section>
+
+      <section aria-label={t("productsPanel")} className="contents md:flex md:min-h-0 md:flex-col md:gap-3">
         <form
-          className="sticky top-14 z-10 -mx-4 bg-band px-4 pt-1 pb-2 md:static md:mx-0 md:bg-transparent md:p-0"
+          className="order-1 sticky top-14 z-10 -mx-4 bg-band px-4 pt-1 pb-2 md:static md:mx-0 md:bg-transparent md:p-0"
           onSubmit={(e) => {
             e.preventDefault();
             onScan(code);
@@ -308,88 +384,16 @@ export function Register({
             </InputGroupAddon>
           </InputGroup>
         </form>
-
-        <div className="md:hidden">{summary}</div>
-
-        {lines.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed bg-background px-4 py-5 text-center text-sm text-muted-foreground">
-            <ScanBarcode className="size-4 shrink-0 text-subtle-foreground" aria-hidden />
-            {t("emptyCart")}
-          </div>
-        ) : (
-          <ul className="divide-y overflow-hidden rounded-xl border bg-background" aria-live="polite" aria-label={t("cartLabel")}>
-            {lines.map((l) => {
-              const p = byId.get(l.productId);
-              if (!p) return null;
-              const unit = unitOf(l);
-              const short = problem === p.id || qtyInCart(p.id) > p.stock;
-              return (
-                <li key={l.key} className={cn("flex flex-col gap-2 px-3 py-3", short && "bg-danger-soft")}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-col">
-                      <span className="flex items-center gap-2 text-sm font-medium">
-                        <span className="truncate">{p.name}</span>
-                        {l.gift && <Badge variant="info"><Gift /> {t("gift")}</Badge>}
-                      </span>
-                      <span className={cn("text-xs text-muted-foreground", short && "text-danger-text")}>
-                        <Money paisa={unit} tone="plain" /> · {t("inStock", { count: p.stock })}
-                      </span>
-                    </div>
-                    <Button variant="ghost" size="icon-sm" onClick={() => removeLine(l.key)} aria-label={tc("remove")}>
-                      <Trash2 />
-                    </Button>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <QtyStepper value={l.qty} max={Math.max(1, p.stock - (qtyInCart(p.id) - l.qty))} onChange={(v) => setQty(l.key, v)} />
-                    <Money paisa={lineTotal(unit, l.qty)} className="text-base font-semibold" />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {incentivesEnabled && lines.length > 0 && (
-          <Button variant="ghost" className="self-start" onClick={() => setGiftOpen(true)}>
-            <Gift /> {t("addGift")}
-          </Button>
-        )}
-
-        <QuickPicks
-          products={products}
-          priceType={priceType}
-          inCart={qtyInCart}
-          onPick={(p) => { addProduct(p); focusScan(); }}
-          disabled={readOnly}
-        />
-      </div>
-
-      {/* Tablet: summary panel on the right. Phone: sticky charge bar. */}
-      <aside className="hidden md:sticky md:top-20 md:flex md:flex-col md:gap-4 md:rounded-xl md:border md:bg-background md:p-5">
-        {summary}
-        <div className="flex flex-col gap-2 border-t pt-4">
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <span>{t("items", { count: itemCount })}</span>
-            <Money paisa={total} className="font-medium" tone="plain" />
-          </div>
-          {giftCount > 0 && (
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>{t("giftLines", { count: giftCount })}</span>
-              <span className="money">{tc("free")}</span>
-            </div>
-          )}
-          <div className="flex items-end justify-between border-t pt-3">
-            <span className="text-sm font-semibold">{tc("total")}</span>
-            <Money paisa={total} className="pos-total" tone="plain" />
-          </div>
+        <div className="order-5 md:flex md:min-h-0 md:flex-1 md:flex-col">
+          <QuickPicks
+            products={products}
+            priceType={priceType}
+            inCart={qtyInCart}
+            onPick={(p) => { addProduct(p); focusScan(); }}
+            disabled={readOnly}
+          />
         </div>
-        <Button size="xl" disabled={!lines.length || readOnly} onClick={() => { setPayKey((k) => k + 1); setPayOpen(true); }}>
-          {t("charge", { amount: formatBDT(total) })}
-        </Button>
-        {lines.length > 0 && (
-          <Button variant="ghost" onClick={reset}><X /> {t("clear")}</Button>
-        )}
-      </aside>
+      </section>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background px-4 pt-3 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
         <div className="mb-2 flex items-center justify-between">

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginStaff, noHorizontalScroll } from "./helpers";
+import { noHorizontalScroll, openCounter } from "./helpers";
 
 // The quick-add shelf lists product names as well, so anything about what is on
 // the bill has to be asked of the cart itself.
@@ -8,7 +8,7 @@ const cart = (page: import("@playwright/test").Page) => page.getByRole("list", {
 const SOYBEAN_1L = "8901000000011"; // seeded at ৳185 retail
 
 test("scan twice → one line of 2; cash ৳1,000 → change; bill saved", async ({ page }) => {
-  await loginStaff(page, "sonapur", "karim", "234567");
+  await openCounter(page, "sonapur", "karim", "234567");
   const scan = page.getByLabel("Barcode");
   await scan.fill(SOYBEAN_1L);
   await scan.press("Enter");
@@ -30,7 +30,7 @@ test("scan twice → one line of 2; cash ৳1,000 → change; bill saved", async
 });
 
 test("an unknown barcode shows an error and keeps the cart", async ({ page }) => {
-  await loginStaff(page, "sonapur", "karim", "234567");
+  await openCounter(page, "sonapur", "karim", "234567");
   const scan = page.getByLabel("Barcode");
   await scan.fill(SOYBEAN_1L);
   await scan.press("Enter");
@@ -41,9 +41,23 @@ test("an unknown barcode shows an error and keeps the cart", async ({ page }) =>
 });
 
 test("there is no way to edit a unit price at the counter", async ({ page }) => {
-  await loginStaff(page, "sonapur", "karim", "234567");
+  await openCounter(page, "sonapur", "karim", "234567");
   const scan = page.getByLabel("Barcode");
   await scan.fill(SOYBEAN_1L);
   await scan.press("Enter");
   await expect(page.locator(`input[aria-label*="price" i]`)).toHaveCount(0);
+});
+
+test("on a tablet the product grid sits beside the order and a tap adds a line", async ({ page }, info) => {
+  test.skip(info.project.name !== "tablet-10in", "tablet layout");
+  await openCounter(page, "sonapur", "rahim", "123456");
+  const order = page.getByRole("region", { name: "Order" });
+  const grid = page.getByRole("region", { name: "Products" });
+  await expect(grid).toBeVisible();
+  const o = await order.boundingBox();
+  const g = await grid.boundingBox();
+  expect(o && g && o.x < g.x, "order panel sits left of the product grid").toBe(true);
+  await grid.getByRole("button").filter({ hasText: "৳" }).first().click();
+  await expect(cart(page).getByRole("listitem")).toHaveCount(1);
+  await noHorizontalScroll(page);
 });

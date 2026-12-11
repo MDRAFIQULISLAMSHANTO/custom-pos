@@ -37,7 +37,7 @@ export function QuickPicks({
   }, [products, q]);
 
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-background">
+    <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-background md:flex-1">
       <header className="flex items-center gap-3 border-b px-3 py-2.5">
         <h2 className="text-card-title shrink-0">{t("quickAdd")}</h2>
         <div className="relative ml-auto min-w-0 flex-1 md:max-w-56">
@@ -54,7 +54,7 @@ export function QuickPicks({
       {shelf.length === 0 ? (
         <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("shelfEmpty")}</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3 md:max-h-[46vh] md:overflow-y-auto xl:grid-cols-4">
+        <ul className="grid grid-cols-2 content-start gap-2 p-2 sm:grid-cols-3 md:min-h-0 md:flex-1 md:overflow-y-auto xl:grid-cols-4">
           {shelf.map((p) => {
             const price = priceType === "wholesale" ? p.wholesale : p.retail;
             const taken = inCart(p.id);
@@ -66,7 +66,7 @@ export function QuickPicks({
                   disabled={disabled || left <= 0}
                   onClick={() => onPick(p)}
                   className={cn(
-                    "flex h-full min-h-20 w-full flex-col items-start justify-between gap-1 rounded-lg border p-2.5 text-left transition-colors duration-150",
+                    "flex h-full min-h-20 md:min-h-24 w-full flex-col items-start justify-between gap-1 rounded-lg border p-2.5 text-left transition-colors duration-150",
                     "hover:border-input hover:bg-surface disabled:opacity-40",
                     taken > 0 && "border-primary/40 bg-primary-soft",
                   )}

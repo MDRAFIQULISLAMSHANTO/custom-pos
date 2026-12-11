@@ -9,6 +9,17 @@ export async function loginStaff(page: Page, shopCode: string, username: string,
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/**
+ * Signs staff in and waits until the counter is interactive. Typing into the
+ * barcode box before React hydrates loses the keystrokes (the controlled input
+ * is reset), and against a remote database that gap is seconds wide.
+ */
+export async function openCounter(page: Page, shopCode: string, username: string, pin: string) {
+  await loginStaff(page, shopCode, username, pin);
+  await page.waitForURL(/\/sell$/);
+  await page.waitForLoadState("networkidle");
+}
+
 export async function loginAdmin(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByRole("tab", { name: "Admin" }).click();

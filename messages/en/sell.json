@@ -53,5 +53,7 @@
   "filterShelf": "Filter",
   "shelfEmpty": "Nothing in stock matches.",
   "giftLines": "{count, plural, one {# gift item} other {# gift items}}",
-  "cartLabel": "Bill items"
+  "cartLabel": "Bill items",
+  "orderPanel": "Order",
+  "productsPanel": "Products"
 }

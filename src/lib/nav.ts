@@ -1,5 +1,5 @@
 import {
-  BarChart3, BookOpen, LayoutGrid, Boxes, ClipboardCheck, FileText, LayoutDashboard, Package, PackageX,
+  BarChart3, BookOpen, Landmark, LayoutGrid, Boxes, ClipboardCheck, FileText, LayoutDashboard, Package, PackageX,
   ReceiptText, ScanBarcode, Settings, ShoppingCart, Store, Truck, Undo2, UserCog, Users, Wallet, Banknote,
   type LucideIcon,
 } from "lucide-react";
@@ -9,7 +9,7 @@ export type NavKey =
   | "apps" | "dashboard" | "sell" | "sales" | "customers" | "cash" | "products" | "purchases" | "stock"
   | "invoices" | "returns" | "damaged" | "stockCount" | "ledger" | "expenses" | "staff" | "shops"
   | "suppliers"
-  | "reports" | "settings";
+  | "accounting" | "reports" | "settings";
 
 /**
  * Six small groups beat four long ones: nothing here is more than four items,
@@ -50,6 +50,7 @@ const ITEMS: NavItem[] = [
 
   { href: "/ledger", key: "ledger", icon: BookOpen, group: "money", roles: ["shop_admin"] },
   { href: "/expenses", key: "expenses", icon: Banknote, group: "money", roles: ["shop_admin"] },
+  { href: "/accounting", key: "accounting", icon: Landmark, group: "money", roles: ["depot_admin", "shop_admin"] },
   { href: "/reports", key: "reports", icon: BarChart3, group: "money", roles: ["depot_admin", "shop_admin"] },
 
   { href: "/shops", key: "shops", icon: Store, group: "manage", roles: ["depot_admin"] },

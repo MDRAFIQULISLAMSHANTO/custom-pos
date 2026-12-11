@@ -1,0 +1,35 @@
+{
+  "title": "Accounting",
+  "description": "Where the money came in and where it went, in plain words.",
+  "dayBook": "Day book",
+  "whereTitle": "Where the money is",
+  "whereHint": "Everything received minus everything paid out, since the start.",
+  "monthInOut": "This month: in {in} · out {out}",
+  "flowTitle": "Money in and out this month",
+  "moneyIn": "Money in",
+  "moneyOut": "Money out",
+  "leftOver": "Left over",
+  "owesTitle": "Who owes whom",
+  "owes": {
+    "ledger": "What this shop owes the depot, and every payment against it",
+    "customers": "Customers who bought on due (বাকি)",
+    "suppliers": "What we owe the companies we buy from",
+    "shops": "What each shop owes the depot"
+  },
+  "profitTitle": "Profit",
+  "profitHint": "Sales minus the cost of what was sold and the expenses, by day, month or year.",
+  "profitLink": "Open the profit report",
+  "dayBookDescription": "Everything that moved money, day by day.",
+  "dayBookEmpty": "No money moved in this period.",
+  "columns": { "time": "Time", "what": "What happened", "journal": "Where", "amount": "Amount" },
+  "kind": {
+    "sale": "Sale · Bill #{ref}",
+    "due_collected": "Due collected · Receipt #{ref}",
+    "depot_payment_received": "Payment from {party}",
+    "paid_to_depot": "Paid to the depot",
+    "paid_to_supplier": "Paid to {party}",
+    "expense": "Expense · {party}",
+    "refund": "Refund · Return #{ref}"
+  },
+  "journal": { "cash": "Cash", "bkash": "bKash", "nagad": "Nagad", "rocket": "Rocket", "bank": "Bank" }
+}

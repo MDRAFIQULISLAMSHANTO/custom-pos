@@ -60,5 +60,6 @@
   "VOUCHER_VOID": "This voucher was cancelled.",
   "VOUCHER_EXPIRED": "This voucher has expired.",
   "VOUCHER_AMOUNT": "This voucher is worth only {value}.",
+  "REFUND_EXCEEDS_PAID": "Only {max} of this bill was paid in money, so no more can be refunded. The gift voucher part is not refunded.",
   "UNKNOWN": "Something went wrong. Try again."
 }

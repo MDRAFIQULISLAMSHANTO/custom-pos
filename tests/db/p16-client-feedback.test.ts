@@ -190,6 +190,22 @@ describe("Client feedback: gift vouchers", () => {
     await fails(checkout(s.staff, s.shopId, { items: [{ product_id: s.p, qty: 1 }], payments: [{ method: "voucher", amount_paisa: taka(400), reference: v.code }] }), "VOUCHER_USED");
   });
 
+  it("a return refunds only what the bill took in money, never the voucher part", async () => {
+    const s = await setup();
+    const v = await ok<{ code: string }>(s.admin.rpc("issue_voucher", { p_shop_id: s.shopId, p_amount_paisa: taka(400), p_expires_on: null, p_note: null }));
+    // Two pieces at ৳400: ৳400 from the voucher, ৳400 in cash.
+    const sale = await ok<{ id: string }>(checkout(s.staff, s.shopId, { customer: s.customer, items: [{ product_id: s.p, qty: 2 }], payments: [{ method: "voucher", amount_paisa: taka(400), reference: v.code }, { method: "cash", amount_paisa: taka(400) }] }));
+    const { data: item } = await service().from("sale_items").select("id").eq("sale_id", sale.id).single();
+    const ask = async (method: string) => ok<{ id: string }>(s.staff.rpc("request_customer_return", { p_sale_id: sale.id, p_items: [{ sale_item_id: item!.id, qty: 1, condition: "good" }], p_refund_method: method, p_note: null }));
+    // The cash half comes back once.
+    await ok(s.admin.rpc("decide_customer_return", { p_return_id: (await ask("cash")).id, p_approve: true, p_note: null }));
+    // The voucher half is never money: not as cash, not as credit.
+    const second = await ask("due_reduction");
+    const msg = await fails(s.admin.rpc("decide_customer_return", { p_return_id: second.id, p_approve: true, p_note: null }), "REFUND_EXCEEDS_PAID");
+    expect(msg).toContain("max=0");
+    expect(await balance(s.customer)).toBe(0);
+  });
+
   it("a voucher cannot pay more than its value, after expiry, once voided, or at another shop", async () => {
     const s = await setup();
     const small = await ok<{ code: string }>(s.admin.rpc("issue_voucher", { p_shop_id: s.shopId, p_amount_paisa: taka(300), p_expires_on: null, p_note: null }));

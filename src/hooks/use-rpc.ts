@@ -9,7 +9,7 @@ import { parseError, type AppError } from "@/lib/errors";
 import { formatBDT } from "@/lib/money";
 
 /** Money-valued error params arrive as paisa; show them as ৳. */
-const MONEY_PARAMS = new Set(["due", "value"]);
+const MONEY_PARAMS = new Set(["due", "value", "max"]);
 /** `available` is a count for stock, but money for these codes. */
 const MONEY_AVAILABLE = new Set(["DUE_LIMIT_EXCEEDED", "INSUFFICIENT_CREDIT"]);
 

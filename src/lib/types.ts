@@ -3,7 +3,7 @@ export type ShopType = "depot" | "own_business" | "partnership";
 /** `paused` is the depot stopping a shop for a while; `locked` is expiry or a shop closed for good. */
 export type ShopStatus = "active" | "grace" | "paused" | "locked";
 export type PriceType = "retail" | "wholesale";
-export type SalePaymentMethod = "cash" | "bkash" | "nagad" | "rocket" | "card_bank" | "due";
+export type SalePaymentMethod = "cash" | "bkash" | "nagad" | "rocket" | "card_bank" | "due" | "credit" | "voucher";
 export type CollectMethod = "cash" | "bkash" | "nagad" | "rocket" | "card_bank";
 export type ShopPaymentMethod = "cash" | "bkash" | "nagad" | "rocket" | "bank";
 
@@ -40,6 +40,8 @@ export type Shop = {
   expires_at: string | null;
   paused_at: string | null;
   is_active: boolean;
+  /** When the shop was opened in the system: its opening date. */
+  created_at: string;
 };
 
 export type Product = {
@@ -53,7 +55,10 @@ export type Product = {
   retail_price_paisa: number;
   reorder_level: number | null;
   is_active: boolean;
+  company_id: string | null;
 };
+
+export type Company = { id: string; name: string; is_active: boolean };
 
 export type StockBalance = {
   shop_id: string;

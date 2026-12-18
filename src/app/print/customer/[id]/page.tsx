@@ -36,7 +36,7 @@ export default async function CustomerStatement({ params }: { params: Promise<{ 
         subtitle={<p>{shop.name} · {shop.address} · {shop.phone}</p>}
         party={<div className="mb-4"><p className="font-semibold">{c.name}</p><p>{c.phone}{c.address ? ` · ${c.address}` : ""}</p></div>}
       >
-        <A4Table head={[tc("date"), tc("details"), tc("due"), tc("paid"), tc("balance")]} rows={rows} foot={["", t("closing"), "", "", formatBDT(closing)]} />
+        <A4Table head={[tc("date"), tc("details"), tc("due"), tc("paid"), tc("balance")]} rows={rows} foot={["", closing < 0 ? t("creditAfter") : t("closing"), "", "", formatBDT(Math.abs(closing))]} />
       </A4>
       <AutoPrint />
     </>

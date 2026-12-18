@@ -18,16 +18,33 @@
   "ledger": "বাকির হিসাব",
   "takePayment": "টাকা জমা নিন",
   "paymentTitle": "বাকির টাকা জমা নিন",
-  "paymentSaved": "জমা হয়েছে। এখন বাকি {amount}",
+  "paymentSaved": "টাকা নেওয়া হয়েছে। {balance}",
   "statement": "হিসাব প্রিন্ট করুন",
   "entry": {
     "sale_due": "বাকিতে বিল",
     "payment": "জমা",
     "return": "ফেরত",
-    "adjustment": "সমন্বয়"
+    "adjustment": "সমন্বয়",
+    "credit_used": "জমা থেকে বিল পরিশোধ"
   },
   "bills": "বিল",
   "noEntries": "বাকির কোনো হিসাব নেই।",
   "inactive": "নিষ্ক্রিয়",
-  "active": "সক্রিয়"
+  "active": "সক্রিয়",
+  "balanceDue": "বাকি {amount}",
+  "balanceCredit": "জমা {amount}",
+  "balanceClear": "কোনো বাকি নেই",
+  "advanceTitle": "অগ্রিম নিন",
+  "advanceHint": "{balance}। এখন নেওয়া টাকা পরের বিলের জন্য জমা থাকবে।",
+  "allDue": "সব বাকি",
+  "extraAsCredit": "বাকির বেশি {amount} জমা হিসেবে থাকবে।",
+  "allAsCredit": "{amount} জমা হিসেবে থাকবে।",
+  "addCredit": "অগ্রিম নিন",
+  "credit": "জমা",
+  "balance": "ব্যালান্স",
+  "bestTitle": "এই মাসের সেরা ক্রেতা",
+  "bestHint": "এই মাসে কেনাকাটার পরিমাণ অনুযায়ী তালিকাভুক্ত ক্রেতা। ধন্যবাদ উপহারের জন্য কাজে লাগবে।",
+  "bestEmpty": "এই মাসে তালিকাভুক্ত ক্রেতার কোনো বিল নেই।",
+  "withCredit": "জমা আছে",
+  "billCount": "{count, plural, one {#টি বিল} other {#টি বিল}}"
 }

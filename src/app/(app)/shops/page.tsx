@@ -12,7 +12,7 @@ import { NewShopButton } from "./shop-forms";
 import { db } from "@/lib/data";
 
 type Due = { shop_id: string; shop_name: string; shop_type: string; due_paisa: number; last_payment_at: string | null };
-type ShopRow = { id: string; code: string; expires_at: string | null; paused_at: string | null; is_active: boolean };
+type ShopRow = { id: string; code: string; expires_at: string | null; paused_at: string | null; is_active: boolean; created_at: string };
 type Expiring = { shop_id: string; status: string };
 
 export default async function ShopsPage() {
@@ -22,7 +22,7 @@ export default async function ShopsPage() {
   const supabase = await db();
   const [dues, { data: shops }, expiring] = await Promise.all([
     rpc<Due[]>("shop_dues"),
-    supabase.from("shops").select("id, code, expires_at, paused_at, is_active"),
+    supabase.from("shops").select("id, code, expires_at, paused_at, is_active, created_at"),
     rpc<Expiring[]>("expiring_shops"),
   ]);
   const meta = new Map(((shops ?? []) as ShopRow[]).map((s) => [s.id, s]));
@@ -60,6 +60,7 @@ export default async function ShopsPage() {
               return st ? <StatusBadge status={st} /> : null;
             },
           },
+          { key: "opened", header: t("openedOn"), cell: (r) => { const on = meta.get(r.shop_id)?.created_at; return on ? formatDate(on) : "—"; } },
           { key: "expiry", header: t("expiry"), cell: (r) => (meta.get(r.shop_id)?.expires_at ? formatDate(meta.get(r.shop_id)!.expires_at!) : t("noExpiry")) },
           { key: "last", header: t("lastPayment"), cell: (r) => (r.last_payment_at ? formatDate(r.last_payment_at) : "—") },
           { key: "due", header: t("due"), align: "right", cell: (r) => <Money paisa={Number(r.due_paisa)} /> },

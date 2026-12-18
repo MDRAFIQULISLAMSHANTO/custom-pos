@@ -2,30 +2,51 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, X } from "lucide-react";
+import { HandCoins, Plus, Ticket, Wallet, X } from "lucide-react";
 import { formatBDT, tryTaka, toTakaInput } from "@/lib/money";
+import { parseError } from "@/lib/errors";
+import { supabaseBrowser } from "@/lib/supabase/client";
+import { useErrorMessage } from "@/hooks/use-rpc";
 import { useIsMobile } from "@/hooks/use-mobile";
-import type { SalePaymentMethod } from "@/lib/types";
+import type { CollectMethod, SalePaymentMethod } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Money } from "@/components/app/money";
 import { MoneyInput } from "@/components/app/money-input";
+import { ChoiceChip, ChoiceChips } from "@/components/app/tabs";
+import { COLLECT_METHODS } from "@/components/app/account-payment";
 import type { RegisterCustomer } from "./register";
 
 export type PaymentLine = { method: SalePaymentMethod; amount_paisa: number; cash_received_paisa?: number; reference?: string };
+/** Money toward the customer's account, taken with the bill: old due first, the rest kept as credit. */
+export type AccountPayment = { method: CollectMethod; amount_paisa: number; reference?: string };
 
-type Other = { method: Exclude<SalePaymentMethod, "cash">; amount: string; reference: string };
-const OTHER_METHODS: Other["method"][] = ["bkash", "nagad", "rocket", "card_bank", "due"];
+type Other = {
+  method: Exclude<SalePaymentMethod, "cash">;
+  amount: string;
+  reference: string;
+  /** Voucher only: its value once the code is checked. */
+  voucherValue?: number;
+  voucherError?: string;
+  checking?: boolean;
+};
+type Account = { on: boolean; amount: string; method: CollectMethod; reference: string };
+
+const OTHER_METHODS: Other["method"][] = ["bkash", "nagad", "rocket", "card_bank", "voucher", "due"];
+const normalCode = (code: string) => code.toUpperCase().replace(/\s/g, "");
 
 /**
  * SL4: one or more payment methods. Cash is always what's left after the other
  * methods, so the payments add up to the bill; cash received above that is change.
+ * With a saved customer the sheet also takes old due, spends store credit, and can
+ * keep the change as credit.
  */
 export function PaymentSheet({
   open,
   onOpenChange,
+  shopId,
   total,
   customer,
   busy,
@@ -33,42 +54,92 @@ export function PaymentSheet({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  shopId: string;
   total: number;
   customer: RegisterCustomer | null;
   busy: boolean;
-  onComplete: (payments: PaymentLine[]) => void;
+  onComplete: (payments: PaymentLine[], account: AccountPayment | null) => void;
 }) {
   const t = useTranslations("sell");
   const tc = useTranslations("common");
+  const errorMessage = useErrorMessage();
   const isMobile = useIsMobile();
   const [others, setOthers] = useState<Other[]>([]);
   const [received, setReceived] = useState("");
+  const [account, setAccount] = useState<Account>({ on: false, amount: "", method: "cash", reference: "" });
+
+  const balance = customer?.due ?? 0;
+  const oldDue = Math.max(0, balance);
+  const credit = Math.max(0, -balance);
+  const methods = credit > 0 ? (["credit", ...OTHER_METHODS] as Other["method"][]) : OTHER_METHODS;
 
   const otherPaisa = others.map((o) => tryTaka(o.amount) ?? 0);
   const otherTotal = otherPaisa.reduce((a, b) => a + b, 0);
-  const cashAmount = Math.max(0, total - otherTotal);
-  const receivedPaisa = received.trim() === "" ? cashAmount : tryTaka(received);
-  const change = receivedPaisa !== null ? receivedPaisa - cashAmount : 0;
-  const dueWithoutCustomer = others.some((o) => o.method === "due" && (tryTaka(o.amount) ?? 0) > 0) && !customer;
+  const billCash = Math.max(0, total - otherTotal);
+  const billOnDue = others.some((o) => o.method === "due" && (tryTaka(o.amount) ?? 0) > 0);
+  // Old due can't be paid while this bill adds new due: the server refuses that mix.
+  const accountActive = Boolean(customer) && account.on && !billOnDue;
+  const accountPaisa = accountActive ? tryTaka(account.amount) : 0;
+  const accountCash = accountActive && account.method === "cash" ? (accountPaisa ?? 0) : 0;
+  const cashToTake = billCash + accountCash;
+  const receivedPaisa = received.trim() === "" ? cashToTake : tryTaka(received);
+  const change = receivedPaisa !== null ? receivedPaisa - cashToTake : 0;
+
+  const dueWithoutCustomer = billOnDue && !customer;
   const invalidOther = others.some((o) => { const v = tryTaka(o.amount); return v === null || v <= 0; });
+  const creditOver = others.some((o) => o.method === "credit" && (tryTaka(o.amount) ?? 0) > credit);
+  const voucherBad = others.some((o) => o.method === "voucher" && (o.voucherValue === undefined || (tryTaka(o.amount) ?? 0) > o.voucherValue));
+  const accountInvalid = accountActive && (accountPaisa === null || accountPaisa <= 0);
   const over = otherTotal > total;
-  const valid = !invalidOther && !over && !dueWithoutCustomer && receivedPaisa !== null && receivedPaisa >= cashAmount;
+  const valid = !invalidOther && !over && !dueWithoutCustomer && !creditOver && !voucherBad && !accountInvalid
+    && receivedPaisa !== null && receivedPaisa >= cashToTake;
 
   const quick = useMemo(() => {
-    if (cashAmount <= 0) return [];
+    if (cashToTake <= 0) return [];
     const steps = [5000, 10000, 50000, 100000];
-    const set = new Set<number>([cashAmount]);
-    for (const s of steps) set.add(Math.ceil(cashAmount / s) * s);
+    const set = new Set<number>([cashToTake]);
+    for (const s of steps) set.add(Math.ceil(cashToTake / s) * s);
     return [...set].sort((a, b) => a - b).slice(0, 4);
-  }, [cashAmount]);
+  }, [cashToTake]);
 
   const payments: PaymentLine[] = [
-    ...others.map((o, i) => ({ method: o.method, amount_paisa: otherPaisa[i] ?? 0, reference: o.reference || undefined })).filter((p) => p.amount_paisa > 0),
-    ...(cashAmount > 0 ? [{ method: "cash" as const, amount_paisa: cashAmount, cash_received_paisa: receivedPaisa ?? cashAmount }] : []),
+    ...others.map((o, i) => ({
+      method: o.method,
+      amount_paisa: otherPaisa[i] ?? 0,
+      reference: o.method === "voucher" ? normalCode(o.reference) : o.reference || undefined,
+    })).filter((p) => p.amount_paisa > 0),
+    // The cash handed over pays the account part first; the rest is what the bill received.
+    ...(billCash > 0 ? [{ method: "cash" as const, amount_paisa: billCash, cash_received_paisa: (receivedPaisa ?? cashToTake) - accountCash }] : []),
   ];
+  const accountPayment: AccountPayment | null = accountActive && accountPaisa && accountPaisa > 0
+    ? { method: account.method, amount_paisa: accountPaisa, reference: account.method === "cash" ? undefined : account.reference || undefined }
+    : null;
 
-  const addMethod = (method: Other["method"]) =>
-    setOthers((os) => [...os, { method, amount: toTakaInput(Math.max(0, total - otherTotal)), reference: "" }]);
+  const update = (i: number, patch: Partial<Other>) => setOthers((os) => os.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const addMethod = (method: Other["method"]) => {
+    const rest = Math.max(0, total - otherTotal);
+    const amount = method === "credit" ? Math.min(credit, rest) : method === "voucher" ? 0 : rest;
+    setOthers((os) => [...os, { method, amount: amount > 0 ? toTakaInput(amount) : "", reference: "" }]);
+  };
+
+  const checkVoucher = async (i: number) => {
+    const o = others[i];
+    if (!o || !o.reference.trim()) return;
+    update(i, { checking: true, voucherError: undefined });
+    const { data, error } = await supabaseBrowser().rpc("check_voucher", { p_shop_id: shopId, p_code: o.reference });
+    if (error) {
+      update(i, { checking: false, voucherValue: undefined, voucherError: errorMessage(parseError(error)) });
+      return;
+    }
+    const v = data as { code: string; amount_paisa: number };
+    const rest = Math.max(0, total - (otherTotal - (otherPaisa[i] ?? 0)));
+    update(i, { checking: false, reference: v.code, voucherValue: Number(v.amount_paisa), amount: toTakaInput(Math.min(Number(v.amount_paisa), rest)) });
+  };
+
+  const keepChange = () => {
+    const current = accountActive && account.method === "cash" ? accountPaisa ?? 0 : 0;
+    setAccount({ on: true, method: "cash", amount: toTakaInput(current + change), reference: "" });
+  };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -85,7 +156,7 @@ export function PaymentSheet({
         <div role="group" aria-label={t("methodsTitle")} className="hidden md:flex md:flex-col md:gap-2 md:overflow-y-auto md:border-r md:bg-surface md:p-4">
           <span className="field-label">{t("methodsTitle")}</span>
           <p className="text-xs text-muted-foreground">{t("cashCoversRest")}</p>
-          {OTHER_METHODS.map((m) => {
+          {methods.map((m) => {
             const added = others.some((o) => o.method === m);
             return (
               <Button key={m} type="button" variant="outline" size="xl" className={added ? "justify-start border-primary bg-primary-soft" : "justify-start"} disabled={added || (m === "due" && !customer)} onClick={() => addMethod(m)}>
@@ -96,46 +167,137 @@ export function PaymentSheet({
           {!customer && <p className="text-xs text-muted-foreground">{t("dueNeedsCustomer")}</p>}
         </div>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+          {customer && (oldDue > 0 || credit > 0 || account.on) && (
+            <section aria-label={t("accountTitle")} className="flex flex-col gap-3 rounded-xl border border-dashed bg-surface p-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                  <Wallet className="size-4 shrink-0 text-subtle-foreground" aria-hidden />
+                  <span className="truncate">{customer.name}</span>
+                </span>
+                {oldDue > 0 && <span className="text-sm font-semibold text-warning-text">{t("oldDue", { amount: formatBDT(oldDue) })}</span>}
+                {credit > 0 && <span className="text-sm font-semibold text-success-text">{t("creditAvailable", { amount: formatBDT(credit) })}</span>}
+              </div>
+              {credit > 0 && !others.some((o) => o.method === "credit") && (
+                <Button type="button" variant="outline" className="self-start" onClick={() => addMethod("credit")}>
+                  <Wallet /> {t("useCredit")}
+                </Button>
+              )}
+              {billOnDue && (oldDue > 0 || account.on) ? (
+                <p className="text-xs text-muted-foreground">{t("accountBlockedByDue")}</p>
+              ) : account.on ? (
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="meta-label">{oldDue > 0 ? t("payOldDue") : t("addToCredit")}</span>
+                    <Button variant="ghost" size="icon-sm" onClick={() => setAccount((a) => ({ ...a, on: false }))} aria-label={tc("remove")}><X /></Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <MoneyInput value={account.amount} onChange={(e) => setAccount((a) => ({ ...a, amount: e.target.value }))} aria-label={t("payOldDue")} aria-invalid={accountInvalid} />
+                    {oldDue > 0 && <Button type="button" variant="secondary" onClick={() => setAccount((a) => ({ ...a, amount: toTakaInput(oldDue) }))}>{t("allDue")}</Button>}
+                  </div>
+                  <ChoiceChips type="single" value={account.method} onValueChange={(v) => v && setAccount((a) => ({ ...a, method: v as CollectMethod }))} aria-label={tc("method")}>
+                    {COLLECT_METHODS.map((m) => <ChoiceChip key={m} value={m}>{tc(`paymentMethod.${m}`)}</ChoiceChip>)}
+                  </ChoiceChips>
+                  {account.method !== "cash" && (
+                    <Input value={account.reference} onChange={(e) => setAccount((a) => ({ ...a, reference: e.target.value }))} placeholder={t("reference")} aria-label={t("reference")} className="font-mono" />
+                  )}
+                  {accountPaisa !== null && accountPaisa > oldDue && (
+                    <p className="text-xs text-info-text">{t("extraAsCredit", { amount: formatBDT(accountPaisa - oldDue) })}</p>
+                  )}
+                </div>
+              ) : oldDue > 0 ? (
+                <Button type="button" variant="outline" className="self-start" onClick={() => setAccount({ on: true, amount: toTakaInput(oldDue), method: "cash", reference: "" })}>
+                  <HandCoins /> {t("takeOldDue")}
+                </Button>
+              ) : null}
+            </section>
+          )}
+
           {others.map((o, i) => (
             <div key={`${o.method}-${i}`} className="flex flex-col gap-2 rounded-xl border p-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold">{tc(`paymentMethod.${o.method}`)}</span>
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  {o.method === "voucher" && <Ticket className="size-4 text-subtle-foreground" aria-hidden />}
+                  {tc(`paymentMethod.${o.method}`)}
+                </span>
                 <Button variant="ghost" size="icon-sm" onClick={() => setOthers((os) => os.filter((_, j) => j !== i))} aria-label={tc("remove")}><X /></Button>
               </div>
-              <MoneyInput
-                value={o.amount}
-                onChange={(e) => setOthers((os) => os.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))}
-                aria-label={tc("amount")}
-                aria-invalid={tryTaka(o.amount) === null}
-              />
-              {o.method !== "due" ? (
+              {o.method === "voucher" && (
+                <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void checkVoucher(i); }}>
+                  <Input
+                    value={o.reference}
+                    onChange={(e) => update(i, { reference: e.target.value, voucherValue: undefined, voucherError: undefined, amount: "" })}
+                    placeholder={t("voucherCode")}
+                    aria-label={t("voucherCode")}
+                    aria-invalid={Boolean(o.voucherError)}
+                    className="font-mono uppercase"
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    autoFocus
+                  />
+                  <Button type="submit" variant="secondary" disabled={!o.reference.trim() || o.checking}>{t("checkVoucher")}</Button>
+                </form>
+              )}
+              {o.method === "voucher" && o.voucherError && <p className="text-sm text-danger-text" role="alert">{o.voucherError}</p>}
+              {(o.method !== "voucher" || o.voucherValue !== undefined) && (
+                <MoneyInput
+                  value={o.amount}
+                  onChange={(e) => update(i, { amount: e.target.value })}
+                  aria-label={tc("amount")}
+                  aria-invalid={tryTaka(o.amount) === null || (o.method === "credit" && (tryTaka(o.amount) ?? 0) > credit)
+                    || (o.voucherValue !== undefined && (tryTaka(o.amount) ?? 0) > o.voucherValue)}
+                />
+              )}
+              {o.method === "credit" && (
+                <p className={(tryTaka(o.amount) ?? 0) > credit ? "text-sm text-danger-text" : "text-xs text-muted-foreground"}>
+                  {t("creditAvailable", { amount: formatBDT(credit) })}
+                </p>
+              )}
+              {o.method === "voucher" && o.voucherValue !== undefined && (
+                <p className="text-xs text-muted-foreground">
+                  {t("voucherWorth", { amount: formatBDT(o.voucherValue) })}
+                  {o.voucherValue - (tryTaka(o.amount) ?? 0) > 0 && (
+                    <span className="block text-warning-text">{t("voucherLeftover", { amount: formatBDT(o.voucherValue - (tryTaka(o.amount) ?? 0)) })}</span>
+                  )}
+                </p>
+              )}
+              {o.method === "voucher" && o.voucherValue === undefined && !o.voucherError && (
+                <p className="text-xs text-muted-foreground">{t("voucherCheckFirst")}</p>
+              )}
+              {o.method === "due" && !customer && <p className="text-sm text-danger-text">{t("dueNeedsCustomer")}</p>}
+              {o.method !== "due" && o.method !== "credit" && o.method !== "voucher" && (
                 <Input
                   value={o.reference}
-                  onChange={(e) => setOthers((os) => os.map((x, j) => (j === i ? { ...x, reference: e.target.value } : x)))}
+                  onChange={(e) => update(i, { reference: e.target.value })}
                   placeholder={t("reference")}
                   aria-label={t("reference")}
                   className="font-mono"
                 />
-              ) : !customer ? (
-                <p className="text-sm text-danger-text">{t("dueNeedsCustomer")}</p>
-              ) : null}
+              )}
             </div>
           ))}
 
-          {cashAmount > 0 && (
+          {cashToTake > 0 && (
             <div className="flex flex-col gap-2 rounded-xl border p-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-semibold">{tc("paymentMethod.cash")}</span>
-                <Money paisa={cashAmount} className="font-semibold" />
-              </div>
+              {accountCash > 0 ? (
+                <dl className="flex flex-col gap-1 text-sm">
+                  <div className="flex items-center justify-between text-muted-foreground"><dt>{t("cashForBill")}</dt><dd><Money paisa={billCash} tone="plain" /></dd></div>
+                  <div className="flex items-center justify-between text-muted-foreground"><dt>{t("cashForAccount")}</dt><dd><Money paisa={accountCash} tone="plain" /></dd></div>
+                  <div className="flex items-center justify-between border-t pt-1 font-semibold"><dt>{t("cashToTake")}</dt><dd><Money paisa={cashToTake} /></dd></div>
+                </dl>
+              ) : (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-semibold">{tc("paymentMethod.cash")}</span>
+                  <Money paisa={cashToTake} className="font-semibold" />
+                </div>
+              )}
               <label className="flex flex-col gap-1">
                 <span className="meta-label">{t("cashReceived")}</span>
-                <MoneyInput value={received} onChange={(e) => setReceived(e.target.value)} placeholder={toTakaInput(cashAmount)} aria-invalid={receivedPaisa === null || (receivedPaisa ?? 0) < cashAmount} autoFocus={!isMobile} />
+                <MoneyInput value={received} onChange={(e) => setReceived(e.target.value)} placeholder={toTakaInput(cashToTake)} aria-invalid={receivedPaisa === null || (receivedPaisa ?? 0) < cashToTake} autoFocus={!isMobile} />
               </label>
               <div className="flex flex-wrap gap-2">
                 {quick.map((q) => (
                   <Button key={q} type="button" variant="secondary" size="sm" onClick={() => setReceived(toTakaInput(q))}>
-                    {q === cashAmount ? t("exact") : formatBDT(q)}
+                    {q === cashToTake ? t("exact") : formatBDT(q)}
                   </Button>
                 ))}
               </div>
@@ -147,7 +309,7 @@ export function PaymentSheet({
               <Button variant="outline" className="self-start md:hidden"><Plus /> {t("addMethod")}</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              {OTHER_METHODS.filter((m) => !others.some((o) => o.method === m)).map((m) => (
+              {methods.filter((m) => !others.some((o) => o.method === m)).map((m) => (
                 <DropdownMenuItem key={m} onSelect={() => addMethod(m)} disabled={m === "due" && !customer}>
                   {tc(`paymentMethod.${m}`)}{m === "due" && !customer ? ` — ${t("dueNeedsCustomer")}` : ""}
                 </DropdownMenuItem>
@@ -159,14 +321,19 @@ export function PaymentSheet({
 
         <SheetFooter className="gap-3 border-t px-5 py-4">
           {over && <p className="text-sm text-danger-text">{t("overpaid", { amount: formatBDT(otherTotal - total) })}</p>}
-          {cashAmount > 0 && change > 0 && (
-            <div className="flex items-center justify-between rounded-xl bg-success-soft px-4 py-3 text-success-text" role="status">
+          {cashToTake > 0 && change > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-success-soft px-4 py-3 text-success-text" role="status">
               <span className="text-sm font-semibold">{t("changeDue")}</span>
               <span className="figure-hero money">{formatBDT(change)}</span>
+              {customer && !billOnDue && (!accountActive || account.method === "cash") && (
+                <Button type="button" variant="outline" size="sm" className="w-full bg-background" onClick={keepChange}>
+                  <Wallet /> {t("keepChange", { amount: formatBDT(change) })}
+                </Button>
+              )}
             </div>
           )}
-          <Button size="xl" disabled={!valid || busy} onClick={() => onComplete(payments)}>
-            {busy ? t("completing") : t("complete")}
+          <Button size="xl" disabled={!valid || busy} onClick={() => onComplete(payments, accountPayment)}>
+            {busy ? t("completing") : accountPayment ? t("completeWithAccount", { amount: formatBDT(accountPayment.amount_paisa) }) : t("complete")}
           </Button>
         </SheetFooter>
       </SheetContent>

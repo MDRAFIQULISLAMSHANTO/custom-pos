@@ -4,13 +4,14 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil, Plus } from "lucide-react";
 import { tryTaka, toTakaInput } from "@/lib/money";
-import type { Product } from "@/lib/types";
+import type { Company, Product } from "@/lib/types";
 import { useRpc } from "@/hooks/use-rpc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { MoneyInput } from "@/components/app/money-input";
 
 export function ProductFormButton({
@@ -19,8 +20,11 @@ export function ProductFormButton({
   compact,
   defaultReorder,
   variant,
+  companies = [],
 }: {
   variant?: "default" | "outline";
+  /** Companies to pick from: the active ones, plus the product's own if it is no longer active. */
+  companies?: Company[];
   ownerShopId: string;
   product?: Product;
   compact?: boolean;
@@ -40,6 +44,7 @@ export function ProductFormButton({
     retail: product ? toTakaInput(product.retail_price_paisa) : "",
     reorder: product?.reorder_level?.toString() ?? "",
     active: product?.is_active ?? true,
+    company: product?.company_id ?? "",
   }));
   const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
   const purchase = tryTaka(form.purchase);
@@ -62,6 +67,7 @@ export function ProductFormButton({
       p_retail_price_paisa: retail,
       p_reorder_level: form.reorder === "" ? null : Number(form.reorder),
       p_is_active: form.active,
+      p_company_id: form.company || null,
     }, { success: t("created") });
     setBusy(false);
     if (!error) setOpen(false);
@@ -101,6 +107,17 @@ export function ProductFormButton({
               <FieldLabel htmlFor="p-name">{t("name")}</FieldLabel>
               <Input id="p-name" value={form.name} onChange={(e) => set("name", e.target.value)} required autoFocus />
             </Field>
+            {companies.length > 0 && (
+              <Field>
+                <FieldLabel htmlFor="p-company">{t("company")}</FieldLabel>
+                <NativeSelect id="p-company" value={form.company} onChange={(e) => set("company", e.target.value)} className="w-full">
+                  <NativeSelectOption value="">{t("noCompany")}</NativeSelectOption>
+                  {companies.filter((c) => c.is_active || c.id === form.company).map((c) => (
+                    <NativeSelectOption key={c.id} value={c.id}>{c.name}</NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <Field>
                 <FieldLabel htmlFor="p-barcode">{t("barcode")}</FieldLabel>

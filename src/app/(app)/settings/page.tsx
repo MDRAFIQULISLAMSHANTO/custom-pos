@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
 import { db } from "@/lib/data";
+import { formatDate } from "@/lib/dates";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
 import { ApprovalPinForm, GlobalRules, PasswordForm } from "./settings-forms";
 import { DemoData, type DemoStatus } from "./demo-data";
+import { Companies, type CompanyRow } from "./companies";
 
 const GLOBAL_RULES = [
   { key: "partnership_profit_share_pct", kind: "number" as const },
@@ -25,21 +27,46 @@ const GLOBAL_RULES = [
 export default async function SettingsPage() {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("settings");
+  const ts = await getTranslations("shops");
+  const tc = await getTranslations("common");
   let values: Record<string, unknown> = {};
   let demo: DemoStatus | null = null;
+  let companies: CompanyRow[] = [];
+  let opened: string | null = null;
+  if (ctx.role === "shop_admin") {
+    const supabase = await db();
+    const { data } = await supabase.from("shops").select("created_at").eq("id", ctx.shop.id).maybeSingle();
+    opened = (data as { created_at: string } | null)?.created_at ?? null;
+  }
   if (ctx.role === "depot_admin") {
     const supabase = await db();
-    const [{ data }, { data: status }] = await Promise.all([
+    const [{ data }, { data: status }, { data: list }, { data: products }] = await Promise.all([
       supabase.from("business_rules").select("key, value").is("shop_id", null),
       supabase.rpc("demo_status"),
+      supabase.from("companies").select("id, name, is_active").order("created_at"),
+      supabase.from("products").select("company_id").eq("owner_shop_id", ctx.depot.id).not("company_id", "is", null),
     ]);
     values = Object.fromEntries(((data ?? []) as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
     demo = (status as DemoStatus | null) ?? null;
+    const counts = new Map<string, number>();
+    for (const p of (products ?? []) as { company_id: string }[]) counts.set(p.company_id, (counts.get(p.company_id) ?? 0) + 1);
+    companies = ((list ?? []) as Omit<CompanyRow, "products">[]).map((c) => ({ ...c, products: counts.get(c.id) ?? 0 }));
   }
   return (
     <>
       <PageHeader title={t("title")} />
       <div className="flex flex-col gap-4">
+        {ctx.role === "shop_admin" && (
+          // Feedback 9: the shop sees when it opened and when its subscription ends.
+          <Section id="shop" title={t("shopTitle")}>
+            <dl className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
+              <div><dt className="meta-label">{ts("name")}</dt><dd>{ctx.shop.name}</dd></div>
+              <div><dt className="meta-label">{ts("type")}</dt><dd>{tc(`shopType.${ctx.shop.type}`)}</dd></div>
+              <div><dt className="meta-label">{ts("openedOn")}</dt><dd>{opened ? formatDate(opened) : "—"}</dd></div>
+              <div><dt className="meta-label">{ts("expiry")}</dt><dd>{ctx.shop.expiresAt ? formatDate(ctx.shop.expiresAt) : ts("noExpiry")}</dd></div>
+            </dl>
+          </Section>
+        )}
         <Section title={t("pinTitle")}>
           <p className="mb-2 text-sm text-muted-foreground">{t("pinBody")}</p>
           <p className="mb-4 text-sm font-medium">{ctx.hasApprovalPin ? t("pinSet") : t("pinNotSet")}</p>
@@ -49,6 +76,11 @@ export default async function SettingsPage() {
           <p className="mb-4 text-sm text-muted-foreground">{t("passwordBody")}</p>
           <PasswordForm />
         </Section>
+        {ctx.role === "depot_admin" && (
+          <Section id="companies" title={t("companies.title")}>
+            <Companies companies={companies} />
+          </Section>
+        )}
         {ctx.role === "depot_admin" && (
           <Section title={t("rulesTitle")}>
             <p className="mb-4 text-sm text-muted-foreground">{t("rulesBody")}</p>

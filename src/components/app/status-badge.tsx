@@ -26,6 +26,10 @@ const VARIANTS: Record<string, Variant> = {
   write_off: "danger",
   voided: "muted",
   closed: "muted",
+  voucher_issued: "info",
+  voucher_redeemed: "success",
+  voucher_void: "muted",
+  voucher_expired: "danger",
 };
 
 /** Status pill (DESIGN.md §7). */

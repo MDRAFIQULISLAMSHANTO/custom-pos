@@ -71,7 +71,9 @@
     "rocket": "Rocket",
     "card_bank": "Card / Bank",
     "bank": "Bank",
-    "due": "Due"
+    "due": "Due",
+    "credit": "Store credit",
+    "voucher": "Gift voucher"
   },
   "period": "Period",
   "phone": "Phone",

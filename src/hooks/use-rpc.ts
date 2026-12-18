@@ -9,7 +9,9 @@ import { parseError, type AppError } from "@/lib/errors";
 import { formatBDT } from "@/lib/money";
 
 /** Money-valued error params arrive as paisa; show them as ৳. */
-const MONEY_PARAMS = new Set(["due"]);
+const MONEY_PARAMS = new Set(["due", "value"]);
+/** `available` is a count for stock, but money for these codes. */
+const MONEY_AVAILABLE = new Set(["DUE_LIMIT_EXCEEDED", "INSUFFICIENT_CREDIT"]);
 
 export function useErrorMessage() {
   const t = useTranslations("errors");
@@ -17,7 +19,7 @@ export function useErrorMessage() {
     (error: AppError) => {
       const params: Record<string, string> = {};
       for (const [k, v] of Object.entries(error.params)) {
-        params[k] = MONEY_PARAMS.has(k) || (error.code === "DUE_LIMIT_EXCEEDED" && k === "available")
+        params[k] = MONEY_PARAMS.has(k) || (MONEY_AVAILABLE.has(error.code) && k === "available")
           ? formatBDT(Number(v))
           : v;
       }

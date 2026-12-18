@@ -47,7 +47,9 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         actions={<><PrintButton href={`/print/customer/${id}`} label={t("statement")} /><EditCustomerButton customer={customer} /><TakePaymentButton customerId={id} due={due} /></>}
       />
       <div className="mb-4 grid grid-cols-2 gap-3 md:w-2/3">
-        <StatCard label={t("due")} value={formatBDT(due)} tone={due > 0 ? "warning" : undefined} />
+        {due < 0
+          ? <StatCard label={t("credit")} value={formatBDT(-due)} tone="success" />
+          : <StatCard label={t("due")} value={formatBDT(due)} tone={due > 0 ? "warning" : undefined} />}
         <StatCard label={t("dueLimit")} value={customer.due_limit_paisa === null ? t("noLimit") : formatBDT(customer.due_limit_paisa)} />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -57,7 +59,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               {withBalance.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">
                   <div className="flex flex-col">
-                    <span className="text-sm font-medium">{t(`entry.${e.type}` as never)}{e.method ? ` · ${tc(`paymentMethod.${e.method}` as never)}` : ""}{e.note ? ` · ${e.note}` : ""}</span>
+                    <span className="text-sm font-medium">{t(`entry.${e.type === "sale_due" && e.note?.endsWith("· credit") ? "credit_used" : e.type}` as never)}{e.method ? ` · ${tc(`paymentMethod.${e.method}` as never)}` : ""}{e.note ? ` · ${e.note}` : ""}</span>
                     <span className="text-xs text-muted-foreground">{formatDateTime(e.created_at)}</span>
                   </div>
                   <div className="flex flex-col items-end">

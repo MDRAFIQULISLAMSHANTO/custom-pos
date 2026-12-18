@@ -78,7 +78,8 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
             <div><dt className="meta-label">{t("phone")}</dt><dd>{shop.phone ?? "—"}</dd></div>
             <div><dt className="meta-label">{tc("status")}</dt><dd><StatusBadge status={shopStatus} /></dd></div>
             <div className="col-span-2"><dt className="meta-label">{t("address")}</dt><dd>{shop.address ?? "—"}</dd></div>
-            {shop.expires_at && <div className="col-span-2"><dt className="meta-label">{t("expiry")}</dt><dd>{formatDate(shop.expires_at)}</dd></div>}
+            <div><dt className="meta-label">{t("openedOn")}</dt><dd>{formatDate(shop.created_at)}</dd></div>
+            {shop.expires_at && <div><dt className="meta-label">{t("expiry")}</dt><dd>{formatDate(shop.expires_at)}</dd></div>}
           </dl>
         </Section>
         {shop.type !== "depot" && (

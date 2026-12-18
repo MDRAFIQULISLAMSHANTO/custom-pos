@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Camera, Gift, Keyboard, ScanBarcode, Search, Trash2, X } from "lucide-react";
+import { Camera, Gift, HandCoins, Keyboard, ScanBarcode, Search, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatBDT, lineTotal } from "@/lib/money";
 import { parseError } from "@/lib/errors";
@@ -19,8 +19,9 @@ import { Money } from "@/components/app/money";
 import { QtyStepper } from "@/components/app/qty-stepper";
 import { ProductPicker } from "@/components/app/product-picker";
 import { useApp } from "@/components/app/context";
+import { AccountPaymentDialog, useBalanceText } from "@/components/app/account-payment";
 import { CustomerPicker } from "./customer-picker";
-import { PaymentSheet, type PaymentLine } from "./payment-sheet";
+import { PaymentSheet, type AccountPayment, type PaymentLine } from "./payment-sheet";
 import { WholesaleDialog } from "./wholesale-dialog";
 import { CameraScan } from "./camera-scan";
 import { QuickPicks } from "./quick-picks";
@@ -30,7 +31,11 @@ export type RegisterProduct = { id: string; name: string; barcode: string | null
 export type RegisterCustomer = Customer & { due: number };
 type Line = { key: string; productId: string; qty: number; gift: boolean };
 type Approval = { id: string; name: string };
-type Done = { id: string; billNo: number; change: number; total: number };
+export type Done = {
+  id: string; billNo: number; change: number; total: number;
+  /** With a saved customer: what went to their account and where it stands now (+ due, − credit). */
+  account: { name: string; paid: number; balance: number } | null;
+};
 
 function newRef() {
   return crypto.randomUUID();
@@ -54,6 +59,7 @@ export function Register({
   const ctx = useApp();
   const router = useRouter();
   const errorMessage = useErrorMessage();
+  const balanceText = useBalanceText();
   const scanRef = useRef<HTMLInputElement>(null);
 
   const [products, setProducts] = useState(initialProducts);
@@ -78,6 +84,8 @@ export function Register({
   const [wholesaleOpen, setWholesaleOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [collectOpen, setCollectOpen] = useState(false);
+  const [collectKey, setCollectKey] = useState(0);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
@@ -185,17 +193,18 @@ export function Register({
     }
   };
 
-  const complete = async (payments: PaymentLine[]) => {
+  const complete = async (payments: PaymentLine[], account: AccountPayment | null) => {
     setBusy(true);
-    const { data, error } = await supabaseBrowser().rpc("create_sale", {
+    const { data, error } = await supabaseBrowser().rpc("checkout", {
       p_shop_id: shopId,
       p_customer_id: customer?.id ?? null,
       p_price_type: priceType,
       p_approval_id: approval?.id ?? null,
       p_items: lines.map((l) => ({ product_id: l.productId, qty: l.qty, is_incentive: l.gift })),
       p_payments: payments,
+      p_account_payment: account,
       p_client_ref: clientRef.current,
-      p_note: null,
+      p_note: undefined,
     });
     setBusy(false);
     if (error) {
@@ -214,13 +223,17 @@ export function Register({
       }
       return;
     }
+    const sale = data as { id: string; bill_no: number; total_paisa: number; account_paid_paisa: number; balance_after_paisa: number | null };
     const cash = payments.find((p) => p.method === "cash");
     setPayOpen(false);
     setDone({
-      id: data.id,
-      billNo: data.bill_no,
-      total: data.total_paisa,
+      id: sale.id,
+      billNo: sale.bill_no,
+      total: sale.total_paisa,
       change: cash ? (cash.cash_received_paisa ?? cash.amount_paisa) - cash.amount_paisa : 0,
+      account: customer && sale.balance_after_paisa !== null
+        ? { name: customer.name, paid: Number(sale.account_paid_paisa), balance: Number(sale.balance_after_paisa) }
+        : null,
     });
     // Local stock goes down now; the server copy arrives with the refresh.
     setProducts((ps) => ps.map((p) => ({ ...p, stock: p.stock - qtyInCart(p.id) })));
@@ -262,10 +275,17 @@ export function Register({
       </div>
       {approval && <p className="text-xs text-info-text">{t("approvedBy", { name: approval.name })}</p>}
       {customer && (
-        <p className="text-xs text-muted-foreground">
-          {t("customerDue", { amount: formatBDT(customer.due) })} ·{" "}
-          {customer.due_limit_paisa === null ? t("noLimit") : t("dueLimit", { amount: formatBDT(customer.due_limit_paisa) })}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">
+            <span className={cn("font-semibold", customer.due > 0 && "text-warning-text", customer.due < 0 && "text-success-text")}>
+              {balanceText(customer.due)}
+            </span>{" "}
+            · {customer.due_limit_paisa === null ? t("noLimit") : t("dueLimit", { amount: formatBDT(customer.due_limit_paisa) })}
+          </p>
+          <Button variant="outline" size="sm" disabled={readOnly} onClick={() => { setCollectKey((k) => k + 1); setCollectOpen(true); }}>
+            <HandCoins /> {t("collectDue")}
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -318,7 +338,7 @@ export function Register({
           )}
         </div>
         {incentivesEnabled && lines.length > 0 && (
-          <Button variant="ghost" className="order-4 self-start" onClick={() => setGiftOpen(true)}>
+          <Button variant="outline" className="order-4 self-start" onClick={() => setGiftOpen(true)}>
             <Gift /> {t("addGift")}
           </Button>
         )}
@@ -413,11 +433,22 @@ export function Register({
         key={payKey}
         open={payOpen}
         onOpenChange={(o) => { setPayOpen(o); if (!o) focusScan(); }}
+        shopId={shopId}
         total={total}
         customer={customer}
         busy={busy}
         onComplete={complete}
       />
+      {customer && (
+        <AccountPaymentDialog
+          key={`${customer.id}-${collectKey}`}
+          open={collectOpen}
+          onOpenChange={(o) => { setCollectOpen(o); if (!o) focusScan(); }}
+          customerId={customer.id}
+          balance={customer.due}
+          onSaved={(after) => setCustomer({ ...customer, due: after })}
+        />
+      )}
       <WholesaleDialog
         open={wholesaleOpen}
         onOpenChange={(o) => { setWholesaleOpen(o); if (!o) focusScan(); }}

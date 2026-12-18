@@ -91,5 +91,6 @@
   "pauseHistoryEmpty": "This shop has never been paused.",
   "pauseRow": "{from} – {to}",
   "pauseRowOpen": "Since {from}",
-  "pauseDays": "{days, plural, one {# day} other {# days}} credited"
+  "pauseDays": "{days, plural, one {# day} other {# days}} credited",
+  "openedOn": "Opened on"
 }

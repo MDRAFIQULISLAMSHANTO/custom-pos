@@ -33,7 +33,8 @@ describe("Phase 4: shop payments and ledger", () => {
     const shop = await newShop("own_business");
     const depot = await as("depotAdmin");
     await ok(depot.rpc("record_ledger_adjustment", { p_shop_id: shop.shopId, p_amount_paisa: taka(3000), p_note: "Opening" }));
-    const from = new Date(Date.now() + 1000).toISOString();
+    // A minute ahead: this machine's clock may trail the database server's by seconds.
+    const from = new Date(Date.now() + 60_000).toISOString();
     const rows = await ok<Row[]>(depot.rpc("shop_ledger", { p_shop_id: shop.shopId, p_from: from, p_to: null }));
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ is_opening: true, balance_paisa: taka(3000) });

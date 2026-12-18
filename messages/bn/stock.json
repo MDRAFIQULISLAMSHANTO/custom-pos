@@ -26,5 +26,12 @@
     "customer_return": "ক্রেতার ফেরত",
     "count_adjustment": "গণনা সমন্বয়",
     "purchase_void": "ক্রয় বাতিল"
-  }
+  },
+  "byCompany": "কোম্পানি অনুযায়ী স্টক",
+  "byCompanyHint": "কোম্পানি অনুযায়ী বিক্রয়যোগ্য স্টকের ক্রয়মূল্য। মোট {total}। কোনো কোম্পানির পণ্য দেখতে তাতে চাপুন।",
+  "noCompany": "কোম্পানি নেই",
+  "productCount": "{count, plural, one {#টি পণ্য} other {#টি পণ্য}}",
+  "company": "কোম্পানি",
+  "allCompanies": "সব কোম্পানি",
+  "companyValue": "এই কোম্পানির বিক্রয়যোগ্য মূল্য"
 }

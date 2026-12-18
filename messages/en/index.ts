@@ -27,6 +27,7 @@ import stock from "./stock.json";
 import stockCount from "./stockCount.json";
 import suppliers from "./suppliers.json";
 import users from "./users.json";
+import vouchers from "./vouchers.json";
 
-const messages = { accounting, attention, auth, cash, common, customers, damaged, dashboard, dues, errors, expenses, invoices, ledger, nav, print, products, purchases, reports, returns, sales, sell, settings, shops, status, stock, stockCount, suppliers, users };
+const messages = { accounting, attention, auth, cash, common, customers, damaged, dashboard, dues, errors, expenses, invoices, ledger, nav, print, products, purchases, reports, returns, sales, sell, settings, shops, status, stock, stockCount, suppliers, users, vouchers };
 export default messages;

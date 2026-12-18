@@ -83,6 +83,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"companies": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"company_return_items": {
                   Row: {
                     "company_return_id": string,"created_at": string,"created_by": string | null,"id": string,"product_id": string,"qty": number,"unit_cost_paisa": number
@@ -157,14 +171,14 @@ isOneToOne: false
                   ]
                 },"customer_payments": {
                   Row: {
-                    "amount_paisa": number,"business_date": string,"created_at": string,"created_by": string | null,"customer_id": string,"id": string,"method": Database["public"]['Enums']["collect_method"],"receipt_no": number,"reference": string | null,"shop_id": string,"staff_id": string
+                    "amount_paisa": number,"business_date": string,"created_at": string,"created_by": string | null,"customer_id": string,"id": string,"method": Database["public"]['Enums']["collect_method"],"receipt_no": number,"reference": string | null,"sale_id": string | null,"shop_id": string,"staff_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paisa": number,"business_date": string,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"id"?: string,"method": Database["public"]['Enums']["collect_method"],"receipt_no": number,"reference"?: string | null,"shop_id": string,"staff_id": string
+                    "amount_paisa": number,"business_date": string,"created_at"?: string,"created_by"?: string | null,"customer_id": string,"id"?: string,"method": Database["public"]['Enums']["collect_method"],"receipt_no": number,"reference"?: string | null,"sale_id"?: string | null,"shop_id": string,"staff_id": string
                   }
                   Update: {
-                    "amount_paisa"?: number,"business_date"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"id"?: string,"method"?: Database["public"]['Enums']["collect_method"],"receipt_no"?: number,"reference"?: string | null,"shop_id"?: string,"staff_id"?: string
+                    "amount_paisa"?: number,"business_date"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string,"id"?: string,"method"?: Database["public"]['Enums']["collect_method"],"receipt_no"?: number,"reference"?: string | null,"sale_id"?: string | null,"shop_id"?: string,"staff_id"?: string
                   }
                   Relationships: [
                     {
@@ -172,6 +186,12 @@ isOneToOne: false
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_payments_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "customer_payments_shop_id_fkey"
@@ -477,17 +497,23 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "barcode": string | null,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level": number | null,"retail_price_paisa": number,"unit": string,"updated_at": string,"wholesale_price_paisa": number
+                    "barcode": string | null,"company_id": string | null,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level": number | null,"retail_price_paisa": number,"unit": string,"updated_at": string,"wholesale_price_paisa": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "barcode"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level"?: number | null,"retail_price_paisa": number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa": number
+                    "barcode"?: string | null,"company_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level"?: number | null,"retail_price_paisa": number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa": number
                   }
                   Update: {
-                    "barcode"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"owner_shop_id"?: string,"purchase_price_paisa"?: number,"reorder_level"?: number | null,"retail_price_paisa"?: number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa"?: number
+                    "barcode"?: string | null,"company_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"owner_shop_id"?: string,"purchase_price_paisa"?: number,"reorder_level"?: number | null,"retail_price_paisa"?: number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "products_company_id_fkey"
+      columns: ["company_id"]
+isOneToOne: false
+      referencedRelation: "companies"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "products_owner_shop_id_fkey"
       columns: ["owner_shop_id"]
 isOneToOne: false
@@ -1019,6 +1045,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"vouchers": {
+                  Row: {
+                    "amount_paisa": number,"code": string,"created_at": string,"created_by": string | null,"expires_on": string | null,"id": string,"note": string | null,"redeemed_at": string | null,"redeemed_by": string | null,"redeemed_sale_id": string | null,"shop_id": string,"status": string,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paisa": number,"code": string,"created_at"?: string,"created_by"?: string | null,"expires_on"?: string | null,"id"?: string,"note"?: string | null,"redeemed_at"?: string | null,"redeemed_by"?: string | null,"redeemed_sale_id"?: string | null,"shop_id": string,"status"?: string,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "amount_paisa"?: number,"code"?: string,"created_at"?: string,"created_by"?: string | null,"expires_on"?: string | null,"id"?: string,"note"?: string | null,"redeemed_at"?: string | null,"redeemed_by"?: string | null,"redeemed_sale_id"?: string | null,"shop_id"?: string,"status"?: string,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vouchers_redeemed_sale_id_fkey"
+      columns: ["redeemed_sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vouchers_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1058,6 +1110,15 @@ isOneToOne: false
 { Args: { "p_date": string,"p_shop_id": string }; Returns: {
               "closed": boolean,"counted_cash_paisa": number,"difference_paisa": number,"expected_cash_paisa": number,"staff_id": string,"staff_name": string,"submitted_at": string
             }[]
+                           },
+"check_request_session":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"check_voucher":
+{ Args: { "p_code": string,"p_shop_id": string }; Returns: Json
+                           },
+"checkout":
+{ Args: { "p_account_payment"?: Json,"p_approval_id": string,"p_client_ref"?: string,"p_customer_id": string,"p_items": Json,"p_note"?: string,"p_payments": Json,"p_price_type": Database["public"]['Enums']["price_type"],"p_shop_id": string }; Returns: Json
                            },
 "confirm_invoice_receipt":
 { Args: { "p_invoice_id": string,"p_items"?: Json }; Returns: Json
@@ -1135,6 +1196,9 @@ isOneToOne: false
 "inspect_return":
 { Args: { "p_items"?: Json,"p_return_id": string }; Returns: undefined
                            },
+"issue_voucher":
+{ Args: { "p_amount_paisa": number,"p_expires_on"?: string,"p_note"?: string,"p_shop_id": string }; Returns: Json
+                           },
 "low_stock":
 { Args: { "p_shop_id": string }; Returns: {
               "barcode": string,"name": string,"product_id": string,"reorder_level": number,"saleable_qty": number
@@ -1162,7 +1226,7 @@ isOneToOne: false
 { Args: { "p_reason"?: string,"p_shop_id": string }; Returns: Json
                            },
 "record_customer_payment":
-{ Args: { "p_amount_paisa": number,"p_customer_id": string,"p_method": Database["public"]['Enums']["collect_method"],"p_reference"?: string }; Returns: Json
+{ Args: { "p_allow_credit"?: boolean,"p_amount_paisa": number,"p_customer_id": string,"p_method": Database["public"]['Enums']["collect_method"],"p_reference"?: string }; Returns: Json
                            },
 "record_ledger_adjustment":
 { Args: { "p_amount_paisa": number,"p_note": string,"p_shop_id": string }; Returns: undefined
@@ -1241,6 +1305,9 @@ isOneToOne: false
 "resume_subscription":
 { Args: { "p_shop_id": string }; Returns: Json
                            },
+"save_company":
+{ Args: { "p_id": string,"p_is_active"?: boolean,"p_name": string }; Returns: string
+                           },
 "save_expense":
 { Args: { "p_amount_paisa": number,"p_category": string,"p_id": string,"p_note"?: string,"p_shop_id": string,"p_spent_on": string }; Returns: string
                            },
@@ -1302,6 +1369,11 @@ isOneToOne: false
 "statement_report":
 { Args: { "p_date": string,"p_shop_id": string }; Returns: {
               "app_total_paisa": number,"difference_paisa": number,"method": Database["public"]['Enums']["collect_method"],"statement_total_paisa": number
+            }[]
+                           },
+"stock_by_company":
+{ Args: { "p_shop_id": string }; Returns: {
+              "company_id": string,"company_name": string,"products": number,"saleable_qty": number,"value_paisa": number
             }[]
                            },
 "stock_count_report":
@@ -1369,17 +1441,20 @@ isOneToOne: false
 { Args: { "p_address"?: string,"p_due_limit_paisa"?: number,"p_id": string,"p_is_active"?: boolean,"p_name": string,"p_phone": string,"p_shop_id": string }; Returns: string
                            },
 "upsert_product":
-{ Args: { "p_barcode": string,"p_id": string,"p_is_active"?: boolean,"p_name": string,"p_owner_shop_id": string,"p_purchase_price_paisa": number,"p_reorder_level"?: number,"p_retail_price_paisa": number,"p_unit": string,"p_wholesale_price_paisa": number }; Returns: string
+{ Args: { "p_barcode": string,"p_company_id"?: string,"p_id": string,"p_is_active"?: boolean,"p_name": string,"p_owner_shop_id": string,"p_purchase_price_paisa": number,"p_reorder_level"?: number,"p_retail_price_paisa": number,"p_unit": string,"p_wholesale_price_paisa": number }; Returns: string
                            },
 "void_expense":
 { Args: { "p_id": string }; Returns: undefined
                            },
 "void_purchase":
 { Args: { "p_purchase_id": string,"p_reason": string }; Returns: undefined
+                           },
+"void_voucher":
+{ Args: { "p_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "billing_mode": "on_arrival"|"after_sale","collect_method": "cash"|"bkash"|"nagad"|"rocket"|"card_bank","invoice_status": "sent"|"received"|"received_with_shortage","ledger_type": "invoice"|"return"|"payment"|"adjustment","movement_type": "opening_stock"|"company_purchase"|"own_purchase"|"invoice_out"|"invoice_receive"|"shortage_resolve"|"shop_return_out"|"shop_return_in"|"return_inspect"|"mark_damaged"|"company_return"|"sale"|"incentive"|"customer_return"|"count_adjustment"|"purchase_void","price_type": "retail"|"wholesale","sale_payment_method": "cash"|"bkash"|"nagad"|"rocket"|"card_bank"|"due","shop_payment_method": "cash"|"bkash"|"nagad"|"rocket"|"bank","shop_type": "depot"|"own_business"|"partnership","stock_bucket": "saleable"|"returned"|"damaged","supplier_ledger_type": "purchase"|"payment"|"adjustment"|"void"|"return","user_role": "depot_admin"|"shop_admin"|"staff"
+            "billing_mode": "on_arrival"|"after_sale","collect_method": "cash"|"bkash"|"nagad"|"rocket"|"card_bank","invoice_status": "sent"|"received"|"received_with_shortage","ledger_type": "invoice"|"return"|"payment"|"adjustment","movement_type": "opening_stock"|"company_purchase"|"own_purchase"|"invoice_out"|"invoice_receive"|"shortage_resolve"|"shop_return_out"|"shop_return_in"|"return_inspect"|"mark_damaged"|"company_return"|"sale"|"incentive"|"customer_return"|"count_adjustment"|"purchase_void","price_type": "retail"|"wholesale","sale_payment_method": "cash"|"bkash"|"nagad"|"rocket"|"card_bank"|"due"|"credit"|"voucher","shop_payment_method": "cash"|"bkash"|"nagad"|"rocket"|"bank","shop_type": "depot"|"own_business"|"partnership","stock_bucket": "saleable"|"returned"|"damaged","supplier_ledger_type": "purchase"|"payment"|"adjustment"|"void"|"return","user_role": "depot_admin"|"shop_admin"|"staff"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1499,7 +1574,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "billing_mode": ["on_arrival", "after_sale"],"collect_method": ["cash", "bkash", "nagad", "rocket", "card_bank"],"invoice_status": ["sent", "received", "received_with_shortage"],"ledger_type": ["invoice", "return", "payment", "adjustment"],"movement_type": ["opening_stock", "company_purchase", "own_purchase", "invoice_out", "invoice_receive", "shortage_resolve", "shop_return_out", "shop_return_in", "return_inspect", "mark_damaged", "company_return", "sale", "incentive", "customer_return", "count_adjustment", "purchase_void"],"price_type": ["retail", "wholesale"],"sale_payment_method": ["cash", "bkash", "nagad", "rocket", "card_bank", "due"],"shop_payment_method": ["cash", "bkash", "nagad", "rocket", "bank"],"shop_type": ["depot", "own_business", "partnership"],"stock_bucket": ["saleable", "returned", "damaged"],"supplier_ledger_type": ["purchase", "payment", "adjustment", "void", "return"],"user_role": ["depot_admin", "shop_admin", "staff"]
+            "billing_mode": ["on_arrival", "after_sale"],"collect_method": ["cash", "bkash", "nagad", "rocket", "card_bank"],"invoice_status": ["sent", "received", "received_with_shortage"],"ledger_type": ["invoice", "return", "payment", "adjustment"],"movement_type": ["opening_stock", "company_purchase", "own_purchase", "invoice_out", "invoice_receive", "shortage_resolve", "shop_return_out", "shop_return_in", "return_inspect", "mark_damaged", "company_return", "sale", "incentive", "customer_return", "count_adjustment", "purchase_void"],"price_type": ["retail", "wholesale"],"sale_payment_method": ["cash", "bkash", "nagad", "rocket", "card_bank", "due", "credit", "voucher"],"shop_payment_method": ["cash", "bkash", "nagad", "rocket", "bank"],"shop_type": ["depot", "own_business", "partnership"],"stock_bucket": ["saleable", "returned", "damaged"],"supplier_ledger_type": ["purchase", "payment", "adjustment", "void", "return"],"user_role": ["depot_admin", "shop_admin", "staff"]
           }
         }
 } as const

@@ -23,5 +23,10 @@
   "receivedFrom": "যাঁর কাছ থেকে পাওয়া",
   "receivedBySignature": "গ্রহণকারীর স্বাক্ষর",
   "itemCount": "{count, plural, one {#টি পণ্য} other {#টি পণ্য}}",
-  "balanceAfter": "বাকি"
+  "balanceAfter": "বাকি",
+  "cashierCode": "বিক্রেতা {name} ({code})",
+  "previousDue": "আগের বাকি",
+  "previousCredit": "আগের জমা",
+  "paidToAccount": "হিসাবে জমা, রসিদ #{no}",
+  "creditAfter": "জমা ব্যালান্স"
 }

@@ -23,5 +23,10 @@
   "receivedFrom": "Received from",
   "receivedBySignature": "Received by (signature)",
   "itemCount": "{count, plural, one {# item} other {# items}}",
-  "balanceAfter": "Balance due (baki)"
+  "balanceAfter": "Balance due (baki)",
+  "cashierCode": "Served by {name} ({code})",
+  "previousDue": "Previous due",
+  "previousCredit": "Previous credit",
+  "paidToAccount": "Paid to account, receipt #{no}",
+  "creditAfter": "Credit balance"
 }

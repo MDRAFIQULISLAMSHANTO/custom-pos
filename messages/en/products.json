@@ -53,5 +53,7 @@
     "showPrice": "Show retail price",
     "print": "Print labels",
     "noBarcode": "No barcode"
-  }
+  },
+  "company": "Company",
+  "noCompany": "No company"
 }

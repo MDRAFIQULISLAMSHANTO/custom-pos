@@ -18,16 +18,33 @@
   "ledger": "Due history",
   "takePayment": "Take payment",
   "paymentTitle": "Take a due payment",
-  "paymentSaved": "Payment saved. Due now {amount}",
+  "paymentSaved": "Payment saved. {balance}",
   "statement": "Print statement",
   "entry": {
     "sale_due": "Bill on due",
     "payment": "Payment",
     "return": "Return",
-    "adjustment": "Adjustment"
+    "adjustment": "Adjustment",
+    "credit_used": "Bill paid from credit"
   },
   "bills": "Bills",
   "noEntries": "No due history.",
   "inactive": "Inactive",
-  "active": "Active"
+  "active": "Active",
+  "balanceDue": "Due {amount}",
+  "balanceCredit": "Credit {amount}",
+  "balanceClear": "Nothing due",
+  "advanceTitle": "Take an advance",
+  "advanceHint": "{balance}. Money taken now is kept as credit for later bills.",
+  "allDue": "All due",
+  "extraAsCredit": "{amount} above the due will be kept as credit.",
+  "allAsCredit": "{amount} will be kept as credit.",
+  "addCredit": "Take advance",
+  "credit": "Credit",
+  "balance": "Balance",
+  "bestTitle": "Best customers this month",
+  "bestHint": "Saved customers by what they bought this month. Good for a thank-you gift.",
+  "bestEmpty": "No bills for saved customers this month yet.",
+  "withCredit": "With credit",
+  "billCount": "{count, plural, one {# bill} other {# bills}}"
 }

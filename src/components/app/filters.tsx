@@ -100,6 +100,34 @@ export function ShopFilter({
   );
 }
 
+/** One labelled drop-down bound to a search param; the empty option means "all". */
+export function SelectFilter({
+  label,
+  paramName,
+  value,
+  allLabel,
+  options,
+}: {
+  label: string;
+  paramName: string;
+  value: string | null;
+  allLabel: string;
+  options: { value: string; label: string }[];
+}) {
+  const { set, pending } = useParamSetter();
+  return (
+    <label className="flex flex-col gap-1" aria-busy={pending}>
+      <span className="meta-label">{label}</span>
+      <NativeSelect className="w-52" value={value ?? ""} onChange={(e) => set({ [paramName]: e.target.value || null })}>
+        <NativeSelectOption value="">{allLabel}</NativeSelectOption>
+        {options.map((o) => (
+          <NativeSelectOption key={o.value} value={o.value}>{o.label}</NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </label>
+  );
+}
+
 export function GroupFilter({ value }: { value: "day" | "month" | "year" }) {
   const t = useTranslations("common");
   const { set } = useParamSetter();

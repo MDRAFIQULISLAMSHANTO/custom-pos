@@ -80,6 +80,7 @@ export function CustomerPicker({
                         <span className="font-mono text-xs text-muted-foreground">{c.phone}</span>
                       </span>
                       {c.due > 0 && <span className="text-xs text-warning-text">{t("customerDue", { amount: formatBDT(c.due) })}</span>}
+                      {c.due < 0 && <span className="text-xs text-success-text">{t("customerCredit", { amount: formatBDT(-c.due) })}</span>}
                     </CommandItem>
                   ))}
                 </CommandGroup>

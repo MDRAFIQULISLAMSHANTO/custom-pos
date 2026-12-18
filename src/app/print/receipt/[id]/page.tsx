@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { db, getProfilesMap } from "@/lib/data";
+import { db } from "@/lib/data";
 import { getContext } from "@/lib/session";
 import { formatBDT } from "@/lib/money";
 import { formatDateTime } from "@/lib/dates";
@@ -30,27 +30,36 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const tc = await getTranslations("common");
   const { id } = await params;
   const supabase = await db();
-  const [{ data: sale }, { data: items }, { data: payments }, people] = await Promise.all([
+  const [{ data: sale }, { data: items }, { data: payments }, { data: accountPay }] = await Promise.all([
     supabase.from("sales").select("*, customers(name, phone), shops(name, address, phone)").eq("id", id).maybeSingle(),
     supabase.from("sale_items").select("id, product_name, qty, unit_price_paisa, line_total_paisa, is_incentive").eq("sale_id", id).order("created_at"),
     supabase.from("sale_payments").select("id, method, amount_paisa, cash_received_paisa, change_paisa, reference").eq("sale_id", id),
-    getProfilesMap(),
+    supabase.from("customer_payments").select("receipt_no, method, amount_paisa").eq("sale_id", id).maybeSingle(),
   ]);
   if (!sale) notFound();
+  // Feedback 4: the receipt names who served, with their staff code.
+  const { data: staff } = await supabase.from("profiles").select("display_name, username").eq("user_id", sale.staff_id).maybeSingle();
   const shop = sale.shops as unknown as { name: string; address: string | null; phone: string | null };
   const customer = sale.customers as unknown as { name: string; phone: string } | null;
   const lines = (items ?? []) as Item[];
   const paid = (payments ?? []) as Payment[];
   const cash = paid.find((p) => p.method === "cash");
 
-  // What is still owed matters more on a khata receipt than the bill itself, so
-  // the running balance is read for any sale that went on credit.
-  let balance: number | null = null;
-  if (sale.customer_id && paid.some((p) => p.method === "due")) {
-    const { data: dues } = await supabase.rpc("customer_dues", { p_shop_id: sale.shop_id });
-    const row = ((dues ?? []) as { customer_id: string; due_paisa: number }[]).find((d) => d.customer_id === sale.customer_id);
-    balance = row ? Number(row.due_paisa) : null;
+  // What is still owed matters more on a khata receipt than the bill itself. The
+  // bill, its due and any account payment share one transaction, so one created_at:
+  // the balance before is everything earlier, the balance after includes them.
+  let before: number | null = null;
+  let after: number | null = null;
+  if (sale.customer_id) {
+    const { data: entries } = await supabase.from("customer_ledger_entries").select("amount_paisa, created_at")
+      .eq("customer_id", sale.customer_id).lte("created_at", sale.created_at);
+    const rows = (entries ?? []) as { amount_paisa: number; created_at: string }[];
+    const at = new Date(sale.created_at).getTime();
+    before = rows.filter((e) => new Date(e.created_at).getTime() < at).reduce((a, e) => a + Number(e.amount_paisa), 0);
+    after = rows.reduce((a, e) => a + Number(e.amount_paisa), 0);
   }
+  const showBalance = before !== null && after !== null && (before !== 0 || after !== 0);
+  const account = accountPay as { receipt_no: number; method: string; amount_paisa: number } | null;
 
   return (
     <>
@@ -67,7 +76,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           <span className="font-mono font-semibold">{t("bill", { no: sale.bill_no })}</span>
           <span className="text-[11px] whitespace-nowrap">{formatDateTime(sale.created_at)}</span>
         </p>
-        <p className="text-[11px]">{t("cashier", { name: people.get(sale.staff_id) ?? ctx.displayName })}</p>
+        <p className="text-[11px]">{t("cashierCode", { name: staff?.display_name ?? ctx.displayName, code: staff?.username ?? ctx.username })}</p>
         <p className="text-[11px]">{t("customer", { name: customer ? `${customer.name} · ${customer.phone}` : t("walkIn") })}</p>
         {sale.price_type === "wholesale" && <p className="text-[11px] font-semibold">{t("wholesale")}</p>}
 
@@ -115,10 +124,17 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           </>
         )}
 
-        {balance !== null && (
+        {showBalance && before !== null && after !== null && (
           <>
             <Rule heavy />
-            <Row label={t("balanceAfter")} value={formatBDT(balance)} strong />
+            {before !== 0 && <Row label={before > 0 ? t("previousDue") : t("previousCredit")} value={formatBDT(Math.abs(before))} />}
+            {account && (
+              <Row
+                label={`${t("paidToAccount", { no: account.receipt_no })} · ${tc(`paymentMethod.${account.method}` as never)}`}
+                value={formatBDT(account.amount_paisa)}
+              />
+            )}
+            <Row label={after >= 0 ? t("balanceAfter") : t("creditAfter")} value={formatBDT(Math.abs(after))} strong />
           </>
         )}
 

@@ -18,5 +18,9 @@
   "restock": "Restocked",
   "write_off": "Written off",
   "voided": "Voided",
-  "closed": "Closed"
+  "closed": "Closed",
+  "voucher_issued": "Ready to use",
+  "voucher_redeemed": "Used",
+  "voucher_void": "Cancelled",
+  "voucher_expired": "Expired"
 }

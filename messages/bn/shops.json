@@ -91,5 +91,6 @@
   "pauseHistoryEmpty": "এই দোকান কখনো বিরতিতে যায়নি।",
   "pauseRow": "{from} – {to}",
   "pauseRowOpen": "{from} থেকে",
-  "pauseDays": "{days, plural, one {# দিন} other {# দিন}} ফেরত"
+  "pauseDays": "{days, plural, one {# দিন} other {# দিন}} ফেরত",
+  "openedOn": "চালুর তারিখ"
 }

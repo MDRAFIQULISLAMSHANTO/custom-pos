@@ -18,5 +18,9 @@
   "restock": "স্টকে ফেরত",
   "write_off": "বাদ দেওয়া",
   "voided": "বাতিল",
-  "closed": "বন্ধ"
+  "closed": "বন্ধ",
+  "voucher_issued": "ব্যবহারযোগ্য",
+  "voucher_redeemed": "ব্যবহৃত",
+  "voucher_void": "বাতিল",
+  "voucher_expired": "মেয়াদ শেষ"
 }

@@ -26,5 +26,12 @@
     "customer_return": "Customer return",
     "count_adjustment": "Count adjustment",
     "purchase_void": "Purchase voided"
-  }
+  },
+  "byCompany": "Stock by company",
+  "byCompanyHint": "Saleable stock at cost, company by company. Total {total}. Tap a company to see its products.",
+  "noCompany": "No company",
+  "productCount": "{count, plural, one {# product} other {# products}}",
+  "company": "Company",
+  "allCompanies": "All companies",
+  "companyValue": "This company's saleable value"
 }

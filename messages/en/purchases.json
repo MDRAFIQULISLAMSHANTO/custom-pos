@@ -20,5 +20,7 @@
   "voidReason": "Reason",
   "voided": "Voided",
   "voidedOn": "Voided {date}: {reason}",
-  "notAllowed": "Partnership shops receive stock only through depot invoices."
+  "notAllowed": "Partnership shops receive stock only through depot invoices.",
+  "searchPlaceholder": "Supplier or invoice no.",
+  "valid": "Valid"
 }

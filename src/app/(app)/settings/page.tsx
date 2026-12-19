@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { db } from "@/lib/data";
+import { db, getCategories, getCompanies } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
 import { ApprovalPinForm, GlobalRules, PasswordForm } from "./settings-forms";
 import { DemoData, type DemoStatus } from "./demo-data";
-import { Companies, type CompanyRow } from "./companies";
+import { ProductGroups, type ProductGroupRow } from "./product-groups";
 
 const GLOBAL_RULES = [
   { key: "partnership_profit_share_pct", kind: "number" as const },
@@ -31,7 +31,8 @@ export default async function SettingsPage() {
   const tc = await getTranslations("common");
   let values: Record<string, unknown> = {};
   let demo: DemoStatus | null = null;
-  let companies: CompanyRow[] = [];
+  let companies: ProductGroupRow[] = [];
+  let categories: ProductGroupRow[] = [];
   let opened: string | null = null;
   if (ctx.role === "shop_admin") {
     const supabase = await db();
@@ -40,17 +41,19 @@ export default async function SettingsPage() {
   }
   if (ctx.role === "depot_admin") {
     const supabase = await db();
-    const [{ data }, { data: status }, { data: list }, { data: products }] = await Promise.all([
+    const [{ data }, { data: status }, companyList, categoryList, { data: products }] = await Promise.all([
       supabase.from("business_rules").select("key, value").is("shop_id", null),
       supabase.rpc("demo_status"),
-      supabase.from("companies").select("id, name, is_active").order("created_at"),
-      supabase.from("products").select("company_id").eq("owner_shop_id", ctx.depot.id).not("company_id", "is", null),
+      getCompanies(),
+      getCategories(),
+      // Every product the depot can see: the shops' own ones are filed in the same categories.
+      supabase.from("products").select("company_id, category_id"),
     ]);
     values = Object.fromEntries(((data ?? []) as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
     demo = (status as DemoStatus | null) ?? null;
-    const counts = new Map<string, number>();
-    for (const p of (products ?? []) as { company_id: string }[]) counts.set(p.company_id, (counts.get(p.company_id) ?? 0) + 1);
-    companies = ((list ?? []) as Omit<CompanyRow, "products">[]).map((c) => ({ ...c, products: counts.get(c.id) ?? 0 }));
+    const filed = (products ?? []) as { company_id: string | null; category_id: string | null }[];
+    companies = companyList.map((c) => ({ ...c, products: filed.filter((p) => p.company_id === c.id).length }));
+    categories = categoryList.map((c) => ({ ...c, products: filed.filter((p) => p.category_id === c.id).length }));
   }
   return (
     <>
@@ -78,7 +81,12 @@ export default async function SettingsPage() {
         </Section>
         {ctx.role === "depot_admin" && (
           <Section id="companies" title={t("companies.title")}>
-            <Companies companies={companies} />
+            <ProductGroups kind="companies" rows={companies} />
+          </Section>
+        )}
+        {ctx.role === "depot_admin" && (
+          <Section id="categories" title={t("categories.title")}>
+            <ProductGroups kind="categories" rows={categories} />
           </Section>
         )}
         {ctx.role === "depot_admin" && (

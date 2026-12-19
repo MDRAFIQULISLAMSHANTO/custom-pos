@@ -1,9 +1,9 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { db } from "@/lib/data";
-import { param, periodFromParams, type SearchParams } from "@/lib/params";
+import { db, getShops } from "@/lib/data";
+import { param, periodFromParams, pick, searchTerm, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
-import { PeriodFilter } from "@/components/app/filters";
+import { FilterBar, PeriodFilter, SelectFilter, ShopFilter } from "@/components/app/filters";
 import { DataList } from "@/components/app/data-list";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
@@ -13,19 +13,31 @@ type Row = { happened_at: string; journal: string; direction: string; amount_pai
 type Kind = "sale" | "due_collected" | "depot_payment_received" | "paid_to_depot" | "paid_to_supplier" | "expense" | "refund";
 type Journal = "cash" | "bkash" | "nagad" | "rocket" | "bank";
 
+const JOURNALS = ["cash", "bkash", "nagad", "rocket", "bank"];
+
 export default async function DayBookPage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("accounting");
+  const tc = await getTranslations("common");
   const format = await getFormatter();
   const sp = await searchParams;
   const { from, to } = periodFromParams(sp, "today");
   const shopId = (ctx.role === "depot_admin" && param(sp, "shop")) || ctx.shop.id;
   const supabase = await db();
-  const { data } = await supabase.rpc("money_book", { p_shop_id: shopId, p_from: from, p_to: to });
-  const rows = ((data ?? []) as Row[]).map((r) => ({ ...r, amount_paisa: Number(r.amount_paisa) }));
+  const isDepot = ctx.role === "depot_admin";
+  const [{ data }, shops] = await Promise.all([
+    supabase.rpc("money_book", { p_shop_id: shopId, p_from: from, p_to: to }),
+    isDepot ? getShops() : [],
+  ]);
+  const all = ((data ?? []) as Row[]).map((r) => ({ ...r, amount_paisa: Number(r.amount_paisa) }));
   const oneDay = from === to;
+  const journal = pick(sp, "journal", JOURNALS);
+  const direction = pick(sp, "direction", ["in", "out"]);
+  const q = searchTerm(sp).toLowerCase();
 
   const what = (r: Row) => t(`kind.${r.kind as Kind}`, { ref: r.ref ?? "", party: r.party ?? "" });
+  const rows = all.filter((r) => (!journal || r.journal === journal) && (!direction || r.direction === direction) && (!q || what(r).toLowerCase().includes(q)));
+  const net = rows.reduce((a, r) => a + (r.direction === "in" ? r.amount_paisa : -r.amount_paisa), 0);
   const when = (r: Row) =>
     format.dateTime(new Date(r.happened_at), oneDay ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const amount = (r: Row) => (
@@ -39,13 +51,23 @@ export default async function DayBookPage({ searchParams }: { searchParams: Sear
   return (
     <>
       <PageHeader title={t("dayBook")} description={t("dayBookDescription")} backHref="/accounting" backLabel={t("title")} />
-      <div className="mb-4">
-        <PeriodFilter from={from} to={to} />
-      </div>
+      <FilterBar
+        search={t("searchPlaceholder")}
+        pinned={<PeriodFilter from={from} to={to} />}
+        keys={["journal", "direction"]}
+        meta={tc("rows", { count: rows.length })}
+      >
+        {isDepot && <ShopFilter shops={shops} value={shopId} allowAll={false} />}
+        <SelectFilter label={t("columns.journal")} paramName="journal" value={journal} allLabel={tc("all")}
+          options={JOURNALS.map((v) => ({ value: v, label: t(`journal.${v as Journal}`) }))} />
+        <SelectFilter label={t("direction")} paramName="direction" value={direction} allLabel={tc("all")}
+          options={[{ value: "in", label: t("moneyIn") }, { value: "out", label: t("moneyOut") }]} />
+      </FilterBar>
       <DataList
         rows={rows}
         rowKey={(r) => `${r.kind}-${r.ref}-${r.happened_at}-${r.amount_paisa}`}
-        empty={<EmptyState title={t("dayBookEmpty")} />}
+        empty={<EmptyState title={all.length ? tc("noMatch") : t("dayBookEmpty")} />}
+        footer={<span className="flex justify-between"><span>{t("leftOver")}</span><Money paisa={net} signed /></span>}
         columns={[
           { key: "time", header: t("columns.time"), cell: when },
           { key: "what", header: t("columns.what"), cell: what },

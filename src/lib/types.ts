@@ -56,9 +56,11 @@ export type Product = {
   reorder_level: number | null;
   is_active: boolean;
   company_id: string | null;
+  category_id: string | null;
 };
 
 export type Company = { id: string; name: string; is_active: boolean };
+export type Category = { id: string; name: string; is_active: boolean };
 
 export type StockBalance = {
   shop_id: string;

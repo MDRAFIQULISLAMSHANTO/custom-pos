@@ -9,7 +9,7 @@ export async function A4({ title, subtitle, party, children, printedLabel }: { t
     <>
       <style>{`@page { size: A4 portrait; margin: 15mm; }`}</style>
       <div className="mx-auto max-w-[180mm] p-6 text-[12px] text-black print:p-0">
-        <header className="mb-6 flex items-start justify-between border-b border-black pb-3">
+        <header className="mb-6 flex items-start justify-between gap-4 border-b border-black pb-3">
           <div>
             <p className="font-display text-xl font-extrabold">{t("appName")}</p>
             {subtitle}
@@ -32,6 +32,7 @@ export async function A4({ title, subtitle, party, children, printedLabel }: { t
  */
 export function A4Table({ head, rows, foot }: { head: ReactNode[]; rows: ReactNode[][]; foot?: ReactNode[] }) {
   return (
+    <div className="overflow-x-auto print:overflow-visible">
     <table className="w-full border-collapse text-[11px]">
       <thead>
         <tr className="border-b-[0.75pt] border-black">
@@ -53,5 +54,6 @@ export function A4Table({ head, rows, foot }: { head: ReactNode[]; rows: ReactNo
         </tfoot>
       )}
     </table>
+    </div>
   );
 }

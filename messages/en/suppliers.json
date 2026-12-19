@@ -45,5 +45,11 @@
     "adjustment": "Adjustment",
     "void": "Voided purchase",
     "return": "Return credit"
-  }
+  },
+  "searchPlaceholder": "Supplier name or phone",
+  "balanceFilter": "Balance",
+  "withOwed": "Still owed",
+  "settled": "Nothing owed",
+  "entryType": "Entry",
+  "billSearch": "Supplier or bill no."
 }

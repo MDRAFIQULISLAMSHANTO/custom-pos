@@ -102,10 +102,11 @@ export function EditShopButton({ shop }: { shop: Shop }) {
   const tc = useTranslations("common");
   const { run } = useRpc();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: shop.name, phone: shop.phone ?? "", address: shop.address ?? "", active: shop.is_active });
+  const saved = { name: shop.name, phone: shop.phone ?? "", address: shop.address ?? "", active: shop.is_active };
+  const [form, setForm] = useState(saved);
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}><Pencil /> {t("edit")}</Button>
+      <Button variant="outline" onClick={() => { setForm(saved); setOpen(true); }}><Pencil /> {t("edit")}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>{t("edit")}</DialogTitle></DialogHeader>
@@ -212,7 +213,7 @@ export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Tr
                       <Checkbox id={`alloc-${c.id}`} checked={!!picked[c.id]}
                         onCheckedChange={(v) => setPicked((p) => ({ ...p, [c.id]: v === true }))} />
                       <label htmlFor={`alloc-${c.id}`} className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-sm">{c.note ?? t("type.invoice")}</span>
+                        <span className="text-sm wrap-break-word">{c.note ?? t("type.invoice")}</span>
                         <span className="text-xs text-muted-foreground">
                           {Number(c.days_overdue) > 0
                             ? td("overdueBy", { days: Number(c.days_overdue) })

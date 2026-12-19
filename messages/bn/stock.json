@@ -33,5 +33,10 @@
   "productCount": "{count, plural, one {#টি পণ্য} other {#টি পণ্য}}",
   "company": "কোম্পানি",
   "allCompanies": "সব কোম্পানি",
-  "companyValue": "এই কোম্পানির বিক্রয়যোগ্য মূল্য"
+  "companyValue": "এই কোম্পানির বিক্রয়যোগ্য মূল্য",
+  "level": "স্টকের অবস্থা",
+  "searchPlaceholder": "নাম বা বারকোড দিয়ে খুঁজুন",
+  "bucketLabel": "স্টকের ধরন",
+  "movementLabel": "কী হয়েছে",
+  "historyEmpty": "এখনও কোনো নড়াচড়া নেই।"
 }

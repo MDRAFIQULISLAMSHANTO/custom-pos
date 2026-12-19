@@ -22,9 +22,9 @@ export function Section({
   return (
     <section id={id} aria-labelledby={titleId} className={cn("card-surface overflow-hidden", className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-3 md:px-5">
           {title && <h2 id={titleId} className="text-section-title">{title}</h2>}
-          {actions && <div className="flex items-center gap-2 print:hidden">{actions}</div>}
+          {actions && <div className="ml-auto flex items-center gap-2 print:hidden">{actions}</div>}
         </header>
       )}
       <div className={cn("p-4 md:p-5", bodyClassName)}>{children}</div>
@@ -71,7 +71,7 @@ export function Facts({ items, children, className }: { items: Fact[]; children?
       <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]", cols)}>
         {items.map((f, i) => (
           <div key={i} className="min-w-0">
-            <dt className="field-label truncate">{f.label}</dt>
+            <dt className="field-label">{f.label}</dt>
             <dd className="mt-0.5 font-semibold">{f.value}</dd>
           </div>
         ))}

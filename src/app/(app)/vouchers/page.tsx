@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
 import { db } from "@/lib/data";
-import { param, type SearchParams } from "@/lib/params";
+import { param, searchTerm, type SearchParams } from "@/lib/params";
 import { formatDate, todayDhaka } from "@/lib/dates";
 import { formatBDT } from "@/lib/money";
 import { PageHeader } from "@/components/app/page-header";
@@ -10,8 +10,7 @@ import { DataList } from "@/components/app/data-list";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
 import { StatusBadge } from "@/components/app/status-badge";
-import { TabFilter } from "@/components/app/filters";
-import { Toolbar } from "@/components/app/card-section";
+import { FilterBar, TabFilter } from "@/components/app/filters";
 import { IssueVoucherButton, PrintVoucherButton, VoidVoucherButton } from "./voucher-actions";
 
 export async function generateMetadata() {
@@ -43,7 +42,10 @@ export default async function VouchersPage({ searchParams }: { searchParams: Sea
     ...v,
     state: v.status === "issued" && v.expires_on !== null && v.expires_on < today ? "expired" : v.status,
   }));
-  const rows = all.filter((v) => view === "all" || (view === "open" ? v.state === "issued" : v.state !== "issued"));
+  const q = searchTerm(sp).toLowerCase();
+  const rows = all
+    .filter((v) => view === "all" || (view === "open" ? v.state === "issued" : v.state !== "issued"))
+    .filter((v) => !q || v.code.toLowerCase().includes(q) || (v.note ?? "").toLowerCase().includes(q));
   const openValue = all.filter((v) => v.state === "issued").reduce((a, v) => a + Number(v.amount_paisa), 0);
   const canIssue = ctx.shop.status === "active";
 
@@ -66,11 +68,11 @@ export default async function VouchersPage({ searchParams }: { searchParams: Sea
         value={view}
         options={[{ value: "open", label: t("open") }, { value: "used", label: t("closed") }, { value: "all", label: tc("all") }]}
       />
-      <Toolbar meta={tc("rows", { count: rows.length })} />
+      <FilterBar search={t("searchPlaceholder")} meta={tc("rows", { count: rows.length })} />
       <DataList
         rows={rows}
         rowKey={(v) => v.id}
-        empty={<EmptyState title={view === "open" ? t("emptyOpen") : t("empty")} action={canIssue ? <IssueVoucherButton shopId={ctx.shop.id} /> : undefined} />}
+        empty={q ? <EmptyState title={tc("noMatch")} /> : <EmptyState title={view === "open" ? t("emptyOpen") : t("empty")} action={canIssue ? <IssueVoucherButton shopId={ctx.shop.id} /> : undefined} />}
         mobile={(v) => ({
           title: <span className="font-mono tracking-wider">{v.code}</span>,
           subtitle: <span className="flex flex-wrap items-center gap-2"><StatusBadge status={`voucher_${v.state}`} />{v.expires_on ? t("validUntil", { date: formatDate(v.expires_on) }) : t("noExpiry")}{used(v)}</span>,

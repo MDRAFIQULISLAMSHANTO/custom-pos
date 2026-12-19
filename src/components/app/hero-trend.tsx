@@ -79,14 +79,14 @@ export function HeroTrend({
               key={s.key}
               className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 py-3 sm:flex-col sm:items-start sm:justify-start sm:px-3 md:px-5 md:py-4"
             >
-              <dt className="field-label min-w-0 truncate">{s.label}</dt>
+              <dt className="field-label min-w-0">{s.label}</dt>
               <dd className="flex flex-wrap items-baseline gap-x-2">
                 <span className="money figure-compact">
                   {s.value}
                 </span>
                 {s.delta && <DeltaChip {...s.delta} />}
               </dd>
-              {s.hint && <span className="w-full truncate text-xs text-muted-foreground">{s.hint}</span>}
+              {s.hint && <span className="w-full text-xs wrap-break-word text-muted-foreground">{s.hint}</span>}
             </div>
           ))}
         </dl>

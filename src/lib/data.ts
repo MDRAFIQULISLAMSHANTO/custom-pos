@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseServer } from "./supabase/server";
-import type { Product, Shop, StockBalance } from "./types";
+import type { Category, Company, Product, Shop, StockBalance } from "./types";
 
 export async function db() {
   return supabaseServer();
@@ -19,6 +19,18 @@ export async function getProducts(owners: string[], includeInactive = false): Pr
   if (!includeInactive) q = q.eq("is_active", true);
   const { data } = await q;
   return (data ?? []) as Product[];
+}
+
+export async function getCompanies(): Promise<Company[]> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("companies").select("id, name, is_active").order("created_at");
+  return (data ?? []) as Company[];
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("categories").select("id, name, is_active").order("created_at");
+  return (data ?? []) as Category[];
 }
 
 export async function getBalances(shopId: string): Promise<Map<string, StockBalance>> {

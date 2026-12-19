@@ -61,5 +61,10 @@
   "VOUCHER_EXPIRED": "This voucher has expired.",
   "VOUCHER_AMOUNT": "This voucher is worth only {value}.",
   "REFUND_EXCEEDS_PAID": "Only {max} of this bill was paid in money, so no more can be refunded. The gift voucher part is not refunded.",
-  "UNKNOWN": "Something went wrong. Try again."
+  "UNKNOWN": "Something went wrong. Try again.",
+  "MISSING_NAME": "The name is missing.",
+  "PRODUCT_NOT_FOUND": "No product has this barcode.",
+  "UNKNOWN_CATEGORY": "No category has this name. Add it in Settings first.",
+  "UNKNOWN_COMPANY": "No company has this name. Add it in Settings first.",
+  "ROUNDED_BARCODE": "The spreadsheet shortened this barcode. Format the column as text and type it again."
 }

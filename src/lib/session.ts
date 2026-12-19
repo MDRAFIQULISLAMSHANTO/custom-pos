@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "./supabase/server";
+import { meansSignedOut } from "./errors";
 import type { AppContext, Role, ShopType } from "./types";
 
 type RawContext = {
@@ -18,10 +19,24 @@ type RawContext = {
   idle_lock_minutes: number | null;
 };
 
-/** The signed-in user's profile and shop; redirects to /login when there is none. */
+/**
+ * The signed-in user's profile and shop; redirects to /login when there is none.
+ * A shop's connection drops now and then. Telling a cashier "you have been
+ * signed out" over a dropped request sent them to type their PIN again for
+ * nothing, so only a real refusal redirects; a failure that outlasts a few
+ * retries is thrown, and the error page offers to try again.
+ */
 export const getContext = cache(async (): Promise<AppContext> => {
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.rpc("get_my_context");
+  let result = await supabase.rpc("get_my_context");
+  for (let attempt = 1; attempt < 3 && result.error && !meansSignedOut(result.error); attempt++) {
+    await new Promise((r) => setTimeout(r, 400 * attempt));
+    result = await supabase.rpc("get_my_context");
+  }
+  const { data, error } = result;
+  if (error && !meansSignedOut(error)) {
+    throw new Error(`CONTEXT_UNAVAILABLE: ${error.code ?? ""} ${error.message}`);
+  }
   if (error || !data) {
     redirect("/login?reason=signed_out");
   }

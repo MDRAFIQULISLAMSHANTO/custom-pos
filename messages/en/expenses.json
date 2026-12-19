@@ -13,5 +13,7 @@
   "voided": "Expense voided",
   "empty": "No expenses in this period.",
   "total": "Total expenses",
-  "suggestions": "Rent,Electricity,Transport,Salary,Snacks,Internet,Maintenance"
+  "suggestions": "Rent,Electricity,Transport,Salary,Snacks,Internet,Maintenance",
+  "searchPlaceholder": "Search in notes",
+  "allCategories": "All categories"
 }

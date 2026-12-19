@@ -76,7 +76,7 @@ export function CustomerPicker({
                   {customers.map((c) => (
                     <CommandItem key={c.id} value={`${c.name} ${c.phone}`} onSelect={() => { onChange(c); setOpen(false); }} className="flex justify-between gap-3 py-2.5">
                       <span className="flex min-w-0 flex-col">
-                        <span className="truncate font-medium">{c.name}</span>
+                        <span className="font-medium wrap-break-word">{c.name}</span>
                         <span className="font-mono text-xs text-muted-foreground">{c.phone}</span>
                       </span>
                       {c.due > 0 && <span className="text-xs text-warning-text">{t("customerDue", { amount: formatBDT(c.due) })}</span>}

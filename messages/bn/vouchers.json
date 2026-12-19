@@ -28,5 +28,6 @@
   "usedOn": "বিল #{no}",
   "slipTitle": "গিফট ভাউচার",
   "slipRules": "কাউন্টারে এই কোড দেখান। এটি একবার, একটি বিলে ব্যবহার করা যাবে। নগদ ফেরত নেই।",
-  "issuedOnDate": "দেওয়ার তারিখ {date}"
+  "issuedOnDate": "দেওয়ার তারিখ {date}",
+  "searchPlaceholder": "কোড বা মন্তব্য"
 }

@@ -23,5 +23,6 @@
   "resetDone": "হালনাগাদ হয়েছে",
   "empty": "এখনও কোনো লোক নেই।",
   "you": "আপনি",
-  "signIn": "সাইন ইন: {login}"
+  "signIn": "সাইন ইন: {login}",
+  "searchPlaceholder": "নাম বা ইউজারনেম"
 }

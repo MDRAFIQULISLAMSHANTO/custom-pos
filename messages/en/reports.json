@@ -63,12 +63,17 @@
     "customers": "Customers",
     "incentives": "Gifts",
     "products": "Products",
-    "dues": "Dues"
+    "dues": "Dues",
+    "categories": "Categories"
   },
   "title": "Reports",
   "topCustomers": "Top customers",
   "trading": "Trading",
   "trend": "Day by day",
   "writtenOff": "Shortages written off",
-  "vouchers": "Gift vouchers used"
+  "vouchers": "Gift vouchers used",
+  "share": "Share",
+  "categoryProducts": "{count, plural, one {# product sold} other {# products sold}}",
+  "searchProduct": "Search by product name",
+  "searchCustomer": "Search by name or phone"
 }

@@ -38,5 +38,6 @@
   "resolution": "Resolution",
   "receivedBy": "Received {date} by {name}",
   "printInvoice": "Print invoice",
-  "stockWarning": "The depot has only {count} of this."
+  "stockWarning": "The depot has only {count} of this.",
+  "searchPlaceholder": "Invoice no."
 }

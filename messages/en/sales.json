@@ -22,5 +22,6 @@
   "requested": "Return requested. An admin will approve it.",
   "returnsOff": "Customer returns are turned off.",
   "alreadyReturned": "{count} already returned or pending",
-  "returns": "Returns on this bill"
+  "returns": "Returns on this bill",
+  "searchPlaceholder": "Bill no. or customer"
 }

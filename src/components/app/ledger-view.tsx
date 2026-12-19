@@ -10,10 +10,14 @@ export type LedgerRow = {
   amount_paisa: number; balance_paisa: number; is_opening: boolean; seq: number;
 };
 
+export const LEDGER_TYPES = ["invoice", "payment", "return", "adjustment"];
+
 /** PY2/PY3: running-balance ledger, identical for the depot and the shop. */
-export async function LedgerView({ rows }: { rows: LedgerRow[] }) {
+export async function LedgerView({ rows: all, type }: { rows: LedgerRow[]; type?: string | null }) {
   const t = await getTranslations("ledger");
   const tc = await getTranslations("common");
+  // One kind of entry: the opening line is not one, and each balance stays the one after that entry.
+  const rows = type ? all.filter((r) => !r.is_opening && r.type === type) : all;
   const label = (r: LedgerRow) => (r.is_opening ? t("opening") : `${t(`type.${r.type}` as never)}${r.note ? ` · ${r.note}` : ""}`);
   const docLink = (r: LedgerRow) => {
     if (!r.ref_id) return null;
@@ -31,7 +35,7 @@ export async function LedgerView({ rows }: { rows: LedgerRow[] }) {
     <DataList
       rows={rows}
       rowKey={(r) => String(r.seq)}
-      empty={<EmptyState title={t("empty")} />}
+      empty={<EmptyState title={type ? tc("noMatch") : t("empty")} />}
       mobile={(r) => ({
         title: label(r),
         subtitle: formatDateTime(r.entry_at),

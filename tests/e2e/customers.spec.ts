@@ -18,8 +18,9 @@ test("a shop adds a customer with a due limit and opens their due history", asyn
   await shown(page, name).click();
   await page.waitForURL(/\/customers\/[0-9a-f-]{36}$/);
   await expect(shown(page, "Due history")).toBeVisible();
-  // A customer with no due cannot be paid: the control is disabled, not hidden.
-  await expect(page.getByRole("button", { name: "Take payment" })).toBeDisabled();
+  // With nothing due there is no payment to take, only an advance to keep as credit.
+  await expect(page.getByRole("button", { name: "Take advance" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Take payment" })).toHaveCount(0);
   await noHorizontalScroll(page);
 });
 

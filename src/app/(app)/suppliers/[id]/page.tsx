@@ -5,14 +5,13 @@ import { requireRole } from "@/lib/session";
 import { db, rpc } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/dates";
-import { periodFromParams, type SearchParams } from "@/lib/params";
+import { periodFromParams, pick, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
-import { Toolbar } from "@/components/app/card-section";
 import { DataList } from "@/components/app/data-list";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
 import { StatCard } from "@/components/app/stat-card";
-import { PeriodFilter } from "@/components/app/filters";
+import { FilterBar, PeriodFilter, SelectFilter } from "@/components/app/filters";
 import { Badge } from "@/components/ui/badge";
 import {
   EditSupplierButton, PaySupplierButton, SupplierAdjustmentButton, type Supplier,
@@ -26,6 +25,8 @@ type Ageing = {
   supplier_id: string; outstanding_paisa: number; not_due_paisa: number; d1_30_paisa: number;
   d31_60_paisa: number; d61_90_paisa: number; over_90_paisa: number; oldest_days: number;
 };
+
+const TYPES = ["purchase", "payment", "adjustment", "void", "return"];
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -56,7 +57,8 @@ export default async function SupplierPage({ params, searchParams }: { params: P
     supabase.rpc("supplier_ledger_view", { p_supplier_id: id, p_from: range.from.toISOString(), p_to: range.to.toISOString() }),
     rpc<Ageing[]>("supplier_dues_ageing", { p_shop_id: ctx.shop.id }),
   ]);
-  const rows = (entries ?? []) as Entry[];
+  const type = pick(sp, "type", TYPES);
+  const rows = ((entries ?? []) as Entry[]).filter((r) => !type || r.type === type);
   const aged = (ageing ?? []).find((r) => r.supplier_id === id);
   const s = supplier as Supplier;
 
@@ -98,14 +100,15 @@ export default async function SupplierPage({ params, searchParams }: { params: P
 
       {!s.is_active && <div className="mb-4"><Badge variant="muted">{t("inactive")}</Badge></div>}
 
-      <Toolbar meta={tc("rows", { count: rows.length })}>
-        <PeriodFilter from={from} to={to} />
-      </Toolbar>
+      <FilterBar pinned={<PeriodFilter from={from} to={to} />} keys={["type"]} meta={tc("rows", { count: rows.length })}>
+        <SelectFilter label={t("entryType")} paramName="type" value={type} allLabel={tc("all")}
+          options={TYPES.map((v) => ({ value: v, label: t(`type.${v}` as never) }))} />
+      </FilterBar>
 
       <DataList
         rows={rows}
         rowKey={(r) => r.id}
-        empty={<EmptyState title={t("ledgerEmpty")} />}
+        empty={<EmptyState title={type ? tc("noMatch") : t("ledgerEmpty")} />}
         mobile={(r) => ({
           title: label(r),
           subtitle: formatDateTime(r.entry_at),

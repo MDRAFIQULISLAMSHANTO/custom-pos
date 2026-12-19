@@ -4,12 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import type { Product } from "@/lib/types";
+import type { Category, Product } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog, Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
 } from "@/components/ui/command";
 import { Money } from "./money";
+import { ChoiceChip, ChoiceChips } from "./tabs";
+
+const ALL = "all";
+const OTHER = "other";
 
 export type PickedProduct = Product & { stock: number | null };
 
@@ -45,6 +49,8 @@ export function ProductPicker({
   const open = controlledOpen ?? innerOpen;
   const setOpen = onOpenChange ?? setInnerOpen;
   const [products, setProducts] = useState<PickedProduct[] | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [picked, setPicked] = useState(ALL);
   const ownersKey = owners.join(",");
 
   useEffect(() => {
@@ -52,12 +58,10 @@ export function ProductPicker({
     let cancelled = false;
     (async () => {
       const supabase = supabaseBrowser();
-      const { data: rows } = await supabase
-        .from("products")
-        .select("*")
-        .in("owner_shop_id", ownersKey.split(","))
-        .eq("is_active", true)
-        .order("name");
+      const [{ data: rows }, { data: named }] = await Promise.all([
+        supabase.from("products").select("*").in("owner_shop_id", ownersKey.split(",")).eq("is_active", true).order("name"),
+        supabase.from("categories").select("id, name, is_active").order("created_at"),
+      ]);
       const stock = new Map<string, number>();
       if (stockShopId) {
         const { data: balances } = await supabase
@@ -67,6 +71,7 @@ export function ProductPicker({
         for (const b of balances ?? []) stock.set(b.product_id, b[`${bucket}_qty`] as number);
       }
       if (!cancelled) {
+        setCategories((named ?? []) as Category[]);
         setProducts(((rows ?? []) as Product[]).map((p) => ({ ...p, stock: stockShopId ? (stock.get(p.id) ?? 0) : null })));
       }
     })();
@@ -75,10 +80,18 @@ export function ProductPicker({
     };
   }, [open, ownersKey, stockShopId, bucket]);
 
-  const visible = useMemo(
+  const offered = useMemo(
     () => (products ?? []).filter((p) => !onlyInStock || (p.stock ?? 0) > 0),
     [products, onlyInStock],
   );
+  // Only categories that have something to pick here.
+  const chips = useMemo(() => {
+    const held = new Set(offered.map((p) => p.category_id ?? OTHER));
+    const named = categories.filter((c) => held.has(c.id)).map((c) => ({ value: c.id, label: c.name }));
+    return named.length === 0 ? [] : [{ value: ALL, label: t("all") }, ...named, ...(held.has(OTHER) ? [{ value: OTHER, label: t("noCategory") }] : [])];
+  }, [offered, categories, t]);
+  const category = chips.some((c) => c.value === picked) ? picked : ALL;
+  const visible = category === ALL ? offered : offered.filter((p) => (p.category_id ?? OTHER) === category);
 
   return (
     <>
@@ -90,6 +103,13 @@ export function ProductPicker({
       <CommandDialog open={open} onOpenChange={setOpen} title={label ?? t("product")} description={t("searchPlaceholder")}>
         <Command>
           <CommandInput placeholder={t("searchPlaceholder")} />
+          {chips.length > 0 && (
+            <div className="no-scrollbar shrink-0 overflow-x-auto border-b px-2 py-2 md:overflow-visible">
+              <ChoiceChips type="single" value={category} onValueChange={(v) => setPicked(v || ALL)} aria-label={t("category")} className="w-max flex-nowrap gap-1.5 md:w-full md:flex-wrap">
+                {chips.map((c) => <ChoiceChip key={c.value} value={c.value} className="shrink-0 px-3">{c.label}</ChoiceChip>)}
+              </ChoiceChips>
+            </div>
+          )}
           <CommandList className="max-h-[60vh]">
             <CommandEmpty>{products === null ? t("loading") : t("noResults")}</CommandEmpty>
             <CommandGroup>
@@ -104,7 +124,7 @@ export function ProductPicker({
                   className="flex items-center justify-between gap-3 py-2.5"
                 >
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate font-medium">{p.name}</span>
+                    <span className="font-medium wrap-break-word">{p.name}</span>
                     <span className="font-mono text-xs text-muted-foreground">{p.barcode ?? "—"}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end text-xs">

@@ -45,7 +45,11 @@ function NavTile({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
       aria-current={active ? "page" : undefined}
       title={t(item.key)}
       className={cn(
+        // A 1280×800 or 1366×768 laptop has room for every depot link only when the tiles close up a little.
+        // The two height ranges must not overlap: both rules set padding, and the CSS does not promise
+        // which of two matching ones comes last.
         "flex flex-col items-center gap-1 rounded-xl px-0.5 py-2 text-center text-muted-foreground transition-colors duration-150",
+        "[@media(max-height:860px)]:gap-0.5 [@media(min-height:781px)_and_(max-height:860px)]:py-1.5 [@media(max-height:780px)]:py-[3px]",
         "hover:bg-muted hover:text-foreground",
         active && "bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground",
       )}
@@ -91,7 +95,7 @@ function NavRail({ items, groups }: { items: NavItem[]; groups: NavGroup[] }) {
     <nav className="flex flex-col gap-1">
       {rendered.map((groupItems, gi) => (
         <div key={groupItems[0]?.group ?? gi} className="flex flex-col gap-0.5">
-          {gi > 0 && <span aria-hidden className="mx-3 mb-1.5 h-px bg-border" />}
+          {gi > 0 && <span aria-hidden className="mx-3 mb-1.5 h-px bg-border [@media(min-height:781px)_and_(max-height:860px)]:mb-1 [@media(max-height:780px)]:mb-0.5" />}
           {groupItems.map((item) => (
             <NavTile key={item.href} item={item} />
           ))}
@@ -179,12 +183,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const canSell = items.some((i) => i.key === "sell") && pathname !== "/sell";
 
   return (
-    <div className="min-h-dvh bg-band">
+    <div className="min-h-dvh bg-band print:min-h-0 print:bg-white">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-24 flex-col border-r bg-background md:flex print:hidden">
         <div className="flex h-14 shrink-0 items-center justify-center border-b">
           <BrandMark />
         </div>
-        <div className="flex-1 overflow-y-auto px-2 py-2 [scrollbar-width:thin]">
+        <div className="scroll-shadow-y flex-1 overflow-y-auto px-2 py-2 [scrollbar-width:thin]">
           <NavRail items={items} groups={MAIN_GROUPS} />
         </div>
         <div className="border-t px-2 py-2">
@@ -192,7 +196,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-h-dvh flex-col md:pl-24">
+      <div className="flex min-h-dvh flex-col md:pl-24 print:block print:min-h-0 print:pl-0">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-4 md:px-6 print:hidden">
           <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={() => setMoreOpen(true)} aria-label={t("nav.menu")}>
             <Menu />
@@ -213,7 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <ShopBanner />
 
-        <main className={cn("mx-auto w-full max-w-[1200px] flex-1 px-4 py-4 md:px-6 md:py-6", hideTabs ? "pb-4" : "pb-24 md:pb-6")}>
+        <main className={cn("mx-auto w-full max-w-[1200px] flex-1 px-4 py-4 md:px-6 md:py-6 print:max-w-none print:p-0", hideTabs ? "pb-4" : "pb-24 md:pb-6")}>
           {children}
         </main>
       </div>

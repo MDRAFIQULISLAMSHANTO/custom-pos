@@ -28,5 +28,7 @@
   "previousDue": "আগের বাকি",
   "previousCredit": "আগের জমা",
   "paidToAccount": "হিসাবে জমা, রসিদ #{no}",
-  "creditAfter": "জমা ব্যালান্স"
+  "creditAfter": "জমা ব্যালান্স",
+  "paper": "রসিদের কাগজ",
+  "mm": "{size} মিমি"
 }

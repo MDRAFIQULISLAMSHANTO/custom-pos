@@ -33,5 +33,10 @@
   "productCount": "{count, plural, one {# product} other {# products}}",
   "company": "Company",
   "allCompanies": "All companies",
-  "companyValue": "This company's saleable value"
+  "companyValue": "This company's saleable value",
+  "level": "Stock level",
+  "searchPlaceholder": "Search by name or barcode",
+  "bucketLabel": "Stock type",
+  "movementLabel": "What happened",
+  "historyEmpty": "No movements yet."
 }

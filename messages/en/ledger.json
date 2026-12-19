@@ -23,5 +23,6 @@
   "adjustSaved": "Adjustment saved",
   "reason": "Reason",
   "openDoc": "Open",
-  "printReceipt": "Receipt"
+  "printReceipt": "Receipt",
+  "entryType": "Entry"
 }

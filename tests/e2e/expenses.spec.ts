@@ -8,8 +8,10 @@ test("a shop records an expense and sees it in the total", async ({ page }) => {
   const category = `Transport ${unique().slice(-4)}`;
 
   await page.getByRole("button", { name: "Add expense" }).click();
-  await page.getByLabel("Category").fill(category);
-  await page.getByLabel("Amount").fill("350");
+  // The list behind the dialog has a Category filter of its own.
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Category").fill(category);
+  await dialog.getByLabel("Amount").fill("350");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Expense saved")).toBeVisible();
 

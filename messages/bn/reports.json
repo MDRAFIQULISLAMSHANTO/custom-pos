@@ -63,12 +63,17 @@
     "customers": "ক্রেতা",
     "incentives": "গিফট",
     "products": "পণ্য",
-    "dues": "বাকি"
+    "dues": "বাকি",
+    "categories": "ক্যাটাগরি"
   },
   "title": "রিপোর্ট",
   "topCustomers": "সেরা ক্রেতা",
   "trading": "ব্যবসা",
   "trend": "দিন অনুযায়ী",
   "writtenOff": "বাদ দেওয়া ঘাটতি",
-  "vouchers": "ব্যবহৃত গিফট ভাউচার"
+  "vouchers": "ব্যবহৃত গিফট ভাউচার",
+  "share": "অংশ",
+  "categoryProducts": "{count, plural, one {#টি পণ্য বিক্রি} other {#টি পণ্য বিক্রি}}",
+  "searchProduct": "পণ্যের নাম দিয়ে খুঁজুন",
+  "searchCustomer": "নাম বা ফোন দিয়ে খুঁজুন"
 }

@@ -28,12 +28,22 @@ export function ExpenseButton({ shopId, expense, compact, variant }: { shopId: s
   const [date, setDate] = useState(expense?.spent_on ?? todayDhaka());
   const [note, setNote] = useState(expense?.note ?? "");
   const paisa = tryTaka(amount);
+  /** Opens on the saved expense, not on what was typed and then cancelled. */
+  const start = () => {
+    if (expense) {
+      setCategory(expense.category);
+      setAmount(toTakaInput(expense.amount_paisa));
+      setDate(expense.spent_on);
+      setNote(expense.note ?? "");
+    }
+    setOpen(true);
+  };
   return (
     <>
       {compact ? (
-        <Button variant="ghost" size="icon-sm" onClick={() => setOpen(true)} aria-label={tc("edit")}><Pencil /></Button>
+        <Button variant="ghost" size="icon-sm" onClick={start} aria-label={tc("edit")}><Pencil /></Button>
       ) : (
-        <Button variant={variant} onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>
+        <Button variant={variant} onClick={start}><Plus /> {t("add")}</Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">

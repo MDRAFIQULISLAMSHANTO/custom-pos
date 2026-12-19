@@ -1,9 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { getShops, rpc } from "@/lib/data";
+import { db, getCategories, getShops, rpc } from "@/lib/data";
 import { formatBDT, formatBDTCompact } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/dates";
-import { groupFromParams, param, periodFromParams, type SearchParams } from "@/lib/params";
+import { groupFromParams, param, periodFromParams, searchTerm, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
 import { SplitBar } from "@/components/app/split-bar";
@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
 import { StatCard } from "@/components/app/stat-card";
 import { TrendBars } from "@/components/app/trend-bars";
-import { GroupFilter, PeriodFilter, SectionNav, ShopFilter } from "@/components/app/filters";
+import { GroupFilter, PeriodFilter, SearchFilter, SectionNav, SelectFilter, ShopFilter } from "@/components/app/filters";
 import { PrintButton } from "@/components/app/print-button";
 import { Breakdown } from "@/components/app/breakdown";
 import { DuesAgeing, type AgeingRow } from "@/components/app/dues-ageing";
@@ -36,12 +36,16 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
   const shopName = new Map(shops.map((s) => [s.id, s.name]));
   const shopId = isDepot ? (param(sp, "shop") ?? null) : ctx.shop.id;
   const tabs = isDepot
-    ? ["depot", "dues", "shops", "sales", "pnl", "products", "staff", "customers", "incentives", "expenses"]
-    : ["sales", "pnl", "purchases", "expenses", "staff", "customers", "incentives", "products"];
+    ? ["depot", "dues", "shops", "sales", "pnl", "products", "categories", "staff", "customers", "incentives", "expenses"]
+    : ["sales", "pnl", "purchases", "expenses", "staff", "customers", "incentives", "products", "categories"];
   const tabParam = param(sp, "tab");
   const tab = tabs.includes(tabParam ?? "") ? tabParam! : tabs[0]!;
   const needsShop = isDepot && ["pnl", "staff", "customers", "incentives", "expenses"].includes(tab);
   const args = { p_from: from, p_to: to };
+  const searchable = tab === "products" || tab === "customers";
+  const q = searchable ? searchTerm(sp).toLowerCase() : "";
+  const category = tab === "products" ? (param(sp, "category") ?? null) : null;
+  const categories = tab === "products" ? await getCategories() : [];
 
   let body: React.ReactNode = null;
   if (needsShop && !shopId) {
@@ -289,9 +293,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
     );
   } else if (tab === "customers") {
     type R = { customer_id: string; name: string; phone: string; bills: number; sales_paisa: number; due_paisa: number };
-    const rows = (await rpc<R[]>("report_top_customers", { p_shop_id: shopId, ...args, p_limit: 50 })) ?? [];
+    const rows = ((await rpc<R[]>("report_top_customers", { p_shop_id: shopId, ...args, p_limit: q ? 1000 : 50 })) ?? [])
+      .filter((r) => !q || r.name.toLowerCase().includes(q) || (r.phone ?? "").includes(q));
     body = (
-      <DataList rows={rows} rowKey={(r) => r.customer_id} href={isDepot ? undefined : (r) => `/customers/${r.customer_id}`} empty={<EmptyState title={t("empty")} />}
+      <DataList rows={rows} rowKey={(r) => r.customer_id} href={isDepot ? undefined : (r) => `/customers/${r.customer_id}`} empty={<EmptyState title={q ? tc("noMatch") : t("empty")} />}
         mobile={(r) => ({ title: r.name, subtitle: r.phone, right: <Money paisa={n(r.sales_paisa)} />, rightSub: `${tc("due")} ${formatBDT(n(r.due_paisa))}` })}
         columns={[
           { key: "n", header: tc("name"), cell: (r) => r.name },
@@ -316,9 +321,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
     );
   } else if (tab === "products") {
     type R = { product_id: string; product_name: string; sold_qty: number; sales_paisa: number; shops: number; stock_qty: number };
-    const rows = (await rpc<R[]>("report_product_movement", { p_shop_id: shopId, ...args })) ?? [];
+    const supabase = await db();
+    const [moved, { data: kinds }] = await Promise.all([
+      rpc<R[]>("report_product_movement", { p_shop_id: shopId, ...args }),
+      supabase.from("products").select("id, category_id"),
+    ]);
+    const kind = new Map(((kinds ?? []) as { id: string; category_id: string | null }[]).map((p) => [p.id, p.category_id]));
+    const rows = (moved ?? [])
+      .filter((r) => !q || r.product_name.toLowerCase().includes(q))
+      .filter((r) => !category || (kind.get(r.product_id) ?? "none") === category);
     body = (
-      <DataList rows={rows} rowKey={(r) => r.product_id} empty={<EmptyState title={t("empty")} />}
+      <DataList rows={rows} rowKey={(r) => r.product_id} empty={<EmptyState title={q || category ? tc("noMatch") : t("empty")} />}
+        footer={<span className="flex justify-between"><span>{tc("total")}</span><Money paisa={rows.reduce((a, r) => a + n(r.sales_paisa), 0)} /></span>}
         mobile={(r) => ({ title: r.product_name, subtitle: `${t("stockInShops")} ${n(r.stock_qty)}`, right: `${n(r.sold_qty)}`, rightSub: <Money paisa={n(r.sales_paisa)} /> })}
         columns={[
           { key: "n", header: tc("product"), cell: (r) => <span className="flex items-center gap-2">{r.product_name}{n(r.sold_qty) === 0 && n(r.stock_qty) > 0 && <Badge variant="warning">{t("slow")}</Badge>}</span> },
@@ -326,6 +340,26 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           { key: "s", header: t("sales"), align: "right", cell: (r) => <Money paisa={n(r.sales_paisa)} /> },
           ...(isDepot ? [{ key: "sh", header: t("inShops"), align: "right" as const, cell: (r: R) => n(r.shops) }] : []),
           { key: "st", header: t("stockInShops"), align: "right", cell: (r) => n(r.stock_qty) },
+        ]} />
+    );
+  } else if (tab === "categories") {
+    type R = { category_id: string | null; category_name: string | null; products: number; sold_qty: number; sales_paisa: number };
+    const rows = (await rpc<R[]>("report_category_sales", { p_shop_id: shopId, ...args })) ?? [];
+    const total = rows.reduce((a, r) => a + n(r.sales_paisa), 0);
+    const share = (r: R) => (total > 0 ? `${((n(r.sales_paisa) / total) * 100).toFixed(1)}%` : "—");
+    const name = (r: R) => r.category_name ?? tc("noCategory");
+    body = (
+      // Each category opens its products, for the same shop and period.
+      <DataList rows={rows} rowKey={(r) => r.category_id ?? "none"} empty={<EmptyState title={t("empty")} />}
+        href={(r) => `/reports?${new URLSearchParams({ tab: "products", category: r.category_id ?? "none", from, to, ...(isDepot && shopId ? { shop: shopId } : {}) }).toString()}`}
+        footer={<span className="flex justify-between"><span>{tc("total")}</span><Money paisa={total} /></span>}
+        mobile={(r) => ({ title: name(r), subtitle: `${t("categoryProducts", { count: n(r.products) })} · ${tc("pieces", { count: n(r.sold_qty) })}`, right: <Money paisa={n(r.sales_paisa)} />, rightSub: share(r) })}
+        columns={[
+          { key: "c", header: tc("category"), cell: name },
+          { key: "p", header: tc("products"), align: "right", cell: (r) => n(r.products) },
+          { key: "q", header: t("sold"), align: "right", cell: (r) => n(r.sold_qty) },
+          { key: "s", header: t("sales"), align: "right", cell: (r) => <Money paisa={n(r.sales_paisa)} /> },
+          { key: "sh", header: t("share"), align: "right", cell: share },
         ]} />
     );
   }
@@ -350,6 +384,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
               <PeriodFilter from={from} to={to} />
               {isDepot && tab !== "depot" && tab !== "shops" && <ShopFilter shops={shops} value={shopId} allowAll={!needsShop} />}
               {(tab === "sales" || tab === "purchases") && <GroupFilter value={group} />}
+              {tab === "products" && categories.length > 0 && (
+                <SelectFilter label={tc("category")} paramName="category" value={category} allLabel={tc("allCategories")}
+                  options={[...categories.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: tc("noCategory") }]} />
+              )}
+              {searchable && (
+                <div className="flex w-full md:w-auto"><SearchFilter key={tab} placeholder={t(tab === "products" ? "searchProduct" : "searchCustomer")} /></div>
+              )}
             </div>
           )}
           {body}

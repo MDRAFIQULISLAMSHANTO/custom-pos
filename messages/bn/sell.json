@@ -1,6 +1,6 @@
 {
   "title": "বিক্রি",
-  "scanPlaceholder": "বারকোড স্ক্যান করুন বা লিখে Enter চাপুন",
+  "scanPlaceholder": "স্ক্যান করুন বা লিখুন",
   "scanLabel": "বারকোড",
   "camera": "ক্যামেরায় স্ক্যান",
   "cameraUnsupported": "এই ব্রাউজারে ক্যামেরা দিয়ে স্ক্যান করা যায় না। স্ক্যানার ব্যবহার করুন বা খুঁজুন।",
@@ -81,5 +81,7 @@
   "collectDue": "বাকি নিন",
   "customerCredit": "জমা {amount}",
   "doneAccount": "হিসাবে জমা: {amount}",
-  "doneBalance": "{name} · {balance}"
+  "doneBalance": "{name} · {balance}",
+  "categories": "ক্যাটাগরি",
+  "otherCategory": "অন্যান্য"
 }

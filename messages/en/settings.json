@@ -78,5 +78,19 @@
     "activeLabel": "In use (shown when adding products)",
     "saved": "Company saved"
   },
-  "shopTitle": "Your shop"
+  "shopTitle": "Your shop",
+  "categories": {
+    "title": "Product categories",
+    "body": "Groups such as Drinks or Personal care. Sell, Products and Stock filter by them, and Reports adds up sales by category.",
+    "empty": "No categories yet.",
+    "products": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "inactive": "Not in use",
+    "edit": "Edit {name}",
+    "add": "Add category",
+    "addTitle": "New category",
+    "editTitle": "Edit category",
+    "name": "Category name",
+    "activeLabel": "In use (shown when adding products)",
+    "saved": "Category saved"
+  }
 }

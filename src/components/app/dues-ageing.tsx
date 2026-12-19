@@ -81,12 +81,8 @@ export async function DuesAgeing({ rows }: { rows: AgeingRow[] }) {
             // for -- off the right edge.
             key: "shop",
             header: tc("shop"),
-            cell: (r) => (
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{r.shop_name}</span>
-                {r.shop_phone && <CallLink phone={r.shop_phone} label={t("call", { name: r.shop_name })} />}
-              </span>
-            ),
+            cell: (r) => r.shop_name,
+            below: (r) => r.shop_phone && <span className="flex pb-1.5"><CallLink phone={r.shop_phone} label={t("call", { name: r.shop_name })} /></span>,
           },
           { key: "nd", header: t("notDue"), align: "right", cell: (r) => <Money paisa={n(r.not_due_paisa)} /> },
           { key: "a", header: t("d1_30"), align: "right", cell: (r) => <Money paisa={n(r.d1_30_paisa)} /> },

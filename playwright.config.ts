@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Another app may already hold port 3000; E2E_BASE_URL points the suite at the
+// right server, for example E2E_BASE_URL=http://localhost:3100.
+const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+
 // Needs the local Supabase stack with seed data: `npm run db:start && npm run db:reset && npm run db:env`.
 export default defineConfig({
   testDir: "tests/e2e",
@@ -15,7 +19,7 @@ export default defineConfig({
   timeout: 60_000,
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: base,
     trace: "retain-on-failure",
   },
   projects: [
@@ -24,7 +28,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run dev",
-    url: "http://localhost:3000/login",
+    url: `${base}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

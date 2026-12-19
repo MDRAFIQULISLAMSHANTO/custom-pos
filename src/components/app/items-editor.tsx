@@ -77,7 +77,7 @@ export function ItemsEditor({
             return (
               <li key={l.key} className="flex flex-col gap-3 p-3 md:flex-row md:items-center">
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium">{l.product.name}</span>
+                  <span className="text-sm font-medium wrap-break-word">{l.product.name}</span>
                   <span className="text-xs text-muted-foreground">
                     <span className="font-mono">{l.product.barcode ?? "—"}</span>
                     {l.product.stock !== null && <> · <span className={over ? "text-danger-text" : ""}>{t("pieces", { count: l.product.stock })}</span></>}

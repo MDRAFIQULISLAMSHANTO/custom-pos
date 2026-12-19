@@ -17,5 +17,7 @@
   "companyEmpty": "No company returns yet.",
   "companyNumber": "Company return #{no}",
   "shortagesEmpty": "No open shortages.",
-  "invoice": "Invoice #{no}"
+  "invoice": "Invoice #{no}",
+  "searchPlaceholder": "Product name",
+  "supplierSearch": "Company name"
 }

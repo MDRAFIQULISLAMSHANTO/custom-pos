@@ -1,18 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { db, getBalances, getProducts, getRule, getShops } from "@/lib/data";
-import { formatBDT } from "@/lib/money";
-import type { Company } from "@/lib/types";
-import { param, type SearchParams } from "@/lib/params";
+import { db, getBalances, getCategories, getCompanies, getProducts, getRule, getShops } from "@/lib/data";
+import { formatBDT, toTakaInput } from "@/lib/money";
+import { param, pick, searchTerm, type SearchParams } from "@/lib/params";
+import { asText, type CsvCell } from "@/lib/csv";
+import { todayDhaka } from "@/lib/dates";
 import { PageHeader } from "@/components/app/page-header";
+import { PrintExportMenu } from "@/components/app/print-export-menu";
 import { DataList } from "@/components/app/data-list";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
-import { SelectFilter, ShopFilter, TabFilter } from "@/components/app/filters";
+import { FilterBar, SelectFilter, ShopFilter } from "@/components/app/filters";
 import { RankBars } from "@/components/app/rank-bars";
 import { StatusBadge } from "@/components/app/status-badge";
-import { Toolbar } from "@/components/app/card-section";
-import { PrintButton } from "@/components/app/print-button";
 
 type ByCompany = { company_id: string | null; company_name: string | null; products: number; saleable_qty: number; value_paisa: number };
 
@@ -24,19 +24,22 @@ export default async function StockPage({ searchParams }: { searchParams: Search
   const shops = ctx.role === "depot_admin" ? await getShops() : [];
   const shopId = ctx.role === "depot_admin" ? (param(sp, "shop") ?? ctx.depot.id) : ctx.shop.id;
   const shop = shops.find((s) => s.id === shopId);
-  const lowOnly = param(sp, "view") === "low";
+  const ts = await getTranslations("status");
+  const level = pick(sp, "view", ["low", "out"]);
+  const category = param(sp, "category") ?? null;
+  const q = searchTerm(sp).toLowerCase();
   // Feedback 7: stock company by company. "none" is the products with no company.
   const company = param(sp, "company") ?? null;
   const supabase = await db();
 
-  const [products, balances, defaultReorder, { data: companyRows }, { data: byCompanyRows }] = await Promise.all([
+  const [products, balances, defaultReorder, companies, categories, { data: byCompanyRows }] = await Promise.all([
     getProducts([ctx.depot.id, shopId], true),
     getBalances(shopId),
     getRule<number>("default_reorder_level", shopId),
-    supabase.from("companies").select("id, name, is_active").order("created_at"),
+    getCompanies(),
+    getCategories(),
     supabase.rpc("stock_by_company", { p_shop_id: shopId }),
   ]);
-  const companies = (companyRows ?? []) as Company[];
   const byCompany = (byCompanyRows ?? []) as ByCompany[];
   const companyHref = (id: string | null) => {
     const next = new URLSearchParams();
@@ -60,14 +63,30 @@ export default async function StockPage({ searchParams }: { searchParams: Search
       };
     })
     .filter((r) => r.tracked || r.p.owner_shop_id === shopId)
-    .filter((r) => !lowOnly || r.status)
-    .filter((r) => !company || (company === "none" ? !r.p.company_id : r.p.company_id === company));
+    // "Low" is what needs ordering, so it includes what has already run out.
+    .filter((r) => !level || (level === "out" ? r.status === "out" : r.status))
+    .filter((r) => !company || (company === "none" ? !r.p.company_id : r.p.company_id === company))
+    .filter((r) => !category || (category === "none" ? !r.p.category_id : r.p.category_id === category))
+    .filter((r) => !q || r.p.name.toLowerCase().includes(q) || (r.p.barcode ?? "").includes(q));
+  const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+  const filtered = Boolean(level || company || category || q);
   const totalValue = rows.reduce((a, r) => a + r.value, 0);
+  const companyName = new Map(companies.map((c) => [c.id, c.name]));
+  const csv: CsvCell[][] = [
+    ["name", "barcode", "category", "company", "saleable", "returned", "damaged", "stock_value", "reorder_level", "status"],
+    ...rows.map((r): CsvCell[] => [
+      r.p.name, asText(r.p.barcode),
+      r.p.category_id ? categoryName.get(r.p.category_id) : null,
+      r.p.company_id ? companyName.get(r.p.company_id) : null,
+      r.saleable, r.returned, r.damaged, toTakaInput(r.value),
+      r.p.reorder_level ?? defaultReorder, r.status ?? "ok",
+    ]),
+  ];
 
   return (
     <>
-      <PageHeader title={t("title")} description={`${shop?.name ?? ctx.shop.name} · ${t("description")}`} actions={<PrintButton />} />
-      {companies.length > 0 && !company && (
+      <PageHeader title={t("title")} description={`${shop?.name ?? ctx.shop.name} · ${t("description")}`} actions={<PrintExportMenu filename={`stock-${shop?.code ?? ctx.shop.code}-${todayDhaka()}.csv`} rows={csv} />} />
+      {companies.length > 0 && !filtered && (
         <RankBars
           id="stock-by-company"
           title={t("byCompany")}
@@ -85,33 +104,38 @@ export default async function StockPage({ searchParams }: { searchParams: Search
           }))}
         />
       )}
-      <Toolbar meta={tc("rows", { count: rows.length })}>
-        {ctx.role === "depot_admin" && <ShopFilter shops={shops} value={shopId} allowAll={false} />}
-        {companies.length > 0 && (
-          <SelectFilter
-            label={t("company")}
-            paramName="company"
-            value={company}
-            allLabel={t("allCompanies")}
-            options={[...companies.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: t("noCompany") }]}
-          />
+      <FilterBar
+        search={t("searchPlaceholder")}
+        pinned={ctx.role === "depot_admin" ? <ShopFilter shops={shops} value={shopId} allowAll={false} /> : undefined}
+        keys={["category", "company", "view"]}
+        meta={tc("rows", { count: rows.length })}
+      >
+        {categories.length > 0 && (
+          <SelectFilter label={tc("category")} paramName="category" value={category} allLabel={tc("allCategories")}
+            options={[...categories.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: tc("noCategory") }]} />
         )}
-        <TabFilter paramName="view" value={lowOnly ? "low" : "all"} options={[{ value: "all", label: tc("all") }, { value: "low", label: t("lowOnly") }]} />
-      </Toolbar>
+        {companies.length > 0 && (
+          <SelectFilter label={t("company")} paramName="company" value={company} allLabel={t("allCompanies")}
+            options={[...companies.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: t("noCompany") }]} />
+        )}
+        <SelectFilter label={t("level")} paramName="view" value={level} allLabel={tc("all")}
+          options={[{ value: "low", label: t("lowOnly") }, { value: "out", label: ts("out") }]} />
+      </FilterBar>
       <DataList
         rows={rows}
         rowKey={(r) => r.p.id}
         href={(r) => `/stock/${r.p.id}?shop=${shopId}`}
-        empty={<EmptyState title={t("empty")} />}
-        footer={<span className="flex justify-between"><span>{company ? t("companyValue") : t("totalValue")}</span><Money paisa={totalValue} /></span>}
+        empty={<EmptyState title={filtered ? tc("noMatch") : t("empty")} />}
+        footer={<span className="flex justify-between"><span>{company && !category && !level && !q ? t("companyValue") : t("totalValue")}</span><Money paisa={totalValue} /></span>}
         mobile={(r) => ({
           title: r.p.name,
-          subtitle: `${t("returned")} ${r.returned} · ${t("damaged")} ${r.damaged}`,
+          subtitle: [r.p.category_id ? categoryName.get(r.p.category_id) : null, `${t("returned")} ${r.returned}`, `${t("damaged")} ${r.damaged}`].filter(Boolean).join(" · "),
           right: <span className={r.status === "out" ? "text-danger-text" : r.status === "low" ? "text-warning-text" : ""}>{r.saleable}</span>,
           rightSub: <Money paisa={r.value} />,
         })}
         columns={[
           { key: "name", header: tc("product"), cell: (r) => r.p.name },
+          { key: "category", header: tc("category"), cell: (r) => <span className="text-xs">{(r.p.category_id && categoryName.get(r.p.category_id)) || "—"}</span> },
           { key: "saleable", header: t("saleable"), align: "right", cell: (r) => r.saleable },
           { key: "returned", header: t("returned"), align: "right", cell: (r) => r.returned },
           { key: "damaged", header: t("damaged"), align: "right", cell: (r) => r.damaged },

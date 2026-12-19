@@ -37,5 +37,7 @@
     "rejected": "Return rejected",
     "requestedBy": "Requested by {name}",
     "off": "Customer returns are turned off."
-  }
+  },
+  "searchPlaceholder": "Return no.",
+  "customerSearch": "Bill no. or customer"
 }

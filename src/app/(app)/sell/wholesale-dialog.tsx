@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { parseError } from "@/lib/errors";
@@ -25,6 +25,13 @@ export function WholesaleDialog({
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  // The box is disabled while the PIN is checked, which drops its focus. After
+  // a wrong PIN it has to be ready for the next try without a tap.
+  useEffect(() => {
+    if (error && !busy) input.current?.focus();
+  }, [error, busy]);
 
   const submit = async (value: string) => {
     setBusy(true);
@@ -49,6 +56,7 @@ export function WholesaleDialog({
         </DialogHeader>
         <div className="flex flex-col items-center gap-3 py-2">
           <InputOTP
+            ref={input}
             maxLength={6}
             inputMode="numeric"
             pattern="^[0-9]*$"

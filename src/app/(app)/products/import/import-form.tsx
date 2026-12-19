@@ -19,7 +19,7 @@ type Mode = "products" | "opening";
 type ResultRow = { row: number; error: string | null; action?: string; name?: string };
 
 const TEMPLATES: Record<Mode, string> = {
-  products: "name,barcode,unit,purchase_price,wholesale_price,retail_price,reorder_level,opening_qty\nSoybean Oil 1L,8901000000011,pcs,165.00,175.00,185.00,100,0\n",
+  products: "name,barcode,unit,category,company,purchase_price,wholesale_price,retail_price,reorder_level,opening_qty\nSoybean Oil 1L,8901000000011,pcs,,,165.00,175.00,185.00,100,0\n",
   opening: "barcode,qty,unit_cost\n8901000000011,40,175.00\n",
 };
 
@@ -48,6 +48,8 @@ export function ImportForm({ ownerShopId, stockShops }: { ownerShopId: string | 
             name: String(r.name ?? "").trim(),
             barcode: String(r.barcode ?? "").trim(),
             unit: String(r.unit ?? "pcs").trim(),
+            category: String(r.category ?? "").trim(),
+            company: String(r.company ?? "").trim(),
             purchase_price_paisa: paisaOrNull(r.purchase_price)?.toString() ?? "x",
             wholesale_price_paisa: paisaOrNull(r.wholesale_price)?.toString() ?? "x",
             retail_price_paisa: paisaOrNull(r.retail_price)?.toString() ?? "x",

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
@@ -22,11 +23,16 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
   const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
+  // A session that could not be checked because the connection dropped is not
+  // a sign-out. The page checks it again, and if the connection stays down it
+  // offers "Try again" instead of the sign-in form. The database still refuses
+  // anyone without a valid session, so letting the request on opens nothing.
+  const unchecked = isAuthRetryableFetchError(error);
 
-  if (!signedIn && !isPublic) {
+  if (!signedIn && !unchecked && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

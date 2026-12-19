@@ -53,3 +53,35 @@ export function previousPeriod(from: string, to: string) {
   const days = daysBetween(from, to) + 1;
   return { from: addDaysToDate(from, -days), to: addDaysToDate(from, -1), days };
 }
+
+type Params = Record<string, string | string[] | undefined>;
+
+/** `from`/`to` for a list that shows everything until a date is chosen. */
+export function optionalPeriod(sp: Params): { from: string | null; to: string | null } {
+  const date = (key: string) => {
+    const v = param(sp, key);
+    return v && DATE.test(v) ? v : null;
+  };
+  const from = date("from");
+  const to = date("to");
+  return from && to && from > to ? { from: to, to: from } : { from, to };
+}
+
+/** What was typed in a list's search box. */
+export function searchTerm(sp: Params, key = "q"): string {
+  return (param(sp, key) ?? "").trim();
+}
+
+/** A drop-down filter: only a value the list offers counts, anything else is "all". */
+export function pick(sp: Params, key: string, options: readonly string[]): string | null {
+  const v = param(sp, key);
+  return v && options.includes(v) ? v : null;
+}
+
+/**
+ * A search term as a quoted `ilike` value for a PostgREST `or(...)` filter. The quotes
+ * keep commas and brackets part of the text, so a term can't add conditions of its own.
+ */
+export function likeTerm(q: string): string {
+  return `"%${q.replace(/["\\%*]/g, "")}%"`;
+}

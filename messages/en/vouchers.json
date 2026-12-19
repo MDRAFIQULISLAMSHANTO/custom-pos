@@ -28,5 +28,6 @@
   "usedOn": "Bill #{no}",
   "slipTitle": "Gift voucher",
   "slipRules": "Show this code at the counter. It can be used once, for one bill. No cash back.",
-  "issuedOnDate": "Issued {date}"
+  "issuedOnDate": "Issued {date}",
+  "searchPlaceholder": "Code or note"
 }

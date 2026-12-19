@@ -113,7 +113,11 @@ data** until they press **Go live**.
 
 **Depot (admin@moonstar.test)**
 0. Dashboard: key figures against the period before, sales by day (arrow keys walk the bars), sales by shop, payment methods, top products, shops at a glance with a Record payment button on each row, and what needs attention. Change the period or the shop at the top; every figure links to the screen behind it.
-1. Products: add a product, edit prices, import a CSV (Products → Import CSV → download the template), print barcode labels.
+1. Products: add a product, edit prices, import a CSV (Products → Import from Excel (CSV) → download the template), print barcode labels.
+   - Settings → Product categories: add a category, then give a product that category. Products → Filters → Category shows only its products.
+   - Print & export: print the list, or export it to Excel (CSV) with the filters you set. Re-importing that file keeps each product's category and details.
+   - Print barcode labels: choose Normal printer (A4 sheet) or Label printer (roll), the label size, the barcode type, and what each label shows; check the preview.
+   - Every list (sales, invoices, purchases, returns, damaged, customers, expenses, ledger, stock) has Filters; a filtered list says when nothing matches.
 2. Purchases → New purchase: buy stock from the company. Stock → check saleable went up; open a product to see every movement.
 3. Invoices → New invoice: send stock to Sonapur. Try more than the depot has: it is blocked.
 4. Shops → Sonapur → Overview: record a bKash payment with a reference; Ledger tab shows running balances; print it.
@@ -126,7 +130,7 @@ data** until they press **Go live**.
 
 **Shop admin (sonapur.admin@moonstar.test)**
 1. Dashboard → invoices to receive. Kabirhat's admin has one waiting: confirm and change a quantity to report a shortage.
-2. Sell: scan `8901000000011` twice (one line, qty 2), switch to Wholesale (admins approve themselves), add a free gift, charge with cash + bKash.
+2. Sell: scan `8901000000011` twice (one line, qty 2), switch to Wholesale (admins approve themselves), add a free gift, charge with cash + bKash. The category chips above the quick-add shelf narrow it to one category. Clear bill empties the bill after asking.
 3. Customers: add one with a due limit, sell on Due, take a payment, print the statement.
 4. Returns → Return to depot (good + damaged); Customer returns tab: approve a return a staff member requested.
 5. Products → Our products (own business only): add your own product and buy it under Purchases.
@@ -134,9 +138,9 @@ data** until they press **Go live**.
 
 **Staff (sonapur / karim / 234567)**
 1. Sell with the USB scanner or by typing a barcode and pressing Enter. Use the search button for items without a barcode.
-2. Switch to Wholesale: needs the admin PIN `222222`.
+2. Switch to Wholesale: needs the admin PIN `222222`. After a wrong PIN, type the right one straight away; no extra tap is needed.
 3. Walk-in vs saved customer; Due is only allowed for saved customers and within their limit.
-4. Complete a sale, print the 80mm receipt, start a new one.
+4. Complete a sale, print the receipt (pick 58mm or 80mm under Receipt paper), start a new one.
 5. Sales: today's bills; open one to request a customer return.
 6. Cash: count the drawer and submit (the expected amount is never shown to staff).
 7. Leave the screen alone for 10 minutes (or user menu → Lock screen): unlock with your PIN.
@@ -156,7 +160,7 @@ npm run test:e2e    # browser tests at 360px phone and 10" tablet sizes
 
 ## 5. Printing
 
-Receipts open in a new tab sized for 80mm thermal paper and call print automatically. On the Android tablet, use Chrome's
+Receipts open in a new tab sized for 58mm or 80mm thermal paper (the Receipt paper choice is remembered on each device) and call print automatically. On the Android tablet, use Chrome's
 print dialog with the thermal printer's print service. Invoices, ledgers, statements and reports print on A4 or save as PDF.
 
 ## 6. Deploying and going live

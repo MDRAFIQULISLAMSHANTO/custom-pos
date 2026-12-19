@@ -3,13 +3,18 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/session";
 import { db, getProfilesMap } from "@/lib/data";
 import { formatDateTime } from "@/lib/dates";
-import { param, type SearchParams } from "@/lib/params";
+import { param, pick, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
 import { Facts } from "@/components/app/card-section";
+import { FilterBar, SelectFilter } from "@/components/app/filters";
+import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
 
 type Movement = { id: string; bucket: string; qty: number; unit_cost_paisa: number; type: string; created_at: string; created_by: string | null; note: string | null };
+
+const BUCKETS = ["saleable", "returned", "damaged"];
+const LIMIT = 300;
 
 export default async function ProductMovementsPage({ params, searchParams }: { params: Promise<{ productId: string }>; searchParams: SearchParams }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
@@ -22,12 +27,16 @@ export default async function ProductMovementsPage({ params, searchParams }: { p
   const [{ data: product }, { data: moves }, people] = await Promise.all([
     supabase.from("products").select("id, name, barcode").eq("id", productId).maybeSingle(),
     supabase.from("stock_movements").select("id, bucket, qty, unit_cost_paisa, type, created_at, created_by, note")
-      .eq("shop_id", shopId).eq("product_id", productId).order("created_at", { ascending: false }).limit(300),
+      .eq("shop_id", shopId).eq("product_id", productId).order("created_at", { ascending: false }).limit(LIMIT),
     getProfilesMap(),
   ]);
   if (!product) notFound();
-  const rows = (moves ?? []) as Movement[];
-  const totals = rows.reduce<Record<string, number>>((acc, m) => ({ ...acc, [m.bucket]: (acc[m.bucket] ?? 0) + m.qty }), {});
+  const all = (moves ?? []) as Movement[];
+  const types = [...new Set(all.map((m) => m.type))];
+  const type = pick(sp, "type", types);
+  const bucket = pick(sp, "bucket", BUCKETS);
+  const rows = all.filter((m) => (!type || m.type === type) && (!bucket || m.bucket === bucket));
+  const totals = all.reduce<Record<string, number>>((acc, m) => ({ ...acc, [m.bucket]: (acc[m.bucket] ?? 0) + m.qty }), {});
   return (
     <>
       <PageHeader
@@ -45,9 +54,20 @@ export default async function ProductMovementsPage({ params, searchParams }: { p
           { label: t("damaged"), value: totals.damaged ?? 0 },
         ]}
       />
+      <FilterBar
+        keys={["type", "bucket"]}
+        meta={tc("rows", { count: rows.length })}
+        note={all.length === LIMIT ? tc("latestOnly", { count: LIMIT }) : undefined}
+      >
+        <SelectFilter label={t("movementLabel")} paramName="type" value={type} allLabel={tc("all")}
+          options={types.map((v) => ({ value: v, label: t(`movementType.${v}` as never) }))} />
+        <SelectFilter label={t("bucketLabel")} paramName="bucket" value={bucket} allLabel={tc("all")}
+          options={BUCKETS.map((v) => ({ value: v, label: tc(`bucket.${v}` as never) }))} />
+      </FilterBar>
       <DataList
         rows={rows}
         rowKey={(m) => m.id}
+        empty={<EmptyState title={all.length ? tc("noMatch") : t("historyEmpty")} />}
         mobile={(m) => ({
           title: t(`movementType.${m.type}` as never),
           subtitle: `${formatDateTime(m.created_at)} · ${tc(`bucket.${m.bucket}` as never)}`,

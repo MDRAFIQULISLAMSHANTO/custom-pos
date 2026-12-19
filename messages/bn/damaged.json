@@ -17,5 +17,7 @@
   "companyEmpty": "এখনও কোম্পানিকে কোনো ফেরত নেই।",
   "companyNumber": "কোম্পানি ফেরত #{no}",
   "shortagesEmpty": "অমীমাংসিত কোনো ঘাটতি নেই।",
-  "invoice": "চালান #{no}"
+  "invoice": "চালান #{no}",
+  "searchPlaceholder": "পণ্যের নাম",
+  "supplierSearch": "কোম্পানির নাম"
 }

@@ -4,7 +4,9 @@ import { db } from "@/lib/data";
 import { getContext } from "@/lib/session";
 import { formatBDT } from "@/lib/money";
 import { formatDateTime } from "@/lib/dates";
+import { getPaper } from "@/lib/paper";
 import { AutoPrint } from "../../auto-print";
+import { Roll } from "../../roll";
 
 type Item = { id: string; product_name: string; qty: number; unit_price_paisa: number; line_total_paisa: number; is_incentive: boolean };
 type Payment = { id: string; method: string; amount_paisa: number; cash_received_paisa: number | null; change_paisa: number | null; reference: string | null };
@@ -23,13 +25,14 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
   );
 }
 
-/** SL5: 80mm thermal receipt. */
+/** SL5: thermal receipt on 80 mm paper, or 58 mm where the printer is the small one. */
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await getContext();
   const t = await getTranslations("print");
   const tc = await getTranslations("common");
   const { id } = await params;
   const supabase = await db();
+  const paper = await getPaper();
   const [{ data: sale }, { data: items }, { data: payments }, { data: accountPay }] = await Promise.all([
     supabase.from("sales").select("*, customers(name, phone), shops(name, address, phone)").eq("id", id).maybeSingle(),
     supabase.from("sale_items").select("id, product_name, qty, unit_price_paisa, line_total_paisa, is_incentive").eq("sale_id", id).order("created_at"),
@@ -63,8 +66,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <style>{`@page { size: 80mm auto; margin: 0; } @media print { html, body { width: 80mm; } }`}</style>
-      <div className="mx-auto w-[72mm] px-[2mm] py-[4mm] font-sans text-[12px] leading-[1.4]">
+      <Roll paper={paper}>
         <div className="text-center">
           <p className="font-display text-[16px] leading-[20px] font-bold">{shop.name}</p>
           {shop.address && <p className="text-[11px]">{shop.address}</p>}
@@ -140,8 +142,8 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
 
         <Rule />
         <p className="text-center text-[11px]">{t("thanks")}</p>
-      </div>
-      <AutoPrint />
+      </Roll>
+      <AutoPrint paper={paper} />
     </>
   );
 }

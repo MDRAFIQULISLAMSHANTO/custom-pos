@@ -1,16 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
 import { db } from "@/lib/data";
-import { param, type SearchParams } from "@/lib/params";
+import { param, pick, searchTerm, type SearchParams } from "@/lib/params";
 import type { Customer } from "@/lib/types";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
-import { TabFilter } from "@/components/app/filters";
-import { Toolbar } from "@/components/app/card-section";
-import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { FilterBar, SelectFilter, TabFilter } from "@/components/app/filters";
 import { Badge } from "@/components/ui/badge";
 import { formatBDT } from "@/lib/money";
 import { businessMonth, todayDhaka } from "@/lib/dates";
@@ -24,7 +21,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
   const t = await getTranslations("customers");
   const tc = await getTranslations("common");
   const sp = await searchParams;
-  const q = (param(sp, "q") ?? "").trim().toLowerCase();
+  const q = searchTerm(sp).toLowerCase();
+  const status = pick(sp, "status", ["active", "inactive"]);
   const view = param(sp, "view") === "due" ? "due" : param(sp, "view") === "credit" ? "credit" : "all";
   const supabase = await db();
   const [{ data }, { data: dues }, { data: top }] = await Promise.all([
@@ -37,6 +35,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
   const rows = ((data ?? []) as Customer[])
     .map((c) => ({ ...c, due: dueMap.get(c.id) ?? 0 }))
     .filter((c) => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q))
+    .filter((c) => !status || c.is_active === (status === "active"))
     .filter((c) => view === "all" || (view === "due" ? c.due > 0 : c.due < 0));
   const totalDue = rows.reduce((a, c) => a + Math.max(0, c.due), 0);
   const totalCredit = rows.reduce((a, c) => a + Math.max(0, -c.due), 0);
@@ -51,13 +50,14 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
         description={`${t("description")} · ${t("due")} ${formatBDT(totalDue)}${totalCredit > 0 ? ` · ${t("balanceCredit", { amount: formatBDT(totalCredit) })}` : ""}`}
         actions={<AddCustomerButton shopId={ctx.shop.id} />}
       />
-      {view === "all" && !q && (
+      {view === "all" && !q && !status && (
         <RankBars
           id="best-customers"
           title={t("bestTitle")}
           description={t("bestHint")}
           empty={t("bestEmpty")}
           limit={5}
+          className="mb-4"
           rows={((top ?? []) as Top[]).map((r) => ({
             key: r.customer_id,
             label: r.name,
@@ -75,20 +75,15 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
         value={view}
         options={[{ value: "all", label: tc("all") }, { value: "due", label: t("withDue") }, { value: "credit", label: t("withCredit") }]}
       />
-      <Toolbar meta={tc("rows", { count: rows.length })}>
-        <form>
-          {view !== "all" && <input type="hidden" name="view" value={view} />}
-          <div className="relative w-full max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground" aria-hidden />
-            <Input name="q" defaultValue={q} placeholder={t("searchPlaceholder")} aria-label={tc("search")} className="h-11 pl-9" />
-          </div>
-        </form>
-      </Toolbar>
+      <FilterBar search={t("searchPlaceholder")} keys={["status"]} meta={tc("rows", { count: rows.length })}>
+        <SelectFilter label={tc("status")} paramName="status" value={status} allLabel={tc("all")}
+          options={[{ value: "active", label: t("active") }, { value: "inactive", label: t("inactive") }]} />
+      </FilterBar>
       <DataList
         rows={rows}
         rowKey={(c) => c.id}
         href={(c) => `/customers/${c.id}`}
-        empty={<EmptyState title={t("empty")} action={<AddCustomerButton shopId={ctx.shop.id} />} />}
+        empty={q || status || view !== "all" ? <EmptyState title={tc("noMatch")} /> : <EmptyState title={t("empty")} action={<AddCustomerButton shopId={ctx.shop.id} />} />}
         mobile={(c) => ({ title: c.name, subtitle: c.phone, right: c.due ? balance(c.due) : undefined, rightSub: !c.is_active ? t("inactive") : undefined })}
         columns={[
           { key: "name", header: t("name"), cell: (c) => <span className="flex items-center gap-2">{c.name}{!c.is_active && <Badge variant="muted">{t("inactive")}</Badge>}</span> },

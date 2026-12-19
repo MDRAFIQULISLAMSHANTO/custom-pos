@@ -10,9 +10,12 @@ import { formatBDT, lineTotal } from "@/lib/money";
 import { parseError } from "@/lib/errors";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useErrorMessage } from "@/hooks/use-rpc";
-import type { Customer, PriceType } from "@/lib/types";
+import type { Category, Customer, PriceType } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Segmented, SegmentedItem } from "@/components/app/tabs";
 import { Money } from "@/components/app/money";
@@ -27,7 +30,7 @@ import { CameraScan } from "./camera-scan";
 import { QuickPicks } from "./quick-picks";
 import { SaleDone } from "./sale-done";
 
-export type RegisterProduct = { id: string; name: string; barcode: string | null; retail: number; wholesale: number; stock: number };
+export type RegisterProduct = { id: string; name: string; barcode: string | null; retail: number; wholesale: number; stock: number; categoryId: string | null };
 export type RegisterCustomer = Customer & { due: number };
 type Line = { key: string; productId: string; qty: number; gift: boolean };
 type Approval = { id: string; name: string };
@@ -45,12 +48,14 @@ export function Register({
   shopId,
   products: initialProducts,
   customers,
+  categories,
   incentivesEnabled,
   readOnly,
 }: {
   shopId: string;
   products: RegisterProduct[];
   customers: RegisterCustomer[];
+  categories: Category[];
   incentivesEnabled: boolean;
   readOnly: boolean;
 }) {
@@ -315,8 +320,8 @@ export function Register({
                   <li key={l.key} className={cn("flex flex-col gap-2 px-3 py-3", short && "bg-danger-soft")}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 flex-col">
-                        <span className="flex items-center gap-2 text-sm font-medium">
-                          <span className="truncate">{p.name}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+                          <span className="min-w-0 wrap-break-word">{p.name}</span>
                           {l.gift && <Badge variant="info"><Gift /> {t("gift")}</Badge>}
                         </span>
                         <span className={cn("text-xs text-muted-foreground", short && "text-danger-text")}>
@@ -337,10 +342,16 @@ export function Register({
             </ul>
           )}
         </div>
-        {incentivesEnabled && lines.length > 0 && (
-          <Button variant="outline" className="order-4 self-start" onClick={() => setGiftOpen(true)}>
-            <Gift /> {t("addGift")}
-          </Button>
+        {lines.length > 0 && (
+          <div className="order-4 flex flex-wrap items-center gap-2">
+            {incentivesEnabled && (
+              <Button variant="outline" onClick={() => setGiftOpen(true)}>
+                <Gift /> {t("addGift")}
+              </Button>
+            )}
+            {/* On a tablet the button sits under Charge; a phone has no room there. */}
+            <ClearBill onClear={reset} className="ml-auto md:hidden" />
+          </div>
         )}
         <div className="order-6 hidden md:flex md:flex-col md:gap-3">
           <div className="flex flex-col gap-2 border-t pt-4">
@@ -362,9 +373,7 @@ export function Register({
           <Button size="xl" disabled={!lines.length || readOnly} onClick={() => { setPayKey((k) => k + 1); setPayOpen(true); }}>
             {t("charge", { amount: formatBDT(total) })}
           </Button>
-          {lines.length > 0 && (
-            <Button variant="ghost" onClick={reset}><X /> {t("clear")}</Button>
-          )}
+          {lines.length > 0 && <ClearBill onClear={reset} />}
         </div>
       </section>
 
@@ -407,6 +416,7 @@ export function Register({
         <div className="order-5 md:flex md:min-h-0 md:flex-1 md:flex-col">
           <QuickPicks
             products={products}
+            categories={categories}
             priceType={priceType}
             inCart={qtyInCart}
             onPick={(p) => { addProduct(p); focusScan(); }}
@@ -458,5 +468,25 @@ export function Register({
       <CameraScan open={cameraOpen} onOpenChange={(o) => { setCameraOpen(o); if (!o) focusScan(); }} onCode={onScan} />
       <SaleDone done={done} onNew={reset} />
     </div>
+  );
+}
+
+/** Empties the bill after asking, so a stray tap on a long bill loses nothing. */
+function ClearBill({ onClear, className }: { onClear: () => void; className?: string }) {
+  const t = useTranslations("sell");
+  const tc = useTranslations("common");
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="ghost" className={className}><X /> {t("clear")}</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>{t("clearTitle")}</AlertDialogTitle></AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={onClear}>{t("clear")}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

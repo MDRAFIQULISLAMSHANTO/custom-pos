@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, Plus } from "lucide-react";
+import { Barcode, Pencil, Plus } from "lucide-react";
 import { tryTaka, toTakaInput } from "@/lib/money";
-import type { Company, Product } from "@/lib/types";
+import { inStoreBarcode } from "@/lib/barcode";
+import type { Category, Company, Product } from "@/lib/types";
 import { useRpc } from "@/hooks/use-rpc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -21,10 +22,13 @@ export function ProductFormButton({
   defaultReorder,
   variant,
   companies = [],
+  categories = [],
 }: {
   variant?: "default" | "outline";
   /** Companies to pick from: the active ones, plus the product's own if it is no longer active. */
   companies?: Company[];
+  /** Categories to pick from, by the same rule. */
+  categories?: Category[];
   ownerShopId: string;
   product?: Product;
   compact?: boolean;
@@ -35,7 +39,7 @@ export function ProductFormButton({
   const { run } = useRpc();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState(() => ({
+  const initial = () => ({
     name: product?.name ?? "",
     barcode: product?.barcode ?? "",
     unit: product?.unit ?? "pcs",
@@ -45,7 +49,15 @@ export function ProductFormButton({
     reorder: product?.reorder_level?.toString() ?? "",
     active: product?.is_active ?? true,
     company: product?.company_id ?? "",
-  }));
+    category: product?.category_id ?? "",
+  });
+  const [form, setForm] = useState(initial);
+  // Opened again after a save or a cancel, the form shows the product as it is now,
+  // or blank for a new one: never what was typed last time.
+  const openForm = () => {
+    setForm(initial());
+    setOpen(true);
+  };
   const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
   const purchase = tryTaka(form.purchase);
   const wholesale = tryTaka(form.wholesale);
@@ -68,6 +80,7 @@ export function ProductFormButton({
       p_reorder_level: form.reorder === "" ? null : Number(form.reorder),
       p_is_active: form.active,
       p_company_id: form.company || null,
+      p_category_id: form.category || null,
     }, { success: t("created") });
     setBusy(false);
     if (!error) setOpen(false);
@@ -82,14 +95,14 @@ export function ProductFormButton({
         <Button
           variant="ghost"
           size="icon-sm"
-          onClick={() => setOpen(true)}
+          onClick={openForm}
           aria-label={tc("edit")}
           className="relative before:absolute before:-inset-2 before:content-['']"
         >
           <Pencil />
         </Button>
       ) : (
-        <Button variant={variant} onClick={() => setOpen(true)}><Plus /> {t("add")}</Button>
+        <Button variant={variant} onClick={openForm}><Plus /> {t("add")}</Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
@@ -107,21 +120,41 @@ export function ProductFormButton({
               <FieldLabel htmlFor="p-name">{t("name")}</FieldLabel>
               <Input id="p-name" value={form.name} onChange={(e) => set("name", e.target.value)} required autoFocus />
             </Field>
-            {companies.length > 0 && (
-              <Field>
-                <FieldLabel htmlFor="p-company">{t("company")}</FieldLabel>
-                <NativeSelect id="p-company" value={form.company} onChange={(e) => set("company", e.target.value)} className="w-full">
-                  <NativeSelectOption value="">{t("noCompany")}</NativeSelectOption>
-                  {companies.filter((c) => c.is_active || c.id === form.company).map((c) => (
-                    <NativeSelectOption key={c.id} value={c.id}>{c.name}</NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
+            {(companies.length > 0 || categories.length > 0) && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+                {categories.length > 0 && (
+                  <Field>
+                    <FieldLabel htmlFor="p-category">{tc("category")}</FieldLabel>
+                    <NativeSelect id="p-category" value={form.category} onChange={(e) => set("category", e.target.value)} className="w-full">
+                      <NativeSelectOption value="">{tc("noCategory")}</NativeSelectOption>
+                      {categories.filter((c) => c.is_active || c.id === form.category).map((c) => (
+                        <NativeSelectOption key={c.id} value={c.id}>{c.name}</NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                )}
+                {companies.length > 0 && (
+                  <Field>
+                    <FieldLabel htmlFor="p-company">{t("company")}</FieldLabel>
+                    <NativeSelect id="p-company" value={form.company} onChange={(e) => set("company", e.target.value)} className="w-full">
+                      <NativeSelectOption value="">{t("noCompany")}</NativeSelectOption>
+                      {companies.filter((c) => c.is_active || c.id === form.company).map((c) => (
+                        <NativeSelectOption key={c.id} value={c.id}>{c.name}</NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                )}
+              </div>
             )}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr] sm:gap-3">
               <Field>
                 <FieldLabel htmlFor="p-barcode">{t("barcode")}</FieldLabel>
-                <Input id="p-barcode" value={form.barcode} onChange={(e) => set("barcode", e.target.value.trim())} className="font-mono" />
+                <div className="flex gap-2">
+                  <Input id="p-barcode" value={form.barcode} onChange={(e) => set("barcode", e.target.value.trim())} className="min-w-0 flex-1 font-mono" />
+                  {!form.barcode && (
+                    <Button type="button" variant="outline" onClick={() => set("barcode", inStoreBarcode())}><Barcode /> {t("generateBarcode")}</Button>
+                  )}
+                </div>
                 <FieldDescription>{t("barcodeHint")}</FieldDescription>
               </Field>
               <Field>

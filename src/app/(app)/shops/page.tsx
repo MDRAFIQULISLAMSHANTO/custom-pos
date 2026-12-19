@@ -2,8 +2,11 @@ import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
 import { rpc } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
+import { pick, searchTerm, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
+import { EmptyState } from "@/components/app/empty-state";
+import { FilterBar, SelectFilter } from "@/components/app/filters";
 import { Money } from "@/components/app/money";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -12,30 +15,51 @@ import { NewShopButton } from "./shop-forms";
 import { db } from "@/lib/data";
 
 type Due = { shop_id: string; shop_name: string; shop_type: string; due_paisa: number; last_payment_at: string | null };
-type ShopRow = { id: string; code: string; expires_at: string | null; paused_at: string | null; is_active: boolean; created_at: string };
+type ShopRow = { id: string; code: string; phone: string | null; expires_at: string | null; paused_at: string | null; is_active: boolean; created_at: string };
 type Expiring = { shop_id: string; status: string };
 
-export default async function ShopsPage() {
+const STATUSES = ["active", "grace", "paused", "locked", "closed"];
+const TYPES = ["own_business", "partnership"];
+
+export default async function ShopsPage({ searchParams }: { searchParams: SearchParams }) {
   await requireRole("depot_admin");
   const t = await getTranslations("shops");
   const tc = await getTranslations("common");
   const supabase = await db();
   const [dues, { data: shops }, expiring] = await Promise.all([
     rpc<Due[]>("shop_dues"),
-    supabase.from("shops").select("id, code, expires_at, paused_at, is_active, created_at"),
+    supabase.from("shops").select("id, code, phone, expires_at, paused_at, is_active, created_at"),
     rpc<Expiring[]>("expiring_shops"),
   ]);
   const meta = new Map(((shops ?? []) as ShopRow[]).map((s) => [s.id, s]));
   // Only the shops at or past expiry are reported; the rest are active.
   const reported = new Map((expiring ?? []).map((e) => [e.shop_id, e.status]));
-  const rows = dues ?? [];
+  const ts = await getTranslations("status");
+  const sp = await searchParams;
+  const q = searchTerm(sp).toLowerCase();
+  const digits = q.replace(/\D/g, "");
+  const type = pick(sp, "type", TYPES);
+  const status = pick(sp, "status", STATUSES);
+  const rows = (dues ?? []).filter((r) => {
+    const m = meta.get(r.shop_id);
+    const found = r.shop_name.toLowerCase().includes(q) || (m?.code ?? "").includes(q)
+      || (digits !== "" && (m?.phone ?? "").replace(/\D/g, "").includes(digits));
+    return (!q || found) && (!type || r.shop_type === type) && (!status || statusOf(m, reported) === status);
+  });
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} actions={<NewShopButton />} />
+      <FilterBar search={t("searchPlaceholder")} keys={["type", "status"]} meta={tc("rows", { count: rows.length })}>
+        <SelectFilter label={t("type")} paramName="type" value={type} allLabel={tc("all")}
+          options={TYPES.map((v) => ({ value: v, label: tc(`shopType.${v}` as never) }))} />
+        <SelectFilter label={tc("status")} paramName="status" value={status} allLabel={tc("all")}
+          options={STATUSES.map((v) => ({ value: v, label: ts(v as never) }))} />
+      </FilterBar>
       <DataList
         rows={rows}
         rowKey={(r) => r.shop_id}
         href={(r) => `/shops/${r.shop_id}`}
+        empty={<EmptyState title={tc("noMatch")} />}
         footer={<span className="flex justify-between"><span>{t("due")}</span><Money paisa={rows.reduce((a, r) => a + Number(r.due_paisa), 0)} /></span>}
         mobile={(r) => ({
           title: r.shop_name,

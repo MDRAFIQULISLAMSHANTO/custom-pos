@@ -45,5 +45,11 @@
     "adjustment": "সমন্বয়",
     "void": "বাতিল ক্রয়",
     "return": "ফেরত জমা"
-  }
+  },
+  "searchPlaceholder": "সাপ্লায়ারের নাম বা ফোন",
+  "balanceFilter": "হিসাব",
+  "withOwed": "বাকি আছে",
+  "settled": "কিছু বাকি নেই",
+  "entryType": "এন্ট্রি",
+  "billSearch": "সাপ্লায়ার বা বিল নং"
 }

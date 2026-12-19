@@ -75,12 +75,12 @@ export function StatCard({
           )}
         />
       )}
-      <span className="field-label truncate">{label}</span>
+      <span className="field-label">{label}</span>
       <span className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className={cn("money", VALUE[size])}>{value}</span>
         {delta && <DeltaChip {...delta} />}
       </span>
-      {hint && <span className="truncate text-xs text-muted-foreground">{hint}</span>}
+      {hint && <span className="text-xs wrap-break-word text-muted-foreground">{hint}</span>}
     </div>
   );
   return href ? (

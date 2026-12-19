@@ -45,7 +45,7 @@ export function Breakdown({
         <h2 className="text-section-title">{title}</h2>
         {total !== undefined && (
           <div className="flex min-w-0 flex-col items-end text-right">
-            {totalLabel && <span className="field-label truncate">{totalLabel}</span>}
+            {totalLabel && <span className="field-label">{totalLabel}</span>}
             <span className="money figure-default">
               {total}
             </span>
@@ -56,7 +56,7 @@ export function Breakdown({
       <dl className="mt-3 flex flex-col">
         {rows.map((r) => (
           <div key={r.key} className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
-            <dt className="min-w-0 truncate text-muted-foreground">{r.label}</dt>
+            <dt className="min-w-0 text-muted-foreground wrap-break-word">{r.label}</dt>
             <dd
               className={cn(
                 "money shrink-0 font-semibold",

@@ -4,13 +4,13 @@ import { requireRole } from "@/lib/session";
 import { rpc } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
 import { formatDate } from "@/lib/dates";
-import { param, type SearchParams } from "@/lib/params";
+import { param, pick, searchTerm, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
 import { StatCard } from "@/components/app/stat-card";
-import { TabFilter } from "@/components/app/filters";
+import { FilterBar, SelectFilter, TabFilter } from "@/components/app/filters";
 import { Badge } from "@/components/ui/badge";
 import { NewSupplierButton } from "./supplier-forms";
 
@@ -46,9 +46,20 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Se
     rpc<Ageing[]>("supplier_dues_ageing", { p_shop_id: ctx.shop.id }),
     rpc<BillDue[]>("supplier_bills_due", { p_shop_id: ctx.shop.id, p_days: 7 }),
   ]);
-  const list = rows ?? [];
+  const q = searchTerm(sp).toLowerCase();
+  const status = pick(sp, "status", ["active", "inactive"]);
+  const owing = pick(sp, "owing", ["owed", "settled"]);
+  const overdueOnly = pick(sp, "overdue", ["yes"]);
+  const list = (rows ?? []).filter((r) =>
+    (!q || r.name.toLowerCase().includes(q) || (r.phone ?? "").includes(q))
+    && (!status || r.is_active === (status === "active"))
+    && (!owing || (n(r.due_paisa) > 0) === (owing === "owed")));
   const aged = ageing ?? [];
   const bills = week ?? [];
+  const shownBills = bills.filter((r) =>
+    (!q || r.supplier_name.toLowerCase().includes(q) || (r.supplier_invoice_no ?? "").toLowerCase().includes(q) || `#${n(r.purchase_no)}`.includes(q))
+    && (!overdueOnly || n(r.days_overdue) > 0));
+  const filtered = Boolean(q || (tab === "bills" ? overdueOnly : status || owing));
   const owed = aged.reduce((a, r) => a + n(r.outstanding_paisa), 0);
   const dueThisWeek = bills.reduce((a, r) => a + n(r.outstanding_paisa), 0);
   const overSixty = aged.reduce((a, r) => a + n(r.d61_90_paisa) + n(r.over_90_paisa), 0);
@@ -69,12 +80,25 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Se
       </div>
 
       {tab === "bills" ? (
+        <FilterBar search={t("billSearch")} keys={["overdue"]} meta={tc("rows", { count: shownBills.length })}>
+          <SelectFilter label={tc("status")} paramName="overdue" value={overdueOnly} allLabel={tc("all")} options={[{ value: "yes", label: t("overdue") }]} />
+        </FilterBar>
+      ) : (
+        <FilterBar search={t("searchPlaceholder")} keys={["owing", "status"]} meta={tc("rows", { count: list.length })}>
+          <SelectFilter label={t("balanceFilter")} paramName="owing" value={owing} allLabel={tc("all")}
+            options={[{ value: "owed", label: t("withOwed") }, { value: "settled", label: t("settled") }]} />
+          <SelectFilter label={tc("status")} paramName="status" value={status} allLabel={tc("all")}
+            options={[{ value: "active", label: t("active") }, { value: "inactive", label: t("inactive") }]} />
+        </FilterBar>
+      )}
+
+      {tab === "bills" ? (
         <DataList
-          rows={bills}
+          rows={shownBills}
           rowKey={(r) => r.purchase_id}
           href={(r) => `/purchases/${r.purchase_id}`}
-          empty={<EmptyState title={t("dueThisWeekEmpty")} />}
-          footer={<span className="flex justify-between"><span>{t("dueThisWeek")}</span><Money paisa={dueThisWeek} /></span>}
+          empty={<EmptyState title={filtered ? tc("noMatch") : t("dueThisWeekEmpty")} />}
+          footer={<span className="flex justify-between"><span>{t("dueThisWeek")}</span><Money paisa={shownBills.reduce((a, r) => a + n(r.outstanding_paisa), 0)} /></span>}
           mobile={(r) => ({
             title: r.supplier_name,
             subtitle: `${r.supplier_invoice_no ?? `#${n(r.purchase_no)}`} · ${formatDate(r.due_date)}`,
@@ -100,8 +124,8 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Se
           rows={list}
           rowKey={(r) => r.id}
           href={(r) => `/suppliers/${r.id}`}
-          empty={<EmptyState title={t("empty")} />}
-          footer={<span className="flex justify-between"><span>{t("totalOwed")}</span><Money paisa={owed} /></span>}
+          empty={<EmptyState title={filtered ? tc("noMatch") : t("empty")} />}
+          footer={<span className="flex justify-between"><span>{t("totalOwed")}</span><Money paisa={filtered ? list.reduce((a, r) => a + Math.max(0, n(r.due_paisa)), 0) : owed} /></span>}
           mobile={(r) => ({
             title: r.name,
             subtitle: `${t("bills")} ${n(r.bills)}${r.last_purchase_at ? ` · ${formatDate(r.last_purchase_at)}` : ""}`,

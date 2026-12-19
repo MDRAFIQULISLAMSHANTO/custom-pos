@@ -7,6 +7,8 @@ export type Column<T> = {
   key: string;
   header: ReactNode;
   cell: (row: T) => ReactNode;
+  /** Under the cell and outside the row's link: for a control of its own, such as a phone number. */
+  below?: (row: T) => ReactNode;
   align?: "left" | "right";
   className?: string;
 };
@@ -41,22 +43,31 @@ export function DataList<T>({
         {rows.map((row) => {
           const m = mobile(row);
           const link = href?.(row);
-          const content = (
-            <div className="flex min-h-[54px] items-center gap-3 px-4 py-2.5">
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate text-[13px] font-medium">{m.title}</span>
-                {m.subtitle && <span className="truncate text-xs text-muted-foreground">{m.subtitle}</span>}
-              </div>
-              {(m.right || m.rightSub) && (
-                <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-                  {m.right && <span className="text-[13px] font-semibold">{m.right}</span>}
-                  {m.rightSub && <span className="text-xs text-muted-foreground">{m.rightSub}</span>}
+          // The whole row opens the record, but the link is only the title, stretched
+          // over the row: a phone number or a button on the right stays its own
+          // control (a link inside a link is invalid and breaks hydration).
+          // Text wraps. A phone has no hover to show what an ellipsis hid.
+          return (
+            <li key={rowKey(row)} className={cn("relative", link && "active:bg-muted")}>
+              <div className="flex min-h-[54px] items-center gap-3 px-4 py-2.5">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  {link ? (
+                    <Link href={link} className="text-[13px] font-medium wrap-anywhere after:absolute after:inset-0">{m.title}</Link>
+                  ) : (
+                    <span className="text-[13px] font-medium wrap-anywhere">{m.title}</span>
+                  )}
+                  {m.subtitle && <span className="text-xs text-muted-foreground wrap-anywhere">{m.subtitle}</span>}
                 </div>
-              )}
-              {link && <ChevronRight className="size-4 shrink-0 text-subtle-foreground" aria-hidden />}
-            </div>
+                {(m.right || m.rightSub) && (
+                  <div className="flex max-w-[55%] shrink-0 flex-col items-end gap-0.5 text-right">
+                    {m.right && <span className="text-[13px] font-semibold">{m.right}</span>}
+                    {m.rightSub && <span className="text-xs text-muted-foreground [&_a]:relative [&_a]:z-10 [&_button]:z-10">{m.rightSub}</span>}
+                  </div>
+                )}
+                {link && <ChevronRight className="size-4 shrink-0 text-subtle-foreground" aria-hidden />}
+              </div>
+            </li>
           );
-          return <li key={rowKey(row)}>{link ? <Link href={link} className="block active:bg-muted">{content}</Link> : content}</li>;
         })}
         {footer && <li className="bg-surface px-4 py-3 text-[13px] font-medium">{footer}</li>}
       </ul>
@@ -86,6 +97,7 @@ export function DataList<T>({
                   {columns.map((c, i) => (
                     <td key={c.key} className={cn("h-11 px-4 align-middle", c.align === "right" && "money text-right", c.className)}>
                       {link && i === 0 ? <Link href={link} className="font-medium hover:underline">{c.cell(row)}</Link> : c.cell(row)}
+                      {c.below?.(row)}
                     </td>
                   ))}
                 </tr>

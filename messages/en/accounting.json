@@ -21,7 +21,12 @@
   "profitLink": "Open the profit report",
   "dayBookDescription": "Everything that moved money, day by day.",
   "dayBookEmpty": "No money moved in this period.",
-  "columns": { "time": "Time", "what": "What happened", "journal": "Where", "amount": "Amount" },
+  "columns": {
+    "time": "Time",
+    "what": "What happened",
+    "journal": "Where",
+    "amount": "Amount"
+  },
   "kind": {
     "sale": "Sale · Bill #{ref}",
     "due_collected": "Due collected · Receipt #{ref}",
@@ -31,5 +36,13 @@
     "expense": "Expense · {party}",
     "refund": "Refund · Return #{ref}"
   },
-  "journal": { "cash": "Cash", "bkash": "bKash", "nagad": "Nagad", "rocket": "Rocket", "bank": "Bank" }
+  "journal": {
+    "cash": "Cash",
+    "bkash": "bKash",
+    "nagad": "Nagad",
+    "rocket": "Rocket",
+    "bank": "Bank"
+  },
+  "direction": "In or out",
+  "searchPlaceholder": "Name or number"
 }

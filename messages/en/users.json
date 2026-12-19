@@ -23,5 +23,6 @@
   "resetDone": "Updated",
   "empty": "No people yet.",
   "you": "You",
-  "signIn": "Sign-in: {login}"
+  "signIn": "Sign-in: {login}",
+  "searchPlaceholder": "Name or username"
 }

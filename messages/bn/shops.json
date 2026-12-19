@@ -92,5 +92,6 @@
   "pauseRow": "{from} – {to}",
   "pauseRowOpen": "{from} থেকে",
   "pauseDays": "{days, plural, one {# দিন} other {# দিন}} ফেরত",
-  "openedOn": "চালুর তারিখ"
+  "openedOn": "চালুর তারিখ",
+  "searchPlaceholder": "দোকানের নাম, কোড বা ফোন"
 }

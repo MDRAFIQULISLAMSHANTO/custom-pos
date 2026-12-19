@@ -83,6 +83,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"categories": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"is_demo": boolean,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"is_demo"?: boolean,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"is_demo"?: boolean,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"companies": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"updated_at": string
@@ -497,17 +511,23 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "barcode": string | null,"company_id": string | null,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level": number | null,"retail_price_paisa": number,"unit": string,"updated_at": string,"wholesale_price_paisa": number
+                    "barcode": string | null,"category_id": string | null,"company_id": string | null,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level": number | null,"retail_price_paisa": number,"unit": string,"updated_at": string,"wholesale_price_paisa": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "barcode"?: string | null,"company_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level"?: number | null,"retail_price_paisa": number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa": number
+                    "barcode"?: string | null,"category_id"?: string | null,"company_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"owner_shop_id": string,"purchase_price_paisa": number,"reorder_level"?: number | null,"retail_price_paisa": number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa": number
                   }
                   Update: {
-                    "barcode"?: string | null,"company_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"owner_shop_id"?: string,"purchase_price_paisa"?: number,"reorder_level"?: number | null,"retail_price_paisa"?: number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa"?: number
+                    "barcode"?: string | null,"category_id"?: string | null,"company_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"owner_shop_id"?: string,"purchase_price_paisa"?: number,"reorder_level"?: number | null,"retail_price_paisa"?: number,"unit"?: string,"updated_at"?: string,"wholesale_price_paisa"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "products_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "products_company_id_fkey"
       columns: ["company_id"]
 isOneToOne: false
@@ -1246,6 +1266,11 @@ isOneToOne: false
 "renew_subscription":
 { Args: { "p_amount_paisa": number,"p_note"?: string,"p_plan": string,"p_shop_id": string }; Returns: Json
                            },
+"report_category_sales":
+{ Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
+              "category_id": string,"category_name": string,"products": number,"sales_paisa": number,"sold_qty": number
+            }[]
+                           },
 "report_expenses":
 { Args: { "p_from": string,"p_shop_id": string,"p_to": string }; Returns: {
               "amount_paisa": number,"category": string,"count": number
@@ -1304,6 +1329,9 @@ isOneToOne: false
                            },
 "resume_subscription":
 { Args: { "p_shop_id": string }; Returns: Json
+                           },
+"save_category":
+{ Args: { "p_id": string,"p_is_active"?: boolean,"p_name": string }; Returns: string
                            },
 "save_company":
 { Args: { "p_id": string,"p_is_active"?: boolean,"p_name": string }; Returns: string
@@ -1441,7 +1469,7 @@ isOneToOne: false
 { Args: { "p_address"?: string,"p_due_limit_paisa"?: number,"p_id": string,"p_is_active"?: boolean,"p_name": string,"p_phone": string,"p_shop_id": string }; Returns: string
                            },
 "upsert_product":
-{ Args: { "p_barcode": string,"p_company_id"?: string,"p_id": string,"p_is_active"?: boolean,"p_name": string,"p_owner_shop_id": string,"p_purchase_price_paisa": number,"p_reorder_level"?: number,"p_retail_price_paisa": number,"p_unit": string,"p_wholesale_price_paisa": number }; Returns: string
+{ Args: { "p_barcode": string,"p_category_id"?: string,"p_company_id"?: string,"p_id": string,"p_is_active"?: boolean,"p_name": string,"p_owner_shop_id": string,"p_purchase_price_paisa": number,"p_reorder_level"?: number,"p_retail_price_paisa": number,"p_unit": string,"p_wholesale_price_paisa": number }; Returns: string
                            },
 "void_expense":
 { Args: { "p_id": string }; Returns: undefined

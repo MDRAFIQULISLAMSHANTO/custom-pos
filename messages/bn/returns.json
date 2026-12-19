@@ -37,5 +37,7 @@
     "rejected": "ফেরত বাতিল হয়েছে",
     "requestedBy": "অনুরোধ করেছেন {name}",
     "off": "ক্রেতার ফেরত বন্ধ আছে।"
-  }
+  },
+  "searchPlaceholder": "ফেরত নং",
+  "customerSearch": "বিল নং বা ক্রেতা"
 }

@@ -2,20 +2,22 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
 import { db, getShops } from "@/lib/data";
-import { formatDate, formatDateTime } from "@/lib/dates";
-import { param, type SearchParams } from "@/lib/params";
+import { formatDate, formatDateTime, spanRange } from "@/lib/dates";
+import { likeTerm, optionalPeriod, param, searchTerm, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
 import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
-import { Section, Toolbar } from "@/components/app/card-section";
-import { ShopFilter, TabFilter } from "@/components/app/filters";
+import { Section } from "@/components/app/card-section";
+import { FilterBar, PeriodFilter, ShopFilter, TabFilter } from "@/components/app/filters";
 import { ResolveShortage } from "../invoices/[id]/resolve-shortage";
 import { CompanyReturnForm, MarkDamagedForm } from "./forms";
 
 type Mark = { id: string; qty: number; unit_cost_paisa: number; note: string | null; created_at: string; products: { name: string } | null };
 type CompanyReturn = { id: string; return_no: number; supplier_name: string | null; total_cost_paisa: number; created_at: string };
-type Shortage = { id: string; qty: number; created_at: string; products: { name: string } | null; depot_invoices: { id: string; invoice_no: number } | null; shops: { name: string } | null };
+type Shortage = { id: string; qty: number; created_at: string; shop_id: string; products: { name: string } | null; depot_invoices: { id: string; invoice_no: number } | null; shops: { name: string } | null };
+
+const LIMIT = 100;
 
 export default async function DamagedPage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
@@ -29,6 +31,10 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
   const shops = isDepot ? await getShops() : [];
   const shopId = isDepot ? (param(sp, "shop") ?? ctx.depot.id) : ctx.shop.id;
 
+  const term = searchTerm(sp);
+  const { from, to } = optionalPeriod(sp);
+  const filtered = Boolean(term || from || to);
+
   const tabs = isDepot ? (
     <TabFilter value={tab} options={[
         { value: "damaged", label: t("tabDamaged") },
@@ -38,7 +44,11 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
   ) : null;
 
   if (tab === "company") {
-    const { data } = await supabase.from("company_returns").select("id, return_no, supplier_name, total_cost_paisa, created_at").order("created_at", { ascending: false }).limit(100);
+    let query = supabase.from("company_returns").select("id, return_no, supplier_name, total_cost_paisa, created_at").order("created_at", { ascending: false }).limit(LIMIT);
+    if (term) query = query.ilike("supplier_name", `%${term.replace(/[%_\\]/g, "\\$&")}%`);
+    if (from) query = query.gte("created_at", spanRange(from, from).from.toISOString());
+    if (to) query = query.lt("created_at", spanRange(to, to).to.toISOString());
+    const { data } = await query;
     const rows = (data ?? []) as CompanyReturn[];
     return (
       <>
@@ -48,10 +58,14 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
           <p className="mb-3 text-sm text-muted-foreground">{t("companyBody")}</p>
           <CompanyReturnForm depotId={ctx.depot.id} />
         </Section>
+        <FilterBar search={t("supplierSearch")} keys={["from", "to"]} meta={tc("rows", { count: rows.length })}
+          note={rows.length === LIMIT ? tc("latestOnly", { count: LIMIT }) : undefined}>
+          <PeriodFilter from={from} to={to} optional />
+        </FilterBar>
         <DataList
           rows={rows}
           rowKey={(r) => r.id}
-          empty={<EmptyState title={t("companyEmpty")} />}
+          empty={<EmptyState title={filtered ? tc("noMatch") : t("companyEmpty")} />}
           mobile={(r) => ({ title: t("companyNumber", { no: r.return_no }), subtitle: `${formatDate(r.created_at)} · ${r.supplier_name ?? "—"}`, right: <Money paisa={r.total_cost_paisa} /> })}
           columns={[
             { key: "no", header: "#", cell: (r) => r.return_no },
@@ -66,14 +80,20 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
 
   if (tab === "shortages") {
     const { data } = await supabase.from("invoice_shortages")
-      .select("id, qty, created_at, products(name), depot_invoices(id, invoice_no), shops(name)")
+      .select("id, qty, created_at, shop_id, products(name), depot_invoices(id, invoice_no), shops(name)")
       .is("resolution", null).order("created_at");
-    const rows = (data ?? []) as unknown as Shortage[];
+    const all = (data ?? []) as unknown as Shortage[];
+    const shopFilter = param(sp, "shop") ?? null;
+    const needle = term.toLowerCase();
+    const rows = all.filter((s) => (!shopFilter || s.shop_id === shopFilter) && (!needle || (s.products?.name ?? "").toLowerCase().includes(needle)));
     return (
       <>
         <PageHeader title={t("title")} />
         {tabs}
-        {rows.length === 0 ? <EmptyState title={t("shortagesEmpty")} /> : (
+        <FilterBar search={t("searchPlaceholder")} keys={["shop"]} meta={tc("rows", { count: rows.length })}>
+          <ShopFilter shops={shops.filter((s) => s.type !== "depot")} value={shopFilter} />
+        </FilterBar>
+        {rows.length === 0 ? <EmptyState title={all.length ? tc("noMatch") : t("shortagesEmpty")} /> : (
           <Section bodyClassName="p-0">
             <ul className="divide-y">
               {rows.map((s) => (
@@ -94,24 +114,28 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
     );
   }
 
-  const { data } = await supabase.from("damage_marks").select("id, qty, unit_cost_paisa, note, created_at, products(name)")
-    .eq("shop_id", shopId).order("created_at", { ascending: false }).limit(100);
+  let query = supabase.from("damage_marks").select(`id, qty, unit_cost_paisa, note, created_at, products${term ? "!inner" : ""}(name)`)
+    .eq("shop_id", shopId).order("created_at", { ascending: false }).limit(LIMIT);
+  if (term) query = query.or(`name.ilike.${likeTerm(term)}`, { referencedTable: "products" });
+  if (from) query = query.gte("created_at", spanRange(from, from).from.toISOString());
+  if (to) query = query.lt("created_at", spanRange(to, to).to.toISOString());
+  const { data } = await query;
   const marks = (data ?? []) as unknown as Mark[];
   return (
     <>
       <PageHeader title={t("title")} />
       {tabs}
-      {isDepot && (
-        <Toolbar>
-          <ShopFilter shops={shops} value={shopId} allowAll={false} />
-        </Toolbar>
-      )}
+      {isDepot && <FilterBar pinned={<ShopFilter shops={shops} value={shopId} allowAll={false} />} />}
       <Section title={t("markTitle")} className="mb-4">
         <p className="mb-3 text-sm text-muted-foreground">{t("markBody")}</p>
         <MarkDamagedForm shopId={shopId} owners={[ctx.depot.id, shopId]} />
       </Section>
+      <FilterBar search={t("searchPlaceholder")} keys={["from", "to"]} meta={tc("rows", { count: marks.length })}
+        note={marks.length === LIMIT ? tc("latestOnly", { count: LIMIT }) : undefined}>
+        <PeriodFilter from={from} to={to} optional />
+      </FilterBar>
       <Section title={t("recent")} bodyClassName="p-0">
-        {marks.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{t("empty")}</p> : (
+        {marks.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{filtered ? tc("noMatch") : t("empty")}</p> : (
           <ul className="divide-y">
             {marks.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">

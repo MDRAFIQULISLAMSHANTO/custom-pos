@@ -10,7 +10,8 @@ export const ERROR_CODES = [
   "COUNT_NOT_SUBMITTED", "INVALID_PLAN", "ALREADY_PAUSED", "NOT_PAUSED", "SHOP_PAUSED", "SESSION_CLOSED", "IMMUTABLE", "LOGIN_FAILED",
   "LOGIN_LOCKED", "INVALID_EMAIL", "DEMO_MODE_OFF", "DEMO_NOT_EMPTY", "DEMO_PASSWORD_IN_USE", "INVALID_NAME", "DUPLICATE_NAME",
   "INVALID_DATE", "CUSTOMER_REQUIRED", "ACCOUNT_PAYMENT_WITH_DUE", "INSUFFICIENT_CREDIT", "VOUCHER_NOT_FOUND", "VOUCHER_USED",
-  "VOUCHER_VOID", "VOUCHER_EXPIRED", "VOUCHER_AMOUNT", "REFUND_EXCEEDS_PAID", "NETWORK", "UNKNOWN",
+  "VOUCHER_VOID", "VOUCHER_EXPIRED", "VOUCHER_AMOUNT", "REFUND_EXCEEDS_PAID", "MISSING_NAME", "PRODUCT_NOT_FOUND",
+  "UNKNOWN_CATEGORY", "UNKNOWN_COMPANY", "ROUNDED_BARCODE", "NETWORK", "UNKNOWN",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -44,4 +45,16 @@ export function parseError(error: unknown): AppError {
   }
   const code = match && known.has(match[1] ?? "") ? (match[1] as ErrorCode) : "UNKNOWN";
   return { code, params, raw };
+}
+
+/**
+ * Whether a failed context lookup means the person really is signed out: the
+ * database refused them (account switched off, session ended) or the token is
+ * missing or expired. Anything else, such as a dropped connection or a slow
+ * database, is worth retrying and must not be reported as a sign-out.
+ */
+export function meansSignedOut(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  if (parseError(error).code === "NOT_PERMITTED") return true;
+  return /^PGRST30[1-3]$/.test(error.code ?? "") || /\bJWT\b/.test(error.message ?? "");
 }

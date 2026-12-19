@@ -42,5 +42,7 @@
     "nagad": "নগদ (Nagad)",
     "rocket": "রকেট",
     "bank": "ব্যাংক"
-  }
+  },
+  "direction": "জমা না খরচ",
+  "searchPlaceholder": "নাম বা নম্বর"
 }

@@ -82,9 +82,9 @@ export function SplitBar({
             <span aria-hidden className={cn("mt-0.5 h-9 w-[3px] shrink-0 rounded-full", FILL[i % FILL.length])} />
             <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
               <div className="min-w-0">
-                <dt className="truncate text-sm font-semibold">{s.label}</dt>
+                <dt className="text-sm font-semibold wrap-break-word">{s.label}</dt>
                 {(s.sub || shares[i]) && (
-                  <span className="block truncate text-xs text-muted-foreground">
+                  <span className="block text-xs wrap-break-word text-muted-foreground">
                     {s.sub}
                     {s.sub && shares[i] ? <span aria-hidden>{" · "}</span> : null}
                     {shares[i]}

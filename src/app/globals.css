@@ -219,6 +219,18 @@
   color: var(--muted-foreground);
 }
 
+/* A column that scrolls shows a soft shadow at an edge only while more is
+   hidden past it: the covers scroll with the content and hide the shadow once
+   that end is reached. A rail cut off at a link label otherwise looks finished. */
+@utility scroll-shadow-y {
+  background:
+    linear-gradient(var(--background) 30%, transparent) top / 100% 24px no-repeat local,
+    linear-gradient(transparent, var(--background) 70%) bottom / 100% 24px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, color-mix(in oklab, var(--foreground) 16%, transparent), transparent) top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in oklab, var(--foreground) 16%, transparent), transparent) bottom / 100% 10px no-repeat scroll,
+    var(--background);
+}
+
 /* A strip that scrolls sideways on a phone should not pay for a scrollbar
    gutter: on a trackpad the bar is drawn over the hairline it sits on. */
 @utility no-scrollbar {

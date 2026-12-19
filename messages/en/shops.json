@@ -92,5 +92,6 @@
   "pauseRow": "{from} – {to}",
   "pauseRowOpen": "Since {from}",
   "pauseDays": "{days, plural, one {# day} other {# days}} credited",
-  "openedOn": "Opened on"
+  "openedOn": "Opened on",
+  "searchPlaceholder": "Shop name, code or phone"
 }

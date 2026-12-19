@@ -144,8 +144,9 @@ export function PaymentSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side={isMobile ? "bottom" : "right"} className="flex max-h-[92dvh] flex-col gap-0 rounded-t-3xl p-0 sm:max-w-md md:h-dvh md:max-h-none md:rounded-none data-[side=right]:md:max-w-3xl">
-        <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="flex items-baseline justify-between font-display">
+        {/* The sheet's close button sits in this corner, so the total stops short of it. */}
+        <SheetHeader className="border-b py-4 pr-16 pl-5">
+          <SheetTitle className="flex items-baseline justify-between gap-3 font-display">
             <span>{t("payTitle")}</span>
             <Money paisa={total} className="figure-hero" tone="plain" />
           </SheetTitle>
@@ -172,7 +173,7 @@ export function PaymentSheet({
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
                   <Wallet className="size-4 shrink-0 text-subtle-foreground" aria-hidden />
-                  <span className="truncate">{customer.name}</span>
+                  <span className="min-w-0 wrap-break-word">{customer.name}</span>
                 </span>
                 {oldDue > 0 && <span className="text-sm font-semibold text-warning-text">{t("oldDue", { amount: formatBDT(oldDue) })}</span>}
                 {credit > 0 && <span className="text-sm font-semibold text-success-text">{t("creditAvailable", { amount: formatBDT(credit) })}</span>}

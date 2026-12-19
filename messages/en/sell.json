@@ -1,6 +1,6 @@
 {
   "title": "Sell",
-  "scanPlaceholder": "Scan barcode or type it and press Enter",
+  "scanPlaceholder": "Scan or type code",
   "scanLabel": "Barcode",
   "camera": "Scan with camera",
   "cameraUnsupported": "This browser can't scan with the camera. Use the scanner or search.",
@@ -81,5 +81,7 @@
   "collectDue": "Take due",
   "customerCredit": "Credit {amount}",
   "doneAccount": "Paid to account: {amount}",
-  "doneBalance": "{name} · {balance}"
+  "doneBalance": "{name} · {balance}",
+  "categories": "Categories",
+  "otherCategory": "Other"
 }

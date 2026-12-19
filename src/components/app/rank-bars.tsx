@@ -55,10 +55,10 @@ export function RankBars({
             const body = (
               <>
                 <span className="flex min-w-0 items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate text-sm font-medium">{r.label}</span>
+                  <span className="min-w-0 text-sm font-medium wrap-break-word">{r.label}</span>
                   <span className="money shrink-0 text-sm font-semibold">{r.amount}</span>
                 </span>
-                {r.sub && <span className="block truncate text-xs text-muted-foreground">{r.sub}</span>}
+                {r.sub && <span className="block text-xs wrap-break-word text-muted-foreground">{r.sub}</span>}
                 <span aria-hidden className="mt-1.5 block h-1.5 w-full rounded-full bg-band">
                   <span
                     className="block h-full rounded-full bg-chart-1"

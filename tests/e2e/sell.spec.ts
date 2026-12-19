@@ -40,6 +40,34 @@ test("an unknown barcode shows an error and keeps the cart", async ({ page }) =>
   await expect(cart(page).getByText("Soybean Oil 1L")).toBeVisible();
 });
 
+test("after a wrong wholesale PIN the right one can be typed straight away", async ({ page }) => {
+  await openCounter(page, "sonapur", "karim", "234567");
+  const scan = page.getByLabel("Barcode");
+  await scan.fill(SOYBEAN_1L);
+  await scan.press("Enter");
+  await page.getByRole("radio", { name: "Wholesale" }).click();
+  await expect(page.getByText("Admin PIN for wholesale price")).toBeVisible();
+  await page.keyboard.type("987654");
+  await expect(page.getByText("Wrong PIN.")).toBeVisible();
+  await page.keyboard.type("222222");
+  await expect(page.getByRole("button", { name: /Charge ৳175\.00/ }).first()).toBeVisible();
+});
+
+test("a whole bill can be cleared in one go, after a confirmation", async ({ page }) => {
+  await openCounter(page, "sonapur", "karim", "234567");
+  const scan = page.getByLabel("Barcode");
+  for (const code of [SOYBEAN_1L, "8901000000103"]) {
+    await scan.fill(code);
+    await scan.press("Enter");
+  }
+  await expect(cart(page).getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("button", { name: "Clear bill" }).filter({ visible: true }).click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm.getByText("Clear this bill?")).toBeVisible();
+  await confirm.getByRole("button", { name: "Clear bill" }).click();
+  await expect(page.getByText("Scan a product to start a bill.")).toBeVisible();
+});
+
 test("there is no way to edit a unit price at the counter", async ({ page }) => {
   await openCounter(page, "sonapur", "karim", "234567");
   const scan = page.getByLabel("Barcode");

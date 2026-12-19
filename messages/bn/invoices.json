@@ -38,5 +38,6 @@
   "resolution": "নিষ্পত্তি",
   "receivedBy": "{date}-এ গ্রহণ করেছেন {name}",
   "printInvoice": "চালান প্রিন্ট করুন",
-  "stockWarning": "ডিপোতে এটি আছে মাত্র {count}টি।"
+  "stockWarning": "ডিপোতে এটি আছে মাত্র {count}টি।",
+  "searchPlaceholder": "চালান নং"
 }

@@ -28,5 +28,7 @@
   "previousDue": "Previous due",
   "previousCredit": "Previous credit",
   "paidToAccount": "Paid to account, receipt #{no}",
-  "creditAfter": "Credit balance"
+  "creditAfter": "Credit balance",
+  "paper": "Receipt paper",
+  "mm": "{size} mm"
 }

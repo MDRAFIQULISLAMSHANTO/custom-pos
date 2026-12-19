@@ -134,7 +134,7 @@ function LowStockList({ rows, title, empty, reorderAt }: { rows: LowStock[]; tit
             <li key={r.product_id}>
               <Link href={`/stock/${r.product_id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-5">
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-medium">{r.name}</span>
+                  <span className="text-sm font-medium wrap-break-word">{r.name}</span>
                   <span className="text-xs text-muted-foreground">{reorderAt(r.reorder_level)}</span>
                 </span>
                 <span className={`money text-sm font-semibold ${r.saleable_qty <= 0 ? "text-danger-text" : "text-warning-text"}`}>{r.saleable_qty}</span>
@@ -376,7 +376,7 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
               <li key={i.id}>
                 <Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-5">
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium">{i.shops?.name}</span>
+                    <span className="text-sm font-medium wrap-break-word">{i.shops?.name}</span>
                     <span className="text-xs text-muted-foreground">#{i.invoice_no} · {formatDate(i.created_at)}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">

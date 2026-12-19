@@ -6,15 +6,15 @@ import { requireRole } from "@/lib/session";
 import { db, rpc } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
 import { formatDate, spanRange } from "@/lib/dates";
-import { param, periodFromParams, type SearchParams } from "@/lib/params";
+import { param, periodFromParams, pick, type SearchParams } from "@/lib/params";
 import type { Shop } from "@/lib/types";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
 import { StatCard } from "@/components/app/stat-card";
 import { StatusBadge } from "@/components/app/status-badge";
-import { PeriodFilter, TabFilter } from "@/components/app/filters";
+import { FilterBar, PeriodFilter, SelectFilter, TabFilter } from "@/components/app/filters";
 import { PrintButton } from "@/components/app/print-button";
-import { LedgerView, type LedgerRow } from "@/components/app/ledger-view";
+import { LEDGER_TYPES, LedgerView, type LedgerRow } from "@/components/app/ledger-view";
 import { OpenCharges, type OpenCharge } from "@/components/app/open-charges";
 import { UsersPanel, type UserRow } from "@/components/app/users-panel";
 import { Money } from "@/components/app/money";
@@ -97,6 +97,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
     );
   } else if (tab === "ledger") {
     const { from, to } = periodFromParams(sp);
+    const type = pick(sp, "type", LEDGER_TYPES);
     const range = spanRange(from, to);
     const [{ data: rows }, { data: charges }] = await Promise.all([
       supabase.rpc("shop_ledger", { p_shop_id: id, p_from: range.from.toISOString(), p_to: range.to.toISOString() }),
@@ -104,15 +105,16 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
     ]);
     body = (
       <>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <PeriodFilter from={from} to={to} />
-          <div className="flex gap-2">
-            <RecordPaymentButton shop={shop} />
-            <PrintButton href={`/print/ledger/${id}?from=${from}&to=${to}`} label={tl("print")} />
-          </div>
+        <div className="mb-4 flex flex-wrap gap-2">
+          <RecordPaymentButton shop={shop} />
+          <PrintButton href={`/print/ledger/${id}?from=${from}&to=${to}`} label={tl("print")} />
         </div>
         {shop.type !== "depot" && <div className="mb-4"><OpenCharges rows={(charges ?? []) as OpenCharge[]} /></div>}
-        <LedgerView rows={(rows ?? []) as LedgerRow[]} />
+        <FilterBar pinned={<PeriodFilter from={from} to={to} />} keys={["type"]}>
+          <SelectFilter label={tl("entryType")} paramName="type" value={type} allLabel={tc("all")}
+            options={LEDGER_TYPES.map((v) => ({ value: v, label: tl(`type.${v}` as never) }))} />
+        </FilterBar>
+        <LedgerView rows={(rows ?? []) as LedgerRow[]} type={type} />
       </>
     );
   } else if (tab === "users") {
@@ -139,12 +141,12 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
               {history.map((h) => (
                 <li key={h.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-sm md:px-5">
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate">
+                    <span className="wrap-break-word">
                       {h.resumed_at
                         ? t("pauseRow", { from: formatDate(h.paused_at), to: formatDate(h.resumed_at) })
                         : t("pauseRowOpen", { from: formatDate(h.paused_at) })}
                     </span>
-                    {h.reason && <span className="truncate text-xs text-muted-foreground">{h.reason}</span>}
+                    {h.reason && <span className="text-xs text-muted-foreground wrap-break-word">{h.reason}</span>}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                     {h.resumed_at ? t("pauseDays", { days: h.days_credited ?? 0 }) : <StatusBadge status="paused" />}

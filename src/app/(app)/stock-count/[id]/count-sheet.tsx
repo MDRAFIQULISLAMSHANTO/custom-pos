@@ -69,7 +69,7 @@ export function CountSheet({ countId, canEdit, products, initial, depotId, shopI
             {counted.map(([id, qty]) => (
               <li key={id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-medium">{byId.get(id)?.name}</span>
+                  <span className="text-sm font-medium wrap-break-word">{byId.get(id)?.name}</span>
                   <span className="font-mono text-xs text-muted-foreground">{byId.get(id)?.barcode ?? "—"}</span>
                 </div>
                 {canEdit ? <QtyStepper value={qty} min={0} onChange={(v) => setQty(id, v)} /> : <span className="money">{qty}</span>}

@@ -12,7 +12,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/components/app/card-section";
 import { ItemsEditor, linesValid, type EditorLine } from "@/components/app/items-editor";
 
-export function InvoiceForm({ depotId, shops, initialShop }: { depotId: string; shops: { id: string; name: string; type: ShopType }[]; initialShop: string }) {
+export type BillingMode = "on_arrival" | "after_sale";
+
+export function InvoiceForm({ depotId, shops, initialShop }: {
+  depotId: string;
+  shops: { id: string; name: string; type: ShopType; billing: BillingMode }[];
+  initialShop: string;
+}) {
   const t = useTranslations("invoices");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -49,7 +55,7 @@ export function InvoiceForm({ depotId, shops, initialShop }: { depotId: string; 
           </NativeSelect>
           {shop && (
             <FieldDescription>
-              {shop.type === "own_business" ? t("billingHint.on_arrival") : `${t("billing.after_sale")}: ${t("billingHint.after_sale")}`}
+              {`${t(`billing.${shop.billing}`)}: ${t(`billingHint.${shop.billing}`)}`}
             </FieldDescription>
           )}
         </Field>

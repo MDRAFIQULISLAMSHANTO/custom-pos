@@ -39,6 +39,16 @@ test("depot invoices a shop; the shop confirms 3 of 4; the depot restocks the sh
   await expect(page.getByText("Restocked").first()).toBeVisible();
 });
 
+// D2 (client, 2026-12-19): a partnership shop owes for goods on arrival. The
+// form tells the depot what the chosen shop will owe, read from the rule.
+test("the new invoice form says what a partnership shop will owe, from D2", async ({ page }) => {
+  await signIn(page, "depot");
+  await page.goto("/invoices/new");
+  await page.getByLabel("Shop", { exact: true }).selectOption({ label: "Feni Traders · Partnership" });
+  await expect(page.getByText("Due on arrival: The shop owes the depot for what it receives.")).toBeVisible();
+  await expect(page.getByText(/After sale/)).toHaveCount(0);
+});
+
 test("a shop sees only invoices addressed to it", async ({ page }) => {
   await signIn(page, "feni");
   await page.goto("/invoices");

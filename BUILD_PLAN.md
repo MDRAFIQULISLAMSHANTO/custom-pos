@@ -45,7 +45,7 @@ The client hasn't answered these yet. Store each one in `business_rules` (global
 | Key | Decision | Default until answered |
 | --- | --- | --- |
 | `partnership_profit_share_pct` | D1: depot's share of partnership profit | `null`: PT2 shows "share not set" until set per shop |
-| `partnership_billing_mode` | D2: partnership owes depot on arrival or after sale | `after_sale` |
+| `partnership_billing_mode` | D2: partnership owes depot on arrival or after sale | **Answered 2026-12-19: `on_arrival`** (migration `20261219000300`); a shop can still be set apart under Shops → Rules |
 | `subscription_plans` | D3: monthly/yearly price | both plans enabled, price `null` (entered by hand at renewal) |
 | `expiry_grace_days` | D4: read-only days after expiry | `3` |
 | `own_business_prices_own_products` | D5: own business sets prices of products it adds | `true`; depot product prices are always locked for shops |
@@ -319,7 +319,7 @@ Stories: **OB1, OB2, OB3, PT1, PT2**
 - Expenses for both shop types; net profit = gross profit − expenses
 - Partnership: stock and purchase screens are read-only; every write RPC rejects partnership shops where the plan says so
 - Shared P&L for a partnership, the same report for depot and partner: sales, COGS, expenses, profit, and each side's share at `partnership_profit_share_pct`. If the share isn't set → "Share not set" banner, no split shown.
-- **Do not build automatic partnership settlement.** It waits for D1/D2. Payments go through the Phase 4 ledger by hand (R4).
+- **Do not build automatic partnership settlement.** It waits for D1. Since D2 = on arrival, a partnership shop's received goods are on its depot ledger like any shop's; payments go through the Phase 4 ledger by hand (R4).
 
 **Acceptance**
 - Partnership admin calls `create_purchase` → `NOT_PERMITTED`.
@@ -381,7 +381,7 @@ The things most likely to go wrong, in order:
 1. **Stock and money correctness** (Phases 2–5): concurrency tests, totals to the paisa, no float maths
 2. **RLS leaks** between shops (Phase 1, then re-tested every phase)
 3. **Receipt printing on Android** (Phase 5, first task)
-4. **Partnership money rules** (D1/D2 unanswered): keep them as reports until the client decides
+4. **Partnership money rules** (D1 unanswered; D2 answered: on arrival): keep the profit split as a report until the client decides D1
 
 ---
 
@@ -403,7 +403,7 @@ Tick each line when its phase is done (tests green, committed).
 - [ ] Phase 10: Reports and stock counts (MN1–MN5, CL3)
 - [ ] Phase 11: Offline (only if D10)
 
-Decisions answered (update §2 when each comes back): D1 ☐ D2 ☐ D3 ☐ D4 ☐ D5 ☐ D6 ☐ D7 ☐ D8 ☐ D9 ☐ D10 ☐ D11 ☐
+Decisions answered (update §2 when each comes back): D1 ☐ D2 ☑ D3 ☐ D4 ☐ D5 ☐ D6 ☐ D7 ☐ D8 ☐ D9 ☐ D10 ☐ D11 ☐
 
 ---
 

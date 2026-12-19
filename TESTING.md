@@ -145,7 +145,7 @@ data** until they press **Go live**.
 6. Cash: count the drawer and submit (the expected amount is never shown to staff).
 7. Leave the screen alone for 10 minutes (or user menu → Lock screen): unlock with your PIN.
 
-**Partnership (feni.admin@moonstar.test)**: stock arrives only by confirming depot invoices; purchases and stock edits are not
+**Partnership (feni.admin@moonstar.test)**: stock arrives only by confirming depot invoices, and what arrives is added to what the shop owes the depot (D2, on arrival); purchases and stock edits are not
 available; Reports → Profit & loss shows the 40% split, identical to the depot's view. Companiganj shows "Share not set".
 
 ## 4. Automated tests

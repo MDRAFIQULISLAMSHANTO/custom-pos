@@ -57,9 +57,15 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
 
 /** A business rule for a shop (per-shop override, else global). BUILD_PLAN.md §2. */
 export async function getRule<T = unknown>(key: string, shopId?: string | null): Promise<T | null> {
+  return (await getRuleLookup<T>(key))(shopId ?? null);
+}
+
+/** One rule for many shops in one read: each shop's own value, else the global one. */
+export async function getRuleLookup<T = unknown>(key: string): Promise<(shopId: string | null) => T | null> {
   const supabase = await supabaseServer();
   const { data } = await supabase.from("business_rules").select("shop_id, value").eq("key", key);
   const rows = (data ?? []) as { shop_id: string | null; value: T }[];
-  const own = shopId ? rows.find((r) => r.shop_id === shopId) : undefined;
-  return (own ?? rows.find((r) => r.shop_id === null))?.value ?? null;
+  const global = rows.find((r) => r.shop_id === null)?.value ?? null;
+  const own = new Map(rows.flatMap((r) => (r.shop_id ? [[r.shop_id, r.value] as const] : [])));
+  return (shopId) => (shopId && own.has(shopId) ? (own.get(shopId) ?? null) : global);
 }

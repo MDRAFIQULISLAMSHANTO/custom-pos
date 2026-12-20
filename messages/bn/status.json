@@ -22,5 +22,10 @@
   "voucher_issued": "ব্যবহারযোগ্য",
   "voucher_redeemed": "ব্যবহৃত",
   "voucher_void": "বাতিল",
-  "voucher_expired": "মেয়াদ শেষ"
+  "voucher_expired": "মেয়াদ শেষ",
+  "promo_running": "চলছে",
+  "promo_scheduled": "আসছে",
+  "promo_paused": "থামানো",
+  "promo_ended": "শেষ",
+  "promo_used_up": "ব্যবহার শেষ"
 }

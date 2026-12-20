@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addDaysToDate, todayDhaka } from "../../src/lib/dates";
 import { as, DEPOT, fails, newShop, ok, service, taka, uniq } from "./helpers";
 
 type Supplier = { id: string; name: string; due_paisa: number; bills: number; payment_terms_days: number | null };
@@ -118,7 +119,7 @@ describe("Suppliers: ledger, dues by age, bills due and the duplicate-bill guard
       p_supplier_id: s.id, p_amount_paisa: taka(1000), p_note: "Old khata", p_as_of: "2026-01-01",
     }));
     await ok(depot.rpc("record_supplier_adjustment", {
-      p_supplier_id: s.id, p_amount_paisa: taka(500), p_note: "Autumn khata", p_as_of: "2026-10-20",
+      p_supplier_id: s.id, p_amount_paisa: taka(500), p_note: "Autumn khata", p_as_of: addDaysToDate(todayDhaka(), -45),
     }));
 
     const r = find(await ok<Ageing[]>(depot.rpc("supplier_dues_ageing", { p_shop_id: DEPOT })), name)!;

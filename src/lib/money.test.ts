@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBDT, formatBDTCompact, lineTotal, sumPaisa, taka, toTakaInput } from "./money";
+import { formatBDT, formatBDTCompact, lineTotal, returnRefund, sumPaisa, taka, toTakaInput } from "./money";
 
 describe("formatBDT", () => {
   it("uses lakh grouping with two decimals", () => {
@@ -73,5 +73,24 @@ describe("formatBDTCompact", () => {
   it("keeps the sign rules of formatBDT", () => {
     expect(formatBDTCompact(-30000)).toBe("−৳300");
     expect(formatBDTCompact(30000, { signed: true })).toBe("+৳300");
+  });
+});
+
+describe("returnRefund", () => {
+  // 3 × ৳150 with ৳20 off: the line cost ৳430.
+  const line = { total: 43000, qty: 3 };
+  it("gives back a share of the line after the discount, to the nearest paisa", () => {
+    expect(returnRefund(line, { qty: 0, paisa: 0 }, 1)).toBe(14333);
+    expect(returnRefund(line, { qty: 0, paisa: 0 }, 2)).toBe(28667);
+  });
+  it("lets the last units take what is left, so all returns add up to the line", () => {
+    expect(returnRefund(line, { qty: 1, paisa: 14333 }, 2)).toBe(28667);
+    expect(returnRefund(line, { qty: 2, paisa: 28667 }, 1)).toBe(14333);
+  });
+  it("is the plain price × qty when there was no discount", () => {
+    expect(returnRefund({ total: 45000, qty: 3 }, { qty: 0, paisa: 0 }, 2)).toBe(30000);
+  });
+  it("never gives back more than is left", () => {
+    expect(returnRefund({ total: 100, qty: 3 }, { qty: 1, paisa: 90 }, 1)).toBe(10);
   });
 });

@@ -30,5 +30,7 @@
   "paidToAccount": "হিসাবে জমা, রসিদ #{no}",
   "creditAfter": "জমা ব্যালান্স",
   "paper": "রসিদের কাগজ",
-  "mm": "{size} মিমি"
+  "mm": "{size} মিমি",
+  "subtotal": "উপমোট",
+  "promo": "প্রোমো {code}"
 }

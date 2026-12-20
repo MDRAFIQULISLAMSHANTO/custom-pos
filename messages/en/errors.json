@@ -66,5 +66,17 @@
   "PRODUCT_NOT_FOUND": "No product has this barcode.",
   "UNKNOWN_CATEGORY": "No category has this name. Add it in Settings first.",
   "UNKNOWN_COMPANY": "No company has this name. Add it in Settings first.",
-  "ROUNDED_BARCODE": "The spreadsheet shortened this barcode. Format the column as text and type it again."
+  "ROUNDED_BARCODE": "The spreadsheet shortened this barcode. Format the column as text and type it again.",
+  "PROMO_NOT_FOUND": "No promo code like this runs at this shop.",
+  "PROMO_PAUSED": "This promo is paused.",
+  "PROMO_NOT_STARTED": "This promo starts on {date}.",
+  "PROMO_EXPIRED": "This promo ended on {date}.",
+  "PROMO_USED_UP": "This promo has been used as many times as it allows.",
+  "PROMO_ALREADY_USED": "This customer has already used this promo.",
+  "PROMO_RETAIL_ONLY": "Promo codes work on retail bills only.",
+  "PROMO_MIN_BILL": "This promo needs a bill of at least {min}.",
+  "PROMO_NOT_APPLICABLE": "Nothing in this cart is part of this promo.",
+  "PROMO_CODE_TAKEN": "Another campaign already uses this code.",
+  "PROMO_CODE_INVALID": "A code is 3 to 20 letters or numbers, with no spaces or symbols.",
+  "PROMO_NO_SHOPS": "Choose at least one shop, or all shops."
 }

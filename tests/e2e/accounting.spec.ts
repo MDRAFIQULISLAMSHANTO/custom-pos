@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { noHorizontalScroll, openCounter, signIn } from "./helpers";
 
-const SOYBEAN_1L = "8901000000011";
+const BATH_SOAP = "8901000000110";
 
 test("a shop admin sees where the money is, by journal", async ({ page }) => {
   await signIn(page, "sonapur");
@@ -17,7 +17,7 @@ test("a shop admin sees where the money is, by journal", async ({ page }) => {
 test("the day book lists today's cash sale", async ({ page, browser }) => {
   await openCounter(page, "sonapur", "rahim", "123456");
   const scan = page.getByLabel("Barcode");
-  await scan.fill(SOYBEAN_1L);
+  await scan.fill(BATH_SOAP);
   await scan.press("Enter");
   await page.getByRole("button", { name: /Charge ৳/ }).first().click();
   await page.getByLabel("Cash received").fill("200");

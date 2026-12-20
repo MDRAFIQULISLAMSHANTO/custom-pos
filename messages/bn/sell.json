@@ -83,5 +83,12 @@
   "doneAccount": "হিসাবে জমা: {amount}",
   "doneBalance": "{name} · {balance}",
   "categories": "ক্যাটাগরি",
-  "otherCategory": "অন্যান্য"
+  "otherCategory": "অন্যান্য",
+  "promoTitle": "প্রোমো কোড",
+  "promoAdd": "প্রোমো কোড যোগ করুন",
+  "promoCode": "প্রোমো কোড",
+  "promoApply": "প্রয়োগ",
+  "promoRemove": "প্রোমো {code} সরান",
+  "promoSubtotal": "প্রোমোর আগে বিল",
+  "promoDiscount": "প্রোমো ছাড়"
 }

@@ -15,6 +15,7 @@ import ledger from "./ledger.json";
 import nav from "./nav.json";
 import print from "./print.json";
 import products from "./products.json";
+import promotions from "./promotions.json";
 import purchases from "./purchases.json";
 import reports from "./reports.json";
 import returns from "./returns.json";
@@ -29,5 +30,5 @@ import suppliers from "./suppliers.json";
 import users from "./users.json";
 import vouchers from "./vouchers.json";
 
-const messages = { accounting, attention, auth, cash, common, customers, damaged, dashboard, dues, errors, expenses, invoices, ledger, nav, print, products, purchases, reports, returns, sales, sell, settings, shops, status, stock, stockCount, suppliers, users, vouchers };
+const messages = { accounting, attention, auth, cash, common, customers, damaged, dashboard, dues, errors, expenses, invoices, ledger, nav, print, products, promotions, purchases, reports, returns, sales, sell, settings, shops, status, stock, stockCount, suppliers, users, vouchers };
 export default messages;

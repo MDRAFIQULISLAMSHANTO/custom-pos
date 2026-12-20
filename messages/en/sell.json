@@ -83,5 +83,12 @@
   "doneAccount": "Paid to account: {amount}",
   "doneBalance": "{name} · {balance}",
   "categories": "Categories",
-  "otherCategory": "Other"
+  "otherCategory": "Other",
+  "promoTitle": "Promo code",
+  "promoAdd": "Add promo code",
+  "promoCode": "Promo code",
+  "promoApply": "Apply",
+  "promoRemove": "Remove promo {code}",
+  "promoSubtotal": "Bill before promo",
+  "promoDiscount": "Promo discount"
 }

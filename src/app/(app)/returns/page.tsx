@@ -19,7 +19,7 @@ type Row = { id: string; return_no: number; status: string; credit_total_paisa: 
 type CustomerReturn = {
   id: string; return_no: number; status: string; refund_method: string; refund_total_paisa: number; created_at: string; requested_by: string;
   sales: { bill_no: number } | null; customers: { name: string; phone: string | null } | null;
-  customer_return_items: { id: string; qty: number; condition: string; unit_price_paisa: number; products: { name: string } | null }[];
+  customer_return_items: { id: string; qty: number; condition: string; refund_paisa: number; products: { name: string } | null }[];
 };
 
 const LIMIT = 200;
@@ -47,7 +47,7 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Sear
 
   if (tab === "customer") {
     let query = supabase.from("customer_returns")
-      .select("id, return_no, status, refund_method, refund_total_paisa, created_at, requested_by, sales(bill_no), customers(name, phone), customer_return_items(id, qty, condition, unit_price_paisa, products(name))")
+      .select("id, return_no, status, refund_method, refund_total_paisa, created_at, requested_by, sales(bill_no), customers(name, phone), customer_return_items(id, qty, condition, refund_paisa, products(name))")
       .eq("shop_id", ctx.shop.id).order("created_at", { ascending: false }).limit(LIMIT);
     if (status) query = query.eq("status", status);
     if (from) query = query.gte("created_at", spanRange(from, from).from.toISOString());
@@ -86,7 +86,7 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Sear
                   {r.customer_return_items.map((i) => (
                     <li key={i.id} className="flex justify-between px-3 py-2">
                       <span>{i.products?.name} × {i.qty} · {tc(`condition.${i.condition}` as never)}</span>
-                      <Money paisa={i.unit_price_paisa * i.qty} />
+                      <Money paisa={i.refund_paisa} />
                     </li>
                   ))}
                 </ul>

@@ -87,6 +87,26 @@ export function lineTotal(unitPaisa: Paisa, qty: number): Paisa {
   return total;
 }
 
+/**
+ * What returning `qty` units of a sale line gives back: its share of the line
+ * total (after any promo), to the nearest paisa, never more than is left. The
+ * last units take whatever is left, so all returns of a line add up to its total
+ * exactly. Mirrors request_customer_return, so the preview is what the server books.
+ */
+export function returnRefund(line: { total: Paisa; qty: number }, already: { qty: number; paisa: Paisa }, qty: number): Paisa {
+  assertPaisa(line.total);
+  assertPaisa(already.paisa);
+  if (!Number.isSafeInteger(qty) || !Number.isSafeInteger(line.qty) || line.qty <= 0) {
+    throw new MoneyError(`Quantity must be a whole number: ${qty}`);
+  }
+  const left = Math.max(line.total - already.paisa, 0);
+  if (qty <= 0) return 0;
+  if (qty >= line.qty - already.qty) return left;
+  // Integer half-up rounding of total × qty / line.qty.
+  const share = Math.floor((2 * line.total * qty + line.qty) / (2 * line.qty));
+  return Math.min(share, left);
+}
+
 export function sumPaisa(values: readonly Paisa[]): Paisa {
   let total = 0;
   for (const v of values) {

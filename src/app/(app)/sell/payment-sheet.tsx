@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { HandCoins, Plus, Ticket, Wallet, X } from "lucide-react";
+import { BadgePercent, HandCoins, Plus, Ticket, Wallet, X } from "lucide-react";
 import { formatBDT, tryTaka, toTakaInput } from "@/lib/money";
 import { parseError } from "@/lib/errors";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useErrorMessage } from "@/hooks/use-rpc";
 import { useIsMobile } from "@/hooks/use-mobile";
-import type { CollectMethod, SalePaymentMethod } from "@/lib/types";
+import type { CollectMethod, PriceType, SalePaymentMethod } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -33,6 +33,9 @@ type Other = {
   checking?: boolean;
 };
 type Account = { on: boolean; amount: string; method: CollectMethod; reference: string };
+/** A promo code the server accepted for this cart. */
+export type AppliedPromo = { code: string; name: string; discount: number };
+export type CartItem = { product_id: string; qty: number; is_incentive: boolean };
 
 const OTHER_METHODS: Other["method"][] = ["bkash", "nagad", "rocket", "card_bank", "voucher", "due"];
 const normalCode = (code: string) => code.toUpperCase().replace(/\s/g, "");
@@ -47,7 +50,9 @@ export function PaymentSheet({
   open,
   onOpenChange,
   shopId,
-  total,
+  total: subtotal,
+  items,
+  priceType,
   customer,
   busy,
   onComplete,
@@ -55,10 +60,13 @@ export function PaymentSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   shopId: string;
+  /** The cart before any promo. */
   total: number;
+  items: CartItem[];
+  priceType: PriceType;
   customer: RegisterCustomer | null;
   busy: boolean;
-  onComplete: (payments: PaymentLine[], account: AccountPayment | null) => void;
+  onComplete: (payments: PaymentLine[], account: AccountPayment | null, promoCode: string | null) => void;
 }) {
   const t = useTranslations("sell");
   const tc = useTranslations("common");
@@ -67,6 +75,13 @@ export function PaymentSheet({
   const [others, setOthers] = useState<Other[]>([]);
   const [received, setReceived] = useState("");
   const [account, setAccount] = useState<Account>({ on: false, amount: "", method: "cash", reference: "" });
+  const [promo, setPromo] = useState<AppliedPromo | null>(null);
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoCode, setPromoCode] = useState("");
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoChecking, setPromoChecking] = useState(false);
+  // What the customer pays: the cart less the promo. Every method below works on this.
+  const total = subtotal - (promo?.discount ?? 0);
 
   const balance = customer?.due ?? 0;
   const oldDue = Math.max(0, balance);
@@ -136,6 +151,32 @@ export function PaymentSheet({
     update(i, { checking: false, reference: v.code, voucherValue: Number(v.amount_paisa), amount: toTakaInput(Math.min(Number(v.amount_paisa), rest)) });
   };
 
+  const applyPromo = async () => {
+    if (!promoCode.trim()) return;
+    setPromoChecking(true);
+    setPromoError(null);
+    const { data, error } = await supabaseBrowser().rpc("check_promo", {
+      p_shop_id: shopId, p_code: promoCode, p_customer_id: customer?.id ?? null, p_price_type: priceType, p_items: items,
+    });
+    setPromoChecking(false);
+    if (error) {
+      setPromoError(errorMessage(parseError(error)));
+      return;
+    }
+    const p = data as { code: string; name: string; discount_paisa: number };
+    // The other methods were sized for the old total: start them again from the new one.
+    setOthers([]);
+    setReceived("");
+    setPromo({ code: p.code, name: p.name, discount: Number(p.discount_paisa) });
+    setPromoOpen(false);
+    setPromoCode("");
+  };
+  const removePromo = () => {
+    setPromo(null);
+    setOthers([]);
+    setReceived("");
+  };
+
   const keepChange = () => {
     const current = accountActive && account.method === "cash" ? accountPaisa ?? 0 : 0;
     setAccount({ on: true, method: "cash", amount: toTakaInput(current + change), reference: "" });
@@ -168,6 +209,50 @@ export function PaymentSheet({
           {!customer && <p className="text-xs text-muted-foreground">{t("dueNeedsCustomer")}</p>}
         </div>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+          {promo ? (
+            <section aria-label={t("promoTitle")} className="flex flex-col gap-1 rounded-xl border border-primary bg-primary-soft p-3" data-testid="promo-applied">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                  <BadgePercent className="size-4 shrink-0" aria-hidden />
+                  <span className="font-mono tracking-wider">{promo.code}</span>
+                </span>
+                <Button variant="ghost" size="icon-sm" onClick={removePromo} aria-label={t("promoRemove", { code: promo.code })}><X /></Button>
+              </div>
+              <span className="min-w-0 text-xs wrap-break-word text-muted-foreground">{promo.name}</span>
+              <dl className="mt-1 flex flex-col gap-1 text-sm">
+                <div className="flex items-center justify-between text-muted-foreground"><dt>{t("promoSubtotal")}</dt><dd><Money paisa={subtotal} tone="plain" /></dd></div>
+                <div className="flex items-center justify-between font-semibold text-success-text"><dt>{t("promoDiscount")}</dt><dd className="money">{formatBDT(-promo.discount)}</dd></div>
+              </dl>
+            </section>
+          ) : promoOpen ? (
+            <section aria-label={t("promoTitle")} className="flex flex-col gap-2 rounded-xl border p-3">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2 text-sm font-semibold"><BadgePercent className="size-4 text-subtle-foreground" aria-hidden />{t("promoTitle")}</span>
+                <Button variant="ghost" size="icon-sm" onClick={() => { setPromoOpen(false); setPromoError(null); }} aria-label={tc("close")}><X /></Button>
+              </div>
+              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void applyPromo(); }}>
+                <Input
+                  value={promoCode}
+                  onChange={(e) => { setPromoCode(e.target.value); setPromoError(null); }}
+                  placeholder={t("promoCode")}
+                  aria-label={t("promoCode")}
+                  aria-invalid={Boolean(promoError)}
+                  className="font-mono uppercase"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  maxLength={30}
+                  autoFocus
+                />
+                <Button type="submit" variant="secondary" disabled={!promoCode.trim() || promoChecking}>{t("promoApply")}</Button>
+              </form>
+              {promoError && <p className="text-sm text-danger-text" role="alert">{promoError}</p>}
+            </section>
+          ) : priceType === "retail" ? (
+            <Button type="button" variant="outline" className="self-start" onClick={() => setPromoOpen(true)}>
+              <BadgePercent /> {t("promoAdd")}
+            </Button>
+          ) : null}
+
           {customer && (oldDue > 0 || credit > 0 || account.on) && (
             <section aria-label={t("accountTitle")} className="flex flex-col gap-3 rounded-xl border border-dashed bg-surface p-3">
               <div className="flex items-center justify-between gap-3">
@@ -333,7 +418,7 @@ export function PaymentSheet({
               )}
             </div>
           )}
-          <Button size="xl" disabled={!valid || busy} onClick={() => onComplete(payments, accountPayment)}>
+          <Button size="xl" disabled={!valid || busy} onClick={() => onComplete(payments, accountPayment, promo?.code ?? null)}>
             {busy ? t("completing") : accountPayment ? t("completeWithAccount", { amount: formatBDT(accountPayment.amount_paisa) }) : t("complete")}
           </Button>
         </SheetFooter>

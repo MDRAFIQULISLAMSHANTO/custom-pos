@@ -217,14 +217,14 @@ isOneToOne: false
                   ]
                 },"customer_return_items": {
                   Row: {
-                    "condition": string,"created_at": string,"created_by": string | null,"id": string,"product_id": string,"qty": number,"return_id": string,"sale_item_id": string,"unit_cost_paisa": number,"unit_price_paisa": number
+                    "condition": string,"created_at": string,"created_by": string | null,"id": string,"product_id": string,"qty": number,"return_id": string,"sale_item_id": string,"unit_cost_paisa": number,"unit_price_paisa": number,"refund_paisa": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "condition": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id": string,"qty": number,"return_id": string,"sale_item_id": string,"unit_cost_paisa": number,"unit_price_paisa": number
+                    "condition": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id": string,"qty": number,"return_id": string,"sale_item_id": string,"unit_cost_paisa": number,"unit_price_paisa": number,"refund_paisa": number
                   }
                   Update: {
-                    "condition"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id"?: string,"qty"?: number,"return_id"?: string,"sale_item_id"?: string,"unit_cost_paisa"?: number,"unit_price_paisa"?: number
+                    "condition"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"product_id"?: string,"qty"?: number,"return_id"?: string,"sale_item_id"?: string,"unit_cost_paisa"?: number,"unit_price_paisa"?: number,"refund_paisa"?: number
                   }
                   Relationships: [
                     {
@@ -561,6 +561,80 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"promo_campaign_categories": {
+                  Row: {
+                    "campaign_id": string,"category_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"category_id": string
+                  }
+                  Update: {
+                    "campaign_id"?: string,"category_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promo_campaign_categories_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "promo_campaigns"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "promo_campaign_categories_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"promo_campaign_shops": {
+                  Row: {
+                    "campaign_id": string,"shop_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"shop_id": string
+                  }
+                  Update: {
+                    "campaign_id"?: string,"shop_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promo_campaign_shops_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "promo_campaigns"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "promo_campaign_shops_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"promo_campaigns": {
+                  Row: {
+                    "all_shops": boolean,"amount_paisa": number | null,"code": string,"created_at": string,"created_by": string | null,"ends_on": string | null,"id": string,"is_active": boolean,"kind": string,"max_discount_paisa": number | null,"max_uses": number | null,"min_bill_paisa": number | null,"name": string,"once_per_customer": boolean,"owner_shop_id": string,"percent": number | null,"starts_on": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "all_shops"?: boolean,"amount_paisa"?: number | null,"code": string,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string | null,"id"?: string,"is_active"?: boolean,"kind": string,"max_discount_paisa"?: number | null,"max_uses"?: number | null,"min_bill_paisa"?: number | null,"name": string,"once_per_customer"?: boolean,"owner_shop_id": string,"percent"?: number | null,"starts_on": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "all_shops"?: boolean,"amount_paisa"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string | null,"id"?: string,"is_active"?: boolean,"kind"?: string,"max_discount_paisa"?: number | null,"max_uses"?: number | null,"min_bill_paisa"?: number | null,"name"?: string,"once_per_customer"?: boolean,"owner_shop_id"?: string,"percent"?: number | null,"starts_on"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promo_campaigns_owner_shop_id_fkey"
+      columns: ["owner_shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"purchase_items": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": string,"line_total_paisa": number,"product_id": string,"purchase_id": string,"qty": number,"unit_cost_paisa": number
@@ -615,14 +689,14 @@ isOneToOne: false
                   ]
                 },"sale_items": {
                   Row: {
-                    "business_date": string,"created_at": string,"created_by": string | null,"id": string,"is_incentive": boolean,"line_total_paisa": number,"product_id": string,"product_name": string,"qty": number,"sale_id": string,"shop_id": string,"staff_id": string,"unit_cost_paisa": number,"unit_price_paisa": number
+                    "business_date": string,"created_at": string,"created_by": string | null,"id": string,"is_incentive": boolean,"line_total_paisa": number,"product_id": string,"product_name": string,"qty": number,"sale_id": string,"shop_id": string,"staff_id": string,"unit_cost_paisa": number,"unit_price_paisa": number,"discount_paisa": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_date": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_incentive"?: boolean,"line_total_paisa": number,"product_id": string,"product_name": string,"qty": number,"sale_id": string,"shop_id": string,"staff_id": string,"unit_cost_paisa": number,"unit_price_paisa": number
+                    "business_date": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_incentive"?: boolean,"line_total_paisa": number,"product_id": string,"product_name": string,"qty": number,"sale_id": string,"shop_id": string,"staff_id": string,"unit_cost_paisa": number,"unit_price_paisa": number,"discount_paisa"?: number
                   }
                   Update: {
-                    "business_date"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_incentive"?: boolean,"line_total_paisa"?: number,"product_id"?: string,"product_name"?: string,"qty"?: number,"sale_id"?: string,"shop_id"?: string,"staff_id"?: string,"unit_cost_paisa"?: number,"unit_price_paisa"?: number
+                    "business_date"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_incentive"?: boolean,"line_total_paisa"?: number,"product_id"?: string,"product_name"?: string,"qty"?: number,"sale_id"?: string,"shop_id"?: string,"staff_id"?: string,"unit_cost_paisa"?: number,"unit_price_paisa"?: number,"discount_paisa"?: number
                   }
                   Relationships: [
                     {
@@ -673,16 +747,23 @@ isOneToOne: false
                   ]
                 },"sales": {
                   Row: {
-                    "approval_id": string | null,"approved_by": string | null,"bill_no": number,"business_date": string,"client_ref": string | null,"created_at": string,"created_by": string | null,"customer_id": string | null,"id": string,"items_qty": number,"note": string | null,"price_type": Database["public"]['Enums']["price_type"],"shop_id": string,"staff_id": string,"total_paisa": number
+                    "approval_id": string | null,"approved_by": string | null,"bill_no": number,"business_date": string,"client_ref": string | null,"created_at": string,"created_by": string | null,"customer_id": string | null,"id": string,"items_qty": number,"note": string | null,"price_type": Database["public"]['Enums']["price_type"],"shop_id": string,"staff_id": string,"total_paisa": number,"discount_paisa": number,"promo_campaign_id": string | null,"promo_code": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approval_id"?: string | null,"approved_by"?: string | null,"bill_no": number,"business_date": string,"client_ref"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"id"?: string,"items_qty": number,"note"?: string | null,"price_type": Database["public"]['Enums']["price_type"],"shop_id": string,"staff_id": string,"total_paisa": number
+                    "approval_id"?: string | null,"approved_by"?: string | null,"bill_no": number,"business_date": string,"client_ref"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"id"?: string,"items_qty": number,"note"?: string | null,"price_type": Database["public"]['Enums']["price_type"],"shop_id": string,"staff_id": string,"total_paisa": number,"discount_paisa"?: number,"promo_campaign_id"?: string | null,"promo_code"?: string | null
                   }
                   Update: {
-                    "approval_id"?: string | null,"approved_by"?: string | null,"bill_no"?: number,"business_date"?: string,"client_ref"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"id"?: string,"items_qty"?: number,"note"?: string | null,"price_type"?: Database["public"]['Enums']["price_type"],"shop_id"?: string,"staff_id"?: string,"total_paisa"?: number
+                    "approval_id"?: string | null,"approved_by"?: string | null,"bill_no"?: number,"business_date"?: string,"client_ref"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"id"?: string,"items_qty"?: number,"note"?: string | null,"price_type"?: Database["public"]['Enums']["price_type"],"shop_id"?: string,"staff_id"?: string,"total_paisa"?: number,"discount_paisa"?: number,"promo_campaign_id"?: string | null,"promo_code"?: string | null
                   }
                   Relationships: [
+                    {
+      foreignKeyName: "sales_promo_campaign_id_fkey"
+      columns: ["promo_campaign_id"]
+isOneToOne: false
+      referencedRelation: "promo_campaigns"
+      referencedColumns: ["id"]
+    },
                     {
       foreignKeyName: "sales_approval_id_fkey"
       columns: ["approval_id"]
@@ -1134,11 +1215,25 @@ isOneToOne: false
 "check_request_session":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"check_promo":
+{ Args: { "p_code": string,"p_customer_id": string,"p_items": Json,"p_price_type": Database["public"]['Enums']["price_type"],"p_shop_id": string }; Returns: Json
+                           },
+"promo_usage":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "campaign_id": string,"discount_paisa": number,"uses": number
+            }[]
+                           },
+"save_promo_campaign":
+{ Args: { "p_all_shops": boolean,"p_amount_paisa": number,"p_category_ids": string[],"p_code": string,"p_ends_on": string,"p_id": string,"p_is_active": boolean,"p_kind": string,"p_max_discount_paisa": number,"p_max_uses": number,"p_min_bill_paisa": number,"p_name": string,"p_once_per_customer": boolean,"p_owner_shop_id": string,"p_percent": number,"p_shop_ids": string[],"p_starts_on": string }; Returns: string
+                           },
+"set_promo_active":
+{ Args: { "p_active": boolean,"p_id": string }; Returns: undefined
+                           },
 "check_voucher":
 { Args: { "p_code": string,"p_shop_id": string }; Returns: Json
                            },
 "checkout":
-{ Args: { "p_account_payment"?: Json,"p_approval_id": string,"p_client_ref"?: string,"p_customer_id": string,"p_items": Json,"p_note"?: string,"p_payments": Json,"p_price_type": Database["public"]['Enums']["price_type"],"p_shop_id": string }; Returns: Json
+{ Args: { "p_promo_code"?: string,"p_account_payment"?: Json,"p_approval_id": string,"p_client_ref"?: string,"p_customer_id": string,"p_items": Json,"p_note"?: string,"p_payments": Json,"p_price_type": Database["public"]['Enums']["price_type"],"p_shop_id": string }; Returns: Json
                            },
 "confirm_invoice_receipt":
 { Args: { "p_invoice_id": string,"p_items"?: Json }; Returns: Json
@@ -1153,7 +1248,7 @@ isOneToOne: false
 { Args: { "p_items": Json,"p_note"?: string,"p_shop_id": string,"p_supplier_invoice_no": string,"p_supplier_name": string }; Returns: Json
                            },
 "create_sale":
-{ Args: { "p_approval_id": string,"p_client_ref"?: string,"p_customer_id": string,"p_items": Json,"p_note"?: string,"p_payments": Json,"p_price_type": Database["public"]['Enums']["price_type"],"p_shop_id": string }; Returns: Json
+{ Args: { "p_promo_code"?: string,"p_approval_id": string,"p_client_ref"?: string,"p_customer_id": string,"p_items": Json,"p_note"?: string,"p_payments": Json,"p_price_type": Database["public"]['Enums']["price_type"],"p_shop_id": string }; Returns: Json
                            },
 "create_shop":
 { Args: { "p_address"?: string,"p_code": string,"p_expires_at"?: string,"p_name": string,"p_phone"?: string,"p_type": Database["public"]['Enums']["shop_type"] }; Returns: string

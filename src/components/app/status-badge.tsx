@@ -30,6 +30,11 @@ const VARIANTS: Record<string, Variant> = {
   voucher_redeemed: "success",
   voucher_void: "muted",
   voucher_expired: "danger",
+  promo_running: "success",
+  promo_scheduled: "info",
+  promo_paused: "warning",
+  promo_ended: "muted",
+  promo_used_up: "muted",
 };
 
 /** Status pill (DESIGN.md §7). */

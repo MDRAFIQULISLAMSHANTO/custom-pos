@@ -75,5 +75,6 @@
   "share": "Share",
   "categoryProducts": "{count, plural, one {# product sold} other {# products sold}}",
   "searchProduct": "Search by product name",
-  "searchCustomer": "Search by name or phone"
+  "searchCustomer": "Search by name or phone",
+  "promoDiscounts": "Promo discounts"
 }

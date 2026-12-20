@@ -75,5 +75,6 @@
   "share": "অংশ",
   "categoryProducts": "{count, plural, one {#টি পণ্য বিক্রি} other {#টি পণ্য বিক্রি}}",
   "searchProduct": "পণ্যের নাম দিয়ে খুঁজুন",
-  "searchCustomer": "নাম বা ফোন দিয়ে খুঁজুন"
+  "searchCustomer": "নাম বা ফোন দিয়ে খুঁজুন",
+  "promoDiscounts": "প্রোমো ছাড়"
 }

@@ -8,7 +8,7 @@ import { getPaper } from "@/lib/paper";
 import { AutoPrint } from "../../auto-print";
 import { Roll } from "../../roll";
 
-type Item = { id: string; product_name: string; qty: number; unit_price_paisa: number; line_total_paisa: number; is_incentive: boolean };
+type Item = { id: string; product_name: string; qty: number; unit_price_paisa: number; line_total_paisa: number; discount_paisa: number; is_incentive: boolean };
 type Payment = { id: string; method: string; amount_paisa: number; cash_received_paisa: number | null; change_paisa: number | null; reference: string | null };
 
 /** A hairline, not a row of dashes: thermal paper renders a rule more cleanly. */
@@ -35,7 +35,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const paper = await getPaper();
   const [{ data: sale }, { data: items }, { data: payments }, { data: accountPay }] = await Promise.all([
     supabase.from("sales").select("*, customers(name, phone), shops(name, address, phone)").eq("id", id).maybeSingle(),
-    supabase.from("sale_items").select("id, product_name, qty, unit_price_paisa, line_total_paisa, is_incentive").eq("sale_id", id).order("created_at"),
+    supabase.from("sale_items").select("id, product_name, qty, unit_price_paisa, line_total_paisa, discount_paisa, is_incentive").eq("sale_id", id).order("created_at"),
     supabase.from("sale_payments").select("id, method, amount_paisa, cash_received_paisa, change_paisa, reference").eq("sale_id", id),
     supabase.from("customer_payments").select("receipt_no, method, amount_paisa").eq("sale_id", id).maybeSingle(),
   ]);
@@ -97,13 +97,21 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
                   </span>
                 </td>
                 <td className="py-[2px] text-right tabular-nums whitespace-nowrap">
-                  {i.is_incentive ? tc("free") : formatBDT(i.line_total_paisa)}
+                  {/* At the list price: a promo comes off the bill below, in one line. */}
+                  {i.is_incentive ? tc("free") : formatBDT(Number(i.line_total_paisa) + Number(i.discount_paisa))}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
 
+        {Number(sale.discount_paisa) > 0 && (
+          <>
+            <Rule />
+            <Row label={t("subtotal")} value={formatBDT(Number(sale.total_paisa) + Number(sale.discount_paisa))} />
+            <Row label={t("promo", { code: sale.promo_code ?? "" })} value={formatBDT(-Number(sale.discount_paisa))} />
+          </>
+        )}
         <Rule heavy />
         <p className="flex items-baseline justify-between gap-2">
           <span className="font-display text-[14px] font-bold">{t("total")}</span>

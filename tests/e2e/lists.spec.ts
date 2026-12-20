@@ -84,7 +84,7 @@ test("the counter's shelf shows one category at a time", async ({ page }) => {
   await openCounter(page, "sonapur", "rahim", "123456");
   const shelf = page.getByRole("region", { name: "Products" });
   await page.getByRole("radio", { name: "Oil & ghee" }).click();
-  await expect(shelf.getByRole("button", { name: /Soybean Oil 1L/ })).toBeVisible();
+  await expect(shelf.getByRole("button", { name: /Soybean Oil 5L/ })).toBeVisible();
   await expect(shelf.getByRole("button", { name: /Miniket Rice/ })).toHaveCount(0);
   await page.getByRole("radio", { name: "All", exact: true }).click();
   await expect(shelf.getByRole("button", { name: /Miniket Rice/ }).first()).toBeVisible();

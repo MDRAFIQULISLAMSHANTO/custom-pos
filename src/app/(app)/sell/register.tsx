@@ -24,7 +24,7 @@ import { ProductPicker } from "@/components/app/product-picker";
 import { useApp } from "@/components/app/context";
 import { AccountPaymentDialog, useBalanceText } from "@/components/app/account-payment";
 import { CustomerPicker } from "./customer-picker";
-import { PaymentSheet, type AccountPayment, type PaymentLine } from "./payment-sheet";
+import { PaymentSheet, type AccountPayment, type CartItem, type PaymentLine } from "./payment-sheet";
 import { WholesaleDialog } from "./wholesale-dialog";
 import { CameraScan } from "./camera-scan";
 import { QuickPicks } from "./quick-picks";
@@ -125,6 +125,7 @@ export function Register({
   const total = lines.reduce((sum, l) => sum + lineTotal(unitOf(l), l.qty), 0);
   const itemCount = lines.reduce((sum, l) => sum + l.qty, 0);
   const giftCount = lines.reduce((sum, l) => sum + (l.gift ? l.qty : 0), 0);
+  const cartItems: CartItem[] = lines.map((l) => ({ product_id: l.productId, qty: l.qty, is_incentive: l.gift }));
   const qtyInCart = (productId: string) => lines.filter((l) => l.productId === productId).reduce((s, l) => s + l.qty, 0);
 
   const addProduct = useCallback(
@@ -198,18 +199,19 @@ export function Register({
     }
   };
 
-  const complete = async (payments: PaymentLine[], account: AccountPayment | null) => {
+  const complete = async (payments: PaymentLine[], account: AccountPayment | null, promoCode: string | null) => {
     setBusy(true);
     const { data, error } = await supabaseBrowser().rpc("checkout", {
       p_shop_id: shopId,
       p_customer_id: customer?.id ?? null,
       p_price_type: priceType,
       p_approval_id: approval?.id ?? null,
-      p_items: lines.map((l) => ({ product_id: l.productId, qty: l.qty, is_incentive: l.gift })),
+      p_items: cartItems,
       p_payments: payments,
       p_account_payment: account,
       p_client_ref: clientRef.current,
       p_note: undefined,
+      p_promo_code: promoCode ?? undefined,
     });
     setBusy(false);
     if (error) {
@@ -445,6 +447,8 @@ export function Register({
         onOpenChange={(o) => { setPayOpen(o); if (!o) focusScan(); }}
         shopId={shopId}
         total={total}
+        items={cartItems}
+        priceType={priceType}
         customer={customer}
         busy={busy}
         onComplete={complete}

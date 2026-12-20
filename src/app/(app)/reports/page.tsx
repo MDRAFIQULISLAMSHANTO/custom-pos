@@ -19,7 +19,7 @@ import { DuesAgeing, type AgeingRow } from "@/components/app/dues-ageing";
 import { Badge } from "@/components/ui/badge";
 
 type SalesRow = { period: string; shop_id: string; bills: number; items_qty: number; sales_paisa: number; cogs_paisa: number; gross_profit_paisa: number; incentive_qty: number; incentive_cost_paisa: number };
-type Pnl = { shop_type: string; sales_paisa: number; returns_paisa: number; net_sales_paisa: number; cogs_paisa: number; gross_profit_paisa: number; expenses_paisa: number; vouchers_paisa?: number; net_profit_paisa: number; share_pct: number | null; depot_share_paisa: number | null; partner_share_paisa: number | null };
+type Pnl = { shop_type: string; sales_paisa: number; returns_paisa: number; net_sales_paisa: number; cogs_paisa: number; gross_profit_paisa: number; expenses_paisa: number; vouchers_paisa?: number; discounts_paisa?: number; net_profit_paisa: number; share_pct: number | null; depot_share_paisa: number | null; partner_share_paisa: number | null };
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -205,6 +205,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           <Section title={t("tabs.pnl")} bodyClassName="p-0">
             <ul className="divide-y">
               {line(t("sales"), n(p.sales_paisa))}
+              {n(p.discounts_paisa) > 0 && line(t("promoDiscounts"), -n(p.discounts_paisa))}
               {line(t("returns"), -n(p.returns_paisa))}
               {line(t("netSales"), n(p.net_sales_paisa), true)}
               {line(t("cogs"), -n(p.cogs_paisa))}

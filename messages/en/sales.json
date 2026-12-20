@@ -23,5 +23,7 @@
   "returnsOff": "Customer returns are turned off.",
   "alreadyReturned": "{count} already returned or pending",
   "returns": "Returns on this bill",
-  "searchPlaceholder": "Bill no. or customer"
+  "searchPlaceholder": "Bill no. or customer",
+  "promo": "Promo",
+  "lineDiscount": "{amount} promo off"
 }

@@ -49,7 +49,7 @@ function NavTile({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
         // The two height ranges must not overlap: both rules set padding, and the CSS does not promise
         // which of two matching ones comes last.
         "flex flex-col items-center gap-1 rounded-xl px-0.5 py-2 text-center text-muted-foreground transition-colors duration-150",
-        "[@media(max-height:860px)]:gap-0.5 [@media(min-height:781px)_and_(max-height:860px)]:py-1.5 [@media(max-height:780px)]:py-[3px]",
+        "[@media(max-height:860px)]:gap-0.5 [@media(min-height:781px)_and_(max-height:860px)]:py-1 [@media(max-height:780px)]:py-[3px]",
         "hover:bg-muted hover:text-foreground",
         active && "bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground",
       )}

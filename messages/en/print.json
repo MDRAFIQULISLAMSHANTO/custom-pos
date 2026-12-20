@@ -30,5 +30,7 @@
   "paidToAccount": "Paid to account, receipt #{no}",
   "creditAfter": "Credit balance",
   "paper": "Receipt paper",
-  "mm": "{size} mm"
+  "mm": "{size} mm",
+  "subtotal": "Subtotal",
+  "promo": "Promo {code}"
 }

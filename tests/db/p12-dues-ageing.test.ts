@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addDaysToDate, todayDhaka } from "../../src/lib/dates";
 import { as, depotProduct, fails, newShop, ok, service, shopDue, stockShop, taka } from "./helpers";
 
 type Charge = { id: string; due_date: string; amount_paisa: number; outstanding_paisa: number; days_overdue: number; note: string | null };
@@ -7,7 +8,8 @@ type Ageing = {
   d1_30_paisa: number; d31_60_paisa: number; d61_90_paisa: number; over_90_paisa: number; oldest_days: number;
 };
 
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+// Business days are Dhaka days (CLAUDE.md rule 6): a UTC date is a day behind after midnight in Dhaka.
+const daysAgo = (n: number) => addDaysToDate(todayDhaka(), -n);
 
 describe("Collections: due dates, allocation and dues ageing", () => {
   it("an invoice charge is dated by the terms snapshotted on the invoice", async () => {
@@ -23,7 +25,7 @@ describe("Collections: due dates, allocation and dues ageing", () => {
     // 30 days by default, so nothing is overdue the day it arrives.
     expect(charges[0]!.days_overdue).toBe(0);
     const due = new Date(charges[0]!.due_date).getTime();
-    const today = new Date(new Date().toISOString().slice(0, 10)).getTime();
+    const today = new Date(todayDhaka()).getTime();
     expect(Math.round((due - today) / 86_400_000)).toBe(30);
   });
 

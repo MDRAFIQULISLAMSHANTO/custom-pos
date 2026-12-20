@@ -373,6 +373,42 @@ Only if D10 = sell offline. Estimate: about 1 week.
 **Acceptance**
 - Sell 3 bills offline → reconnect → 3 sales on the server once each (idempotent on UUID).
 
+### Promo campaigns (client request, 19 Dec 2026)
+The depot admin runs a campaign for chosen shops or all shops; an own-business shop admin runs one for their own shop. A partnership shop gets campaigns from the depot only.
+
+**Build** (`20261219000400_promo_campaigns.sql`, `/promotions`, Sell → Payment → Add promo code)
+- `promo_campaigns` (one globally unique code, upper case, 3–20 letters or numbers), `promo_campaign_shops`, `promo_campaign_categories`; RLS: admins of the owner side, and shop admins for depot campaigns that run at their shop. Staff use a code only through `check_promo`.
+- Discount: a percent (optional cap) or a fixed amount, off the whole bill or off the items of chosen categories; never off a free gift; retail bills only. Limits: start/end dates (Dhaka), a minimum bill (counted on what the campaign applies to), a total number of uses, once per saved customer (walk-ins are not counted).
+- `create_sale` / `checkout` take `p_promo_code`, lock the campaign (so a use limit is never overshot) and spread the discount over the discounted lines by value to the paisa (floor, then the leftover paisa to the largest remainders). `sale_items.line_total_paisa` is after the discount, so every report that adds line totals shows what the shop took; `sales.discount_paisa` and `promo_code` keep the record.
+- Returns give back the line's share after the discount (`customer_return_items.refund_paisa`; the last units take what is left). A return does not give a use back.
+- P&L: sales before discounts, then Promo discounts, then returns; net sales unchanged.
+
+**Acceptance** (`tests/db/p18-promo-campaigns.test.ts`, `tests/e2e/promotions.spec.ts`)
+- 10% at most ৳20 on 2 × ৳150 → ৳20 off, bill ৳280; ৳10 off ৳150 + ৳100 + ৳35 → 526 + 351 + 123 paisa.
+- Minimum bill, categories, retail only, not started / ended / paused, used up, once per customer, who may run a campaign and who reads it, returns 1 then 2 of 3 × ৳150 at ৳20 off → ৳143.33 + ৳286.67.
+
+### Backlog: client request of 20 Dec 2026 (on hold, not started)
+The client sent five feature groups. On hold by the owner's call; nothing below is built yet.
+
+| Group | Already built | Still missing |
+| --- | --- | --- |
+| Loyalty | Saved customers, store credit, gift vouchers, promo codes | Lifetime member with a barcode ID card (scan at Sell), member % off, monthly purchase reward |
+| Installments | Buy on due, due collection, dues ageing | Everything (skipped for now) |
+| Category & receipts | Categories, category stock/sales report with print | A receipt that changes with the product type |
+| Staff | Name, username, PIN, login/logout log, hours, sales per staff, cash close | Profile details (phone, address, NID, joining date); attendance punches (arrive, lunch out, lunch back, leave); monthly working days; per-staff activity report |
+| Agents | — | Everything |
+
+Answers already given (use these when the work starts):
+- Agents are tagged on a bill at the counter by the cashier; an agent gets a login that shows only their own sales and commission.
+- Commission is by monthly sales slabs set per agent (e.g. up to ৳50,000 = 2%, above = 3%).
+- Members get all three: an automatic % off retail bills, monthly cashback to store credit when a spend target is met, and a gift voucher when a target is met.
+- SMS to customers: skipped for now (needs a paid SMS gateway account).
+- Installments: skipped for now. If revived, the chosen pricing was down payment + markup % per plan (3/6/12 months).
+
+Defaults proposed, not yet confirmed: staff punch their own attendance and an admin can correct with a reason; the receipt "by product type" is a note per category printed on the receipt.
+
+Conflicts in the older story set (owner + 10 outlets, consignment) that came with it: C4 (a 0-stock sale goes through and is flagged) conflicts with rule 10 (blocked), and D7 (no discounts) predates promo codes. The current rules stand until the client says otherwise.
+
 ---
 
 ## 5. Order of risk
@@ -402,6 +438,7 @@ Tick each line when its phase is done (tests green, committed).
 - [ ] Phase 9: Subscriptions (AC2–AC4)
 - [ ] Phase 10: Reports and stock counts (MN1–MN5, CL3)
 - [ ] Phase 11: Offline (only if D10)
+- [x] Promo campaigns (client request, 19 Dec 2026)
 
 Decisions answered (update §2 when each comes back): D1 ☐ D2 ☑ D3 ☐ D4 ☐ D5 ☐ D6 ☐ D7 ☐ D8 ☐ D9 ☐ D10 ☐ D11 ☐
 

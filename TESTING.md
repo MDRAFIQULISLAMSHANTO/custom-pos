@@ -127,6 +127,7 @@ data** until they press **Go live**.
 8. Shops → Feni → Rules: change the profit share; Settings: global rules D1–D11 and your approval PIN.
 9. Reports: Depot overview, shop ranking, sales by shop, fast/slow products, partnership P&L (pick Feni).
 10. Stock count: start a count at any shop, scan items, submit, read the missing-stock report, approve.
+11. Promotions → New campaign: name, code (for example `EID10`), 10% off at most ৳20, Chosen shops → Sonapur Store. Optional: a minimum bill, some categories only, start and end dates, a total number of uses, once per saved customer. Pause and resume it from the list; Used and Discount given fill in as bills use it.
 
 **Shop admin (sonapur.admin@moonstar.test)**
 1. Dashboard → invoices to receive. Kabirhat's admin has one waiting: confirm and change a quantity to report a shortage.
@@ -134,7 +135,8 @@ data** until they press **Go live**.
 3. Customers: add one with a due limit, sell on Due, take a payment, print the statement.
 4. Returns → Return to depot (good + damaged); Customer returns tab: approve a return a staff member requested.
 5. Products → Our products (own business only): add your own product and buy it under Purchases.
-6. Expenses, Ledger (same numbers as the depot sees), Staff, Cash → Cash report and Statement check, Reports → P&L.
+6. Expenses, Ledger (same numbers as the depot sees), Staff, Cash → Cash report and Statement check, Reports → P&L (sales before discounts, then Promo discounts).
+7. Promotions: the depot's campaigns for Sonapur show as "From the depot" (read only). New campaign makes one for this shop only.
 
 **Staff (sonapur / karim / 234567)**
 1. Sell with the USB scanner or by typing a barcode and pressing Enter. Use the search button for items without a barcode.
@@ -144,9 +146,11 @@ data** until they press **Go live**.
 5. Sales: today's bills; open one to request a customer return.
 6. Cash: count the drawer and submit (the expected amount is never shown to staff).
 7. Leave the screen alone for 10 minutes (or user menu → Lock screen): unlock with your PIN.
+8. Promo code: Charge → Add promo code → type the code → Apply. The discount shows under the code and the amount to pay drops; the receipt shows Subtotal, Promo and Total. Codes work on retail bills only and never discount a free gift; a code from another shop, a paused or ended one, or a used-up one is refused with the reason. A return gives back what the line cost after the discount.
 
 **Partnership (feni.admin@moonstar.test)**: stock arrives only by confirming depot invoices, and what arrives is added to what the shop owes the depot (D2, on arrival); purchases and stock edits are not
 available; Reports → Profit & loss shows the 40% split, identical to the depot's view. Companiganj shows "Share not set".
+Promotions shows only the depot's campaigns that run at Feni; a partnership shop can't make its own.
 
 ## 4. Automated tests
 

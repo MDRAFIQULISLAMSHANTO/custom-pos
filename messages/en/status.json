@@ -22,5 +22,10 @@
   "voucher_issued": "Ready to use",
   "voucher_redeemed": "Used",
   "voucher_void": "Cancelled",
-  "voucher_expired": "Expired"
+  "voucher_expired": "Expired",
+  "promo_running": "Running",
+  "promo_scheduled": "Upcoming",
+  "promo_paused": "Paused",
+  "promo_ended": "Ended",
+  "promo_used_up": "Used up"
 }

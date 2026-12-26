@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { getBalances, getCategories, getCompanies, getProducts, getRule } from "@/lib/data";
+import { getBalances, getCategories, getCompanies, getProducts, getRule, getUnits } from "@/lib/data";
 import { param, pick, searchTerm, type SearchParams } from "@/lib/params";
 import { formatDateTime, todayDhaka } from "@/lib/dates";
 import { toTakaInput } from "@/lib/money";
@@ -27,12 +27,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const canEdit = (ctx.role === "depot_admin" && owner === ctx.depot.id) || (isOwn && tab === "own");
   const showCost = canEdit;
 
-  const [products, balances, reorderRule, companies, categories] = await Promise.all([
+  const [products, balances, reorderRule, companies, categories, units] = await Promise.all([
     getProducts([owner], true),
     getBalances(ctx.shop.id),
     getRule<number>("default_reorder_level", ctx.shop.id),
     getCompanies(),
     getCategories(),
+    getUnits(),
   ]);
   const defaultReorder = reorderRule ?? 0;
   const companyName = new Map(companies.map((c) => [c.id, c.name]));
@@ -70,7 +71,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       p.reorder_level, stockOf(p), p.is_active ? "active" : "inactive",
     ]),
   ];
-  const form = { defaultReorder, ownerShopId: owner, companies, categories };
+  const form = { defaultReorder, ownerShopId: owner, companies, categories, units };
   const addButton = canEdit ? <ProductFormButton {...form} /> : undefined;
 
   return (

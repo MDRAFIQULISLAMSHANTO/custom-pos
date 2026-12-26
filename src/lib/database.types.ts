@@ -534,6 +534,12 @@ isOneToOne: false
       referencedRelation: "companies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "products_unit_fkey"
+      columns: ["unit"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["name"]
+    },{
       foreignKeyName: "products_owner_shop_id_fkey"
       columns: ["owner_shop_id"]
 isOneToOne: false
@@ -1146,6 +1152,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"units": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"vouchers": {
                   Row: {
                     "amount_paisa": number,"code": string,"created_at": string,"created_by": string | null,"expires_on": string | null,"id": string,"note": string | null,"redeemed_at": string | null,"redeemed_by": string | null,"redeemed_sale_id": string | null,"shop_id": string,"status": string,"voided_at": string | null,"voided_by": string | null
@@ -1439,6 +1459,9 @@ isOneToOne: false
                            },
 "save_supplier":
 { Args: { "p_address"?: string,"p_is_active"?: boolean,"p_name": string,"p_note"?: string,"p_payment_terms_days"?: number,"p_phone"?: string,"p_shop_id": string,"p_supplier_id"?: string }; Returns: Json
+                           },
+"save_unit":
+{ Args: { "p_id": string,"p_is_active"?: boolean,"p_name": string }; Returns: string
                            },
 "set_approval_pin":
 { Args: { "p_pin": string }; Returns: undefined

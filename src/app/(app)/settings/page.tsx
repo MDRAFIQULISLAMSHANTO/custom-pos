@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { db, getCategories, getCompanies } from "@/lib/data";
+import { db, getCategories, getCompanies, getUnits } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
@@ -33,6 +33,7 @@ export default async function SettingsPage() {
   let demo: DemoStatus | null = null;
   let companies: ProductGroupRow[] = [];
   let categories: ProductGroupRow[] = [];
+  let units: ProductGroupRow[] = [];
   let opened: string | null = null;
   if (ctx.role === "shop_admin") {
     const supabase = await db();
@@ -41,19 +42,21 @@ export default async function SettingsPage() {
   }
   if (ctx.role === "depot_admin") {
     const supabase = await db();
-    const [{ data }, { data: status }, companyList, categoryList, { data: products }] = await Promise.all([
+    const [{ data }, { data: status }, companyList, categoryList, unitList, { data: products }] = await Promise.all([
       supabase.from("business_rules").select("key, value").is("shop_id", null),
       supabase.rpc("demo_status"),
       getCompanies(),
       getCategories(),
+      getUnits(),
       // Every product the depot can see: the shops' own ones are filed in the same categories.
-      supabase.from("products").select("company_id, category_id"),
+      supabase.from("products").select("company_id, category_id, unit"),
     ]);
     values = Object.fromEntries(((data ?? []) as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
     demo = (status as DemoStatus | null) ?? null;
-    const filed = (products ?? []) as { company_id: string | null; category_id: string | null }[];
+    const filed = (products ?? []) as { company_id: string | null; category_id: string | null; unit: string }[];
     companies = companyList.map((c) => ({ ...c, products: filed.filter((p) => p.company_id === c.id).length }));
     categories = categoryList.map((c) => ({ ...c, products: filed.filter((p) => p.category_id === c.id).length }));
+    units = unitList.map((u) => ({ ...u, products: filed.filter((p) => p.unit === u.name).length }));
   }
   return (
     <>
@@ -87,6 +90,11 @@ export default async function SettingsPage() {
         {ctx.role === "depot_admin" && (
           <Section id="categories" title={t("categories.title")}>
             <ProductGroups kind="categories" rows={categories} />
+          </Section>
+        )}
+        {ctx.role === "depot_admin" && (
+          <Section id="units" title={t("units.title")}>
+            <ProductGroups kind="units" rows={units} />
           </Section>
         )}
         {ctx.role === "depot_admin" && (

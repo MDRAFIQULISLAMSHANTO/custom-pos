@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Barcode, Pencil, Plus } from "lucide-react";
 import { tryTaka, toTakaInput } from "@/lib/money";
 import { inStoreBarcode } from "@/lib/barcode";
-import type { Category, Company, Product } from "@/lib/types";
+import type { Category, Company, Product, Unit } from "@/lib/types";
 import { useRpc } from "@/hooks/use-rpc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -23,12 +23,15 @@ export function ProductFormButton({
   variant,
   companies = [],
   categories = [],
+  units = [],
 }: {
   variant?: "default" | "outline";
   /** Companies to pick from: the active ones, plus the product's own if it is no longer active. */
   companies?: Company[];
   /** Categories to pick from, by the same rule. */
   categories?: Category[];
+  /** Units of measure from Settings, by the same rule. */
+  units?: Unit[];
   ownerShopId: string;
   product?: Product;
   compact?: boolean;
@@ -42,7 +45,7 @@ export function ProductFormButton({
   const initial = () => ({
     name: product?.name ?? "",
     barcode: product?.barcode ?? "",
-    unit: product?.unit ?? "pcs",
+    unit: product?.unit ?? (units.some((u) => u.is_active && u.name === "pcs") ? "pcs" : (units.find((u) => u.is_active)?.name ?? "pcs")),
     purchase: product ? toTakaInput(product.purchase_price_paisa) : "",
     wholesale: product ? toTakaInput(product.wholesale_price_paisa) : "",
     retail: product ? toTakaInput(product.retail_price_paisa) : "",
@@ -59,6 +62,9 @@ export function ProductFormButton({
     setOpen(true);
   };
   const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }));
+  // The active units, plus the product's own when it is no longer active (or not on the list).
+  const unitOptions = units.filter((u) => u.is_active || u.name === form.unit).map((u) => u.name);
+  if (!unitOptions.includes(form.unit)) unitOptions.unshift(form.unit);
   const purchase = tryTaka(form.purchase);
   const wholesale = tryTaka(form.wholesale);
   const retail = tryTaka(form.retail);
@@ -159,7 +165,11 @@ export function ProductFormButton({
               </Field>
               <Field>
                 <FieldLabel htmlFor="p-unit">{t("unit")}</FieldLabel>
-                <Input id="p-unit" value={form.unit} onChange={(e) => set("unit", e.target.value)} />
+                <NativeSelect id="p-unit" value={form.unit} onChange={(e) => set("unit", e.target.value)} className="w-full">
+                  {unitOptions.map((u) => (
+                    <NativeSelectOption key={u} value={u}>{u}</NativeSelectOption>
+                  ))}
+                </NativeSelect>
               </Field>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

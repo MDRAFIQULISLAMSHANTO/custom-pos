@@ -6,7 +6,7 @@ import {
   Truck, Undo2, Users,
 } from "lucide-react";
 import { requireRole } from "@/lib/session";
-import { db, getRule, rpc } from "@/lib/data";
+import { db, getCategories, getCompanies, getRule, getUnits, rpc } from "@/lib/data";
 import { formatBDT, formatBDTCompact } from "@/lib/money";
 import { addDaysToDate, addMonthsToDate, formatDate, formatMonth, hourDhaka, todayDhaka } from "@/lib/dates";
 import { param, periodFromParams, previousPeriod, type SearchParams } from "@/lib/params";
@@ -182,7 +182,7 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
   const requested = param(sp, "shop");
   const shop = shops.some((s) => s.id === requested) ? requested! : null;
 
-  const [overview, before, now, then, dues, ageing, expiring, lowStock, bills, reorder, { data: invoices }] =
+  const [overview, before, now, then, dues, ageing, expiring, lowStock, bills, reorder, { data: invoices }, companies, categories, units] =
     await Promise.all([
       rpc<Record<string, number>>("depot_overview", { p_from: from, p_to: to }),
       rpc<Record<string, number>>("depot_overview", { p_from: prev.from, p_to: prev.to }),
@@ -199,6 +199,9 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
         .select("id, invoice_no, status, total_paisa, created_at, shops!depot_invoices_shop_id_fkey(name)")
         .order("created_at", { ascending: false })
         .limit(5),
+      getCompanies(),
+      getCategories(),
+      getUnits(),
     ]);
 
   const period = query({ from, to });
@@ -242,7 +245,8 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
       <QuickActions>
         <Button asChild><Link href="/invoices/new"><FileText /> {t("newInvoice")}</Link></Button>
         <Button variant="outline" asChild><Link href="/purchases/new"><ShoppingCart /> {t("newPurchase")}</Link></Button>
-        <ProductFormButton ownerShopId={ctx.shop.id} defaultReorder={Number(reorder ?? 100)} variant="outline" />
+        <ProductFormButton ownerShopId={ctx.shop.id} defaultReorder={Number(reorder ?? 100)} variant="outline"
+          companies={companies} categories={categories} units={units} />
         <NewShopButton variant="outline" />
         <Button variant="outline" asChild><Link href="/accounting/day-book"><BookOpen /> {t("dayBook")}</Link></Button>
       </QuickActions>

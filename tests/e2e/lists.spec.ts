@@ -80,6 +80,23 @@ test("labels: one page per label on a label printer, at the label's size", async
   await noHorizontalScroll(page);
 });
 
+test("a product's unit is picked from the units list kept in Settings", async ({ page }) => {
+  await signIn(page, "depot");
+  await page.goto("/settings");
+  const units = page.locator("#units");
+  await expect(units.getByRole("heading", { name: "Units of measure" })).toBeVisible();
+  await expect(units.getByText("kg", { exact: true })).toBeVisible();
+  await noHorizontalScroll(page);
+
+  await page.goto("/products");
+  await openDialog(page, "Add product", page.getByLabel("Product name"));
+  const unit = page.getByLabel("Unit", { exact: true });
+  await expect(unit).toHaveValue("pcs");
+  await unit.selectOption("kg");
+  await expect(unit).toHaveValue("kg");
+  await expect(unit.locator("option", { hasText: "litre" })).toHaveCount(1);
+});
+
 test("the counter's shelf shows one category at a time", async ({ page }) => {
   await openCounter(page, "sonapur", "rahim", "123456");
   const shelf = page.getByRole("region", { name: "Products" });

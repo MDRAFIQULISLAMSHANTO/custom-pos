@@ -66,6 +66,8 @@
   "PRODUCT_NOT_FOUND": "No product has this barcode.",
   "UNKNOWN_CATEGORY": "No category has this name. Add it in Settings first.",
   "UNKNOWN_COMPANY": "No company has this name. Add it in Settings first.",
+  "UNKNOWN_UNIT": "No unit has this name. Add it in Settings → Units first.",
+  "UNIT_INACTIVE": "This unit is no longer in use. Pick another, or switch it back on in Settings → Units.",
   "ROUNDED_BARCODE": "The spreadsheet shortened this barcode. Format the column as text and type it again.",
   "PROMO_NOT_FOUND": "No promo code like this runs at this shop.",
   "PROMO_PAUSED": "This promo is paused.",

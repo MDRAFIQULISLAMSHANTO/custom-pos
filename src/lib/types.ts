@@ -62,6 +62,8 @@ export type Product = {
 export type Company = { id: string; name: string; is_active: boolean };
 export type Category = { id: string; name: string; is_active: boolean };
 
+export type Unit = { id: string; name: string; is_active: boolean };
+
 export type StockBalance = {
   shop_id: string;
   product_id: string;

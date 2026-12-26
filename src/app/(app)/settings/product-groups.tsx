@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, Pencil, Plus, Tag } from "lucide-react";
+import { Building2, Pencil, Plus, Ruler, Tag } from "lucide-react";
 import { useRpc } from "@/hooks/use-rpc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,17 +12,18 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
 export type ProductGroupRow = { id: string; name: string; is_active: boolean; products: number };
-type Kind = "companies" | "categories";
-const SAVE = { companies: "save_company", categories: "save_category" } as const;
+type Kind = "companies" | "categories" | "units";
+const SAVE = { companies: "save_company", categories: "save_category", units: "save_unit" } as const;
+const ICON = { companies: Building2, categories: Tag, units: Ruler } as const;
 
 /**
- * The two lists a product is filed under: the company it is bought from (feedback 10)
- * and its category. They are kept the same way, so one component edits both.
+ * The lists a product is filed under: the company it is bought from (feedback 10), its
+ * category and its unit of measure. They are kept the same way, so one component edits all three.
  */
 export function ProductGroups({ kind, rows }: { kind: Kind; rows: ProductGroupRow[] }) {
   const t = useTranslations(`settings.${kind}`);
   const [editing, setEditing] = useState<ProductGroupRow | "new" | null>(null);
-  const Icon = kind === "companies" ? Building2 : Tag;
+  const Icon = ICON[kind];
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{t("body")}</p>

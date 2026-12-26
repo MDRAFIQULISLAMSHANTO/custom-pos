@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseServer } from "./supabase/server";
-import type { Category, Company, Product, Shop, StockBalance } from "./types";
+import type { Category, Company, Product, Shop, StockBalance, Unit } from "./types";
 
 export async function db() {
   return supabaseServer();
@@ -31,6 +31,13 @@ export async function getCategories(): Promise<Category[]> {
   const supabase = await supabaseServer();
   const { data } = await supabase.from("categories").select("id, name, is_active").order("created_at");
   return (data ?? []) as Category[];
+}
+
+/** The units-of-measure list, A to Z. A product's unit is one of these names. */
+export async function getUnits(): Promise<Unit[]> {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("units").select("id, name, is_active").order("name");
+  return (data ?? []) as Unit[];
 }
 
 export async function getBalances(shopId: string): Promise<Map<string, StockBalance>> {

@@ -92,5 +92,19 @@
     "name": "Category name",
     "activeLabel": "In use (shown when adding products)",
     "saved": "Category saved"
+  },
+  "units": {
+    "title": "Units of measure",
+    "body": "How a product is counted and sold: pcs, kg, litre, box. The product form picks its unit from this list. Renaming a unit renames it on every product.",
+    "empty": "No units yet.",
+    "products": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "inactive": "Not in use",
+    "edit": "Edit {name}",
+    "add": "Add unit",
+    "addTitle": "New unit",
+    "editTitle": "Edit unit",
+    "name": "Unit name",
+    "activeLabel": "In use (shown when adding products)",
+    "saved": "Unit saved"
   }
 }

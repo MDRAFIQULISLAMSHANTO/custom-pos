@@ -34,6 +34,22 @@ test("the depot creates a 10% campaign, at most ৳20, for Sonapur", async ({ pa
   await expect(shown(page, "10% off · up to ৳20.00")).toBeVisible();
 });
 
+test("the campaign form ends at its buttons, however long the shop list is", async ({ page }) => {
+  await signIn(page, "depot");
+  await page.goto("/promotions");
+  await openDialog(page, "New campaign", page.getByLabel("Campaign name"));
+  await page.getByRole("radio", { name: "Chosen shops" }).click();
+  await expect(page.getByRole("checkbox", { name: "Sonapur Store" })).toBeVisible();
+  // The checkboxes' hidden form inputs must stay inside the shop list's own scroll
+  // box; outside it they stretch the dialog far below the Save button.
+  const below = await page.locator('[data-slot="dialog-content"]').evaluate((el) => {
+    const footer = el.querySelector('[data-slot="dialog-footer"]')!;
+    const end = footer.getBoundingClientRect().bottom - el.getBoundingClientRect().top + el.scrollTop;
+    return el.scrollHeight - end;
+  });
+  expect(below).toBeLessThan(48);
+});
+
 test("Sonapur's cashier applies the code at Sell and the bill is ৳20 less", async ({ page }) => {
   test.skip(!code, "needs the campaign from the test before");
   await openCounter(page, "sonapur", "karim", "234567");

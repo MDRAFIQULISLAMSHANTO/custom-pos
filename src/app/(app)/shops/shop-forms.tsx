@@ -205,7 +205,7 @@ export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Tr
                 <SegmentedItem value="manual">{td("allocateManual")}</SegmentedItem>
               </Segmented>
               {manual && (
-                <ul className="mt-2 max-h-56 divide-y overflow-y-auto rounded-lg border">
+                <ul className="relative mt-2 max-h-56 divide-y overflow-y-auto rounded-lg border">
                   {(charges ?? []).length === 0 ? (
                     <li className="px-3 py-4 text-sm text-muted-foreground">{td("openChargesEmpty")}</li>
                   ) : (charges ?? []).map((c) => (

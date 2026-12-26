@@ -117,8 +117,10 @@ export function PromoFormButton({
     if (!error) setOpen(false);
   };
 
+  // `relative` keeps each checkbox's hidden form input (absolutely positioned) inside
+  // the list's scroll box; without it they stretch the dialog far below its buttons.
   const checklist = (name: string, options: Option[], picked: string[], onChange: (ids: string[]) => void, invalid: boolean) => (
-    <ul className={cn("mt-1 max-h-48 divide-y overflow-y-auto rounded-lg border", invalid && "border-danger")}>
+    <ul className={cn("relative mt-1 max-h-48 divide-y overflow-y-auto rounded-lg border", invalid && "border-danger")}>
       {options.map((o) => (
         <li key={o.id} className="flex items-center gap-3 px-3 py-2">
           <Checkbox id={`${name}-${o.id}`} checked={picked.includes(o.id)} onCheckedChange={(v) => onChange(toggle(picked, o.id, v === true))} />

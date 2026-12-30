@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { requireRole } from "@/lib/session";
 import { db, getShops } from "@/lib/data";
 import { formatDate, spanRange } from "@/lib/dates";

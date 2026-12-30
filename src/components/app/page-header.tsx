@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons";
 
 export function PageHeader({
   title,
@@ -16,14 +16,14 @@ export function PageHeader({
   backLabel?: string;
 }) {
   return (
-    <div className="mb-4 flex flex-col gap-3 md:mb-5 md:flex-row md:items-center md:justify-between print:mb-3">
-      <div className="flex min-w-0 flex-col gap-0.5">
+    <div className="mb-5 flex flex-col gap-3 md:mb-6 md:flex-row md:items-center md:justify-between print:mb-3">
+      <div className="flex min-w-0 flex-col gap-1">
         {backHref && (
           <Link
             href={backHref}
-            className="-ml-1 inline-flex w-fit items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground print:hidden"
+            className="-ml-1 inline-flex w-fit items-center gap-0.5 rounded-full py-1 pr-3 pl-1.5 font-display text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground print:hidden"
           >
-            <ChevronLeft className="size-3.5" aria-hidden /> {backLabel}
+            <ChevronLeft className="size-4" aria-hidden /> {backLabel}
           </Link>
         )}
         <h1 className="text-page-title">{title}</h1>

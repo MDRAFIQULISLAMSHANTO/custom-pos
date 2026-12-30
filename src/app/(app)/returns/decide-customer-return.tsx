@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { Button } from "@/components/ui/button";
 

@@ -65,7 +65,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
   const label = (r: Entry) => `${t(`type.${r.type}` as never)}${r.note ? ` · ${r.note}` : ""}`;
   const doc = (r: Entry) =>
     r.ref_table === "purchases" && r.ref_id ? (
-      <Link href={`/purchases/${r.ref_id}`} className="text-xs text-info-text underline-offset-2 hover:underline print:hidden">
+      <Link href={`/purchases/${r.ref_id}`} className="text-xs underline decoration-line-strong underline-offset-4 hover:decoration-foreground print:hidden">
         {tc("open")}
       </Link>
     ) : null;

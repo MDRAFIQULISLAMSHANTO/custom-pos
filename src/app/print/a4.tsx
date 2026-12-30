@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { formatDateTime } from "@/lib/dates";
 
@@ -10,9 +11,12 @@ export async function A4({ title, subtitle, party, children, printedLabel }: { t
       <style>{`@page { size: A4 portrait; margin: 15mm; }`}</style>
       <div className="mx-auto max-w-[180mm] p-6 text-[12px] text-black print:p-0">
         <header className="mb-6 flex items-start justify-between gap-4 border-b border-black pb-3">
-          <div>
-            <p className="font-display text-xl font-extrabold">{t("appName")}</p>
-            {subtitle}
+          <div className="flex items-start gap-3">
+            <Image src="/brand/faiyaz-receipt-logo-black.svg" alt="" width={257} height={292} priority className="h-12 w-auto" />
+            <div>
+              <p className="font-display text-xl font-semibold">{t("businessName")}</p>
+              {subtitle}
+            </div>
           </div>
           <div className="text-right">
             <p className="font-display text-lg font-bold">{title}</p>

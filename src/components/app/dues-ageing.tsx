@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone } from "lucide-react";
+import { Phone } from "@/components/icons";
 import { getTranslations } from "next-intl/server";
 import { formatBDT } from "@/lib/money";
 import { Breakdown } from "./breakdown";
@@ -106,7 +106,7 @@ function CallLink({ phone, label }: { phone: string; label: string }) {
     <Link
       href={`tel:${phone.replace(/[^\d+]/g, "")}`}
       aria-label={label}
-      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:text-info-text hover:underline print:no-underline"
+      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline print:no-underline"
     >
       <Phone className="size-3 shrink-0" aria-hidden />
       <span className="money">{phone}</span>

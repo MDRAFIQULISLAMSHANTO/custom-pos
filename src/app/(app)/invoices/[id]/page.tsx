@@ -85,7 +85,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <Section title={t("shortages")} className="mt-4" bodyClassName="p-0">
           <ul className="divide-y">
             {shortageRows.map((s) => (
-              <li key={s.id} className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-5">
+              <li key={s.id} className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6">
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{s.products?.name}</span>
                   <span className="text-xs text-warning-text">{t("shortageQty", { count: s.qty })}</span>

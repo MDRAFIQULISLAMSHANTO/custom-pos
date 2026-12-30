@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Lock, PauseCircle, Phone, Store } from "lucide-react";
+import { Lock, PauseCircle, Phone, Store } from "@/components/icons";
 import { getContext, homePath, isShutOut } from "@/lib/session";
 import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { BrandMark } from "@/components/app/brand-mark";
+import { CenteredPage } from "@/components/app/centered-page";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/app/actions/auth";
 
@@ -33,9 +33,7 @@ export default async function LockedPage() {
     },
   }[kind];
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-band p-4">
-      <div className="flex w-full max-w-md flex-col items-center gap-5 rounded-3xl bg-background p-6 text-center shadow-float md:p-8">
-        <BrandMark className="size-10 text-base" />
+    <CenteredPage>
         <span
           className={cn(
             "flex size-12 items-center justify-center rounded-full",
@@ -50,14 +48,13 @@ export default async function LockedPage() {
           <h1 className="text-page-title">{title}</h1>
           <p className="text-sm text-muted-foreground">{body}</p>
         </div>
-        <p className="flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-medium">
+        <p className="flex items-center gap-2 rounded-lg bg-surface px-4 py-3 text-sm font-medium">
           <Phone className="size-4" aria-hidden />
           {t("auth.expiredContact", { name: ctx.depot.name, phone: ctx.depot.phone ?? "—" })}
         </p>
         <form action={async () => { "use server"; await logout(); }}>
           <Button type="submit" variant="outline">{t("common.signOut")}</Button>
         </form>
-      </div>
-    </main>
+    </CenteredPage>
   );
 }

@@ -54,10 +54,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <Section title={t("ledger")} bodyClassName="p-0">
-          {withBalance.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground">{t("noEntries")}</p> : (
+          {withBalance.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("noEntries")}</p> : (
             <ul className="divide-y">
               {withBalance.map((e) => (
-                <li key={e.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">
+                <li key={e.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-6">
                   <div className="flex flex-col">
                     <span className="text-sm font-medium">{t(`entry.${e.type === "sale_due" && e.note?.endsWith("· credit") ? "credit_used" : e.type}` as never)}{e.method ? ` · ${tc(`paymentMethod.${e.method}` as never)}` : ""}{e.note ? ` · ${e.note}` : ""}</span>
                     <span className="text-xs text-muted-foreground">{formatDateTime(e.created_at)}</span>
@@ -75,7 +75,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           <ul className="divide-y">
             {((bills ?? []) as Bill[]).map((b) => (
               <li key={b.id}>
-                <Link href={`/sales/${b.id}`} className="flex justify-between px-4 py-2.5 text-sm hover:bg-surface md:px-5">
+                <Link href={`/sales/${b.id}`} className="flex justify-between px-4 py-2.5 text-sm hover:bg-surface md:px-6">
                   <span>#{b.bill_no} · {formatDateTime(b.created_at)}</span>
                   <Money paisa={b.total_paisa} />
                 </Link>

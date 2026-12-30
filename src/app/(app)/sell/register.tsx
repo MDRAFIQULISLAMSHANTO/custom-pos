@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Camera, Gift, HandCoins, Keyboard, ScanBarcode, Search, Trash2, X } from "lucide-react";
+import { Camera, Gift, HandCoins, Keyboard, ScanBarcode, Search, Trash2, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { formatBDT, lineTotal } from "@/lib/money";
 import { parseError } from "@/lib/errors";
+import { openBill, restoreLines, type BillLine as Line, type OpenBill } from "@/lib/open-bill";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useErrorMessage } from "@/hooks/use-rpc";
 import type { Category, Customer, PriceType } from "@/lib/types";
@@ -32,7 +33,6 @@ import { SaleDone } from "./sale-done";
 
 export type RegisterProduct = { id: string; name: string; barcode: string | null; retail: number; wholesale: number; stock: number; categoryId: string | null };
 export type RegisterCustomer = Customer & { due: number };
-type Line = { key: string; productId: string; qty: number; gift: boolean };
 type Approval = { id: string; name: string };
 export type Done = {
   id: string; billNo: number; change: number; total: number;
@@ -44,21 +44,36 @@ function newRef() {
   return crypto.randomUUID();
 }
 
-export function Register({
-  shopId,
-  products: initialProducts,
-  customers,
-  categories,
-  incentivesEnabled,
-  readOnly,
-}: {
+type RegisterProps = {
   shopId: string;
   products: RegisterProduct[];
   customers: RegisterCustomer[];
   categories: Category[];
   incentivesEnabled: boolean;
   readOnly: boolean;
-}) {
+};
+
+const never = () => () => {};
+
+/** Starts the counter with the bill this tab was left with, if there is one. */
+export function Register(props: RegisterProps) {
+  const { userId } = useApp();
+  // The server cannot see the tab's storage, so the kept bill arrives once the page is live.
+  const live = useSyncExternalStore(never, () => true, () => false);
+  const kept = useMemo(() => (live ? openBill.read(userId, props.shopId) : null), [live, userId, props.shopId]);
+  return <Counter key={kept ? "kept" : "new"} {...props} kept={kept} live={live} />;
+}
+
+function Counter({
+  shopId,
+  products: initialProducts,
+  customers,
+  categories,
+  incentivesEnabled,
+  readOnly,
+  kept,
+  live,
+}: RegisterProps & { kept: OpenBill | null; live: boolean }) {
   const t = useTranslations("sell");
   const tc = useTranslations("common");
   const ctx = useApp();
@@ -77,12 +92,13 @@ export function Register({
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const byBarcode = useMemo(() => new Map(products.filter((p) => p.barcode).map((p) => [p.barcode as string, p])), [products]);
 
-  const [lines, setLines] = useState<Line[]>([]);
+  const [restored] = useState(() => kept && restoreLines(kept.lines, new Map(initialProducts.map((p) => [p.id, p.stock]))));
+  const [lines, setLines] = useState<Line[]>(restored?.lines ?? []);
   const [code, setCode] = useState("");
   const [typing, setTyping] = useState(false);
   const [priceType, setPriceType] = useState<PriceType>("retail");
   const [approval, setApproval] = useState<Approval | null>(null);
-  const [customer, setCustomer] = useState<RegisterCustomer | null>(null);
+  const [customer, setCustomer] = useState<RegisterCustomer | null>(() => customers.find((c) => c.id === kept?.customerId) ?? null);
   const [problem, setProblem] = useState<string | null>(null);
   const [payOpen, setPayOpen] = useState(false);
   const [payKey, setPayKey] = useState(0);
@@ -94,7 +110,19 @@ export function Register({
   const [cameraOpen, setCameraOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
-  const clientRef = useRef(newRef());
+  const [clientRef, setClientRef] = useState(() => kept?.clientRef ?? newRef());
+  // What was sent when the connection dropped: that bill may or may not be saved.
+  const [tried, setTried] = useState<string | null>(kept?.tried ?? null);
+
+  useEffect(() => {
+    // Before the page is live the bill is empty only because the kept one is not read yet.
+    if (!live) return;
+    openBill.write(ctx.userId, shopId, lines.length && !done ? { lines, customerId: customer?.id ?? null, clientRef, tried } : null);
+  }, [live, ctx.userId, shopId, lines, done, customer, clientRef, tried]);
+  const billCut = restored?.changed ?? false;
+  useEffect(() => {
+    if (billCut) toast.warning(t("billCut"), { id: "bill-cut", duration: 8000 });
+  }, [billCut, t]);
 
   const focusScan = useCallback(() => {
     requestAnimationFrame(() => scanRef.current?.focus({ preventScroll: true }));
@@ -175,7 +203,8 @@ export function Register({
     setApproval(null);
     setProblem(null);
     setDone(null);
-    clientRef.current = newRef();
+    setClientRef(newRef());
+    setTried(null);
     focusScan();
   };
 
@@ -201,6 +230,7 @@ export function Register({
 
   const complete = async (payments: PaymentLine[], account: AccountPayment | null, promoCode: string | null) => {
     setBusy(true);
+    const sent = JSON.stringify([customer?.id ?? null, priceType, cartItems, payments, account, promoCode]);
     const { data, error } = await supabaseBrowser().rpc("checkout", {
       p_shop_id: shopId,
       p_customer_id: customer?.id ?? null,
@@ -209,7 +239,7 @@ export function Register({
       p_items: cartItems,
       p_payments: payments,
       p_account_payment: account,
-      p_client_ref: clientRef.current,
+      p_client_ref: clientRef,
       p_note: undefined,
       p_promo_code: promoCode ?? undefined,
     });
@@ -217,6 +247,7 @@ export function Register({
     if (error) {
       const parsed = parseError(error);
       toast.error(errorMessage(parsed));
+      if (parsed.code === "NETWORK") setTried((first) => first ?? sent);
       if (parsed.code === "INSUFFICIENT_STOCK" && parsed.params.product) {
         setProblem(parsed.params.product);
         const available = Number(parsed.params.available ?? 0);
@@ -230,14 +261,18 @@ export function Register({
       }
       return;
     }
-    const sale = data as { id: string; bill_no: number; total_paisa: number; account_paid_paisa: number; balance_after_paisa: number | null };
+    const sale = data as { duplicate?: boolean; id: string; bill_no: number; total_paisa: number; account_paid_paisa: number; balance_after_paisa: number | null };
     const cash = payments.find((p) => p.method === "cash");
     setPayOpen(false);
+    // The first try had been saved after all, and the bill was changed since:
+    // the database keeps the first one, so what was changed is not on it.
+    const older = !!sale.duplicate && tried !== null && tried !== sent;
+    if (older) toast.warning(t("savedEarlier", { bill: sale.bill_no }), { duration: Infinity, closeButton: true });
     setDone({
       id: sale.id,
       billNo: sale.bill_no,
       total: sale.total_paisa,
-      change: cash ? (cash.cash_received_paisa ?? cash.amount_paisa) - cash.amount_paisa : 0,
+      change: cash && !older ? (cash.cash_received_paisa ?? cash.amount_paisa) - cash.amount_paisa : 0,
       account: customer && sale.balance_after_paisa !== null
         ? { name: customer.name, paid: Number(sale.account_paid_paisa), balance: Number(sale.balance_after_paisa) }
         : null,
@@ -280,11 +315,11 @@ export function Register({
           <SegmentedItem value="wholesale">{t("wholesale")}</SegmentedItem>
         </Segmented>
       </div>
-      {approval && <p className="text-xs text-info-text">{t("approvedBy", { name: approval.name })}</p>}
+      {approval && <p className="text-sm text-info-text">{t("approvedBy", { name: approval.name })}</p>}
       {customer && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">
-            <span className={cn("font-semibold", customer.due > 0 && "text-warning-text", customer.due < 0 && "text-success-text")}>
+          <p className="text-sm text-muted-foreground">
+            <span className={cn("font-medium", customer.due > 0 && "text-warning-text", customer.due < 0 && "text-success-text")}>
               {balanceText(customer.due)}
             </span>{" "}
             · {customer.due_limit_paisa === null ? t("noLimit") : t("dueLimit", { amount: formatBDT(customer.due_limit_paisa) })}
@@ -297,97 +332,35 @@ export function Register({
     </div>
   );
 
+  const pay = () => { setPayKey((k) => k + 1); setPayOpen(true); };
+  const canPay = lines.length > 0 && !readOnly && !payOpen && !done;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "F9" || !canPay || document.querySelector("[role=dialog],[role=alertdialog]")) return;
+      e.preventDefault();
+      setPayKey((k) => k + 1);
+      setPayOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [canPay]);
+
   return (
     // Phone: one column in thumb order (scan, customer, bill, shelf) over a sticky
-    // charge bar; the two sections dissolve (display: contents) so their children
-    // can interleave. Tablet: Odoo-style, the order on the left and the products
-    // on the right, each scrolling inside its own panel.
-    <div className="flex flex-col gap-3 md:grid md:h-[calc(100dvh-6.5rem)] md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-4">
-      <section aria-label={t("orderPanel")} className="contents md:flex md:min-h-0 md:flex-col md:gap-3 md:card-surface md:p-4">
-        <div className="order-2">{summary}</div>
-        <div className="order-3 md:min-h-0 md:flex-1 md:overflow-y-auto">
-          {lines.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed bg-background px-4 py-5 text-center text-sm text-muted-foreground">
-              <ScanBarcode className="size-4 shrink-0 text-subtle-foreground" aria-hidden />
-              {t("emptyCart")}
-            </div>
-          ) : (
-            <ul className="divide-y overflow-hidden rounded-xl border bg-background" aria-live="polite" aria-label={t("cartLabel")}>
-              {lines.map((l) => {
-                const p = byId.get(l.productId);
-                if (!p) return null;
-                const unit = unitOf(l);
-                const short = problem === p.id || qtyInCart(p.id) > p.stock;
-                return (
-                  <li key={l.key} className={cn("flex flex-col gap-2 px-3 py-3", short && "bg-danger-soft")}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 flex-col">
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
-                          <span className="min-w-0 wrap-break-word">{p.name}</span>
-                          {l.gift && <Badge variant="info"><Gift /> {t("gift")}</Badge>}
-                        </span>
-                        <span className={cn("text-xs text-muted-foreground", short && "text-danger-text")}>
-                          <Money paisa={unit} tone="plain" /> · {t("inStock", { count: p.stock })}
-                        </span>
-                      </div>
-                      <Button variant="ghost" size="icon-sm" onClick={() => removeLine(l.key)} aria-label={tc("remove")}>
-                        <Trash2 />
-                      </Button>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <QtyStepper value={l.qty} max={Math.max(1, p.stock - (qtyInCart(p.id) - l.qty))} onChange={(v) => setQty(l.key, v)} />
-                      <Money paisa={lineTotal(unit, l.qty)} className="text-base font-semibold" />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-        {lines.length > 0 && (
-          <div className="order-4 flex flex-wrap items-center gap-2">
-            {incentivesEnabled && (
-              <Button variant="outline" onClick={() => setGiftOpen(true)}>
-                <Gift /> {t("addGift")}
-              </Button>
-            )}
-            {/* On a tablet the button sits under Charge; a phone has no room there. */}
-            <ClearBill onClear={reset} className="ml-auto md:hidden" />
-          </div>
-        )}
-        <div className="order-6 hidden md:flex md:flex-col md:gap-3">
-          <div className="flex flex-col gap-2 border-t pt-4">
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>{t("items", { count: itemCount })}</span>
-              <Money paisa={total} className="font-medium" tone="plain" />
-            </div>
-            {giftCount > 0 && (
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>{t("giftLines", { count: giftCount })}</span>
-                <span className="money">{tc("free")}</span>
-              </div>
-            )}
-            <div className="flex items-end justify-between border-t pt-3">
-              <span className="text-sm font-semibold">{tc("total")}</span>
-              <Money paisa={total} className="pos-total" tone="plain" />
-            </div>
-          </div>
-          <Button size="xl" disabled={!lines.length || readOnly} onClick={() => { setPayKey((k) => k + 1); setPayOpen(true); }}>
-            {t("charge", { amount: formatBDT(total) })}
-          </Button>
-          {lines.length > 0 && <ClearBill onClear={reset} />}
-        </div>
-      </section>
-
-      <section aria-label={t("productsPanel")} className="contents md:flex md:min-h-0 md:flex-col md:gap-3">
+    // charge bar; the sections dissolve (display: contents) so their children can
+    // interleave. Tablet: the shelf on the left, the bill on the right with Charge
+    // at the bottom right, each scrolling inside its own panel.
+    <div className="flex flex-col gap-3 md:grid md:h-[calc(100dvh-7.5rem)] md:min-h-[560px] md:grid-cols-[280px_minmax(0,1fr)] md:gap-4 xl:grid-cols-[376px_minmax(0,1fr)] xl:gap-6">
+      <section aria-label={t("orderPanel")} className="contents md:flex md:min-h-0 md:min-w-0 md:flex-col md:gap-4">
+        <h1 className="sr-only">{t("title")}</h1>
         <form
-          className="order-1 sticky top-14 z-10 -mx-4 bg-band px-4 pt-1 pb-2 md:static md:mx-0 md:bg-transparent md:p-0"
+          className="sticky top-14 z-10 order-1 -mx-4 bg-background px-4 pt-1 pb-2 md:static md:order-none md:mx-0 md:p-0"
           onSubmit={(e) => {
             e.preventDefault();
             onScan(code);
           }}
         >
-          <InputGroup className="h-12 bg-background shadow-float">
+          <InputGroup className="h-12 md:h-14">
             <InputGroupAddon><ScanBarcode /></InputGroupAddon>
             <InputGroupInput
               ref={scanRef}
@@ -399,7 +372,7 @@ export function Register({
               autoComplete="off"
               placeholder={t("scanPlaceholder")}
               aria-label={t("scanLabel")}
-              className="font-mono text-base"
+              className="text-base"
               disabled={readOnly}
             />
             <InputGroupAddon align="inline-end">
@@ -415,6 +388,76 @@ export function Register({
             </InputGroupAddon>
           </InputGroup>
         </form>
+
+        <div className="contents md:flex md:min-h-0 md:flex-1 md:flex-col md:overflow-hidden md:card-surface">
+          <div className="order-2 md:order-none md:border-b md:px-5 md:py-3">{summary}</div>
+          <div className="order-3 md:order-none md:min-h-0 md:flex-1 md:overflow-y-auto">
+            {lines.length === 0 ? (
+              <div className="flex items-center justify-center gap-3 rounded-2xl border border-dashed border-line-strong px-4 py-5 text-center text-sm text-muted-foreground md:h-full md:flex-col md:rounded-none md:border-0 md:text-base">
+                <ScanBarcode className="size-5 shrink-0 md:size-8" />
+                {t("emptyCart")}
+              </div>
+            ) : (
+              <ul className="divide-y overflow-hidden rounded-2xl border md:rounded-none md:border-0 md:border-b" aria-live="polite" aria-label={t("cartLabel")}>
+                {lines.map((l) => {
+                  const p = byId.get(l.productId);
+                  if (!p) return null;
+                  const unit = unitOf(l);
+                  const short = problem === p.id || qtyInCart(p.id) > p.stock;
+                  return (
+                    <li
+                      key={l.key}
+                      className={cn(
+                        "grid grid-cols-[auto_minmax(0,1fr)_44px] items-center gap-x-3 gap-y-2 py-3 pr-2 pl-4 md:pl-5 xl:grid-cols-[minmax(0,1fr)_auto_minmax(84px,auto)_44px]",
+                        short && "bg-danger-soft",
+                      )}
+                    >
+                      <div className="col-span-full flex min-w-0 flex-col gap-0.5 xl:col-span-1">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-base leading-5 font-medium">
+                          <span className="min-w-0 wrap-break-word">{p.name}</span>
+                          {l.gift && <Badge variant="info"><Gift /> {t("gift")}</Badge>}
+                        </span>
+                        <span className={cn("text-sm text-muted-foreground", short && "text-danger-text")}>
+                          <Money paisa={unit} tone="plain" /> · {t("inStock", { count: p.stock })}
+                        </span>
+                      </div>
+                      <QtyStepper value={l.qty} max={Math.max(1, p.stock - (qtyInCart(p.id) - l.qty))} onChange={(v) => setQty(l.key, v)} />
+                      <Money paisa={lineTotal(unit, l.qty)} className="text-right text-base" />
+                      <Button variant="ghost" size="icon" onClick={() => removeLine(l.key)} aria-label={tc("remove")}>
+                        <Trash2 />
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+          {lines.length > 0 && (
+            <div className="order-4 flex flex-wrap items-center gap-2 md:order-none md:border-t md:px-5 md:pt-2 md:pb-4">
+              {incentivesEnabled && (
+                <Button variant="outline" onClick={() => setGiftOpen(true)}>
+                  <Gift /> {t("addGift")}
+                </Button>
+              )}
+              <ClearBill onClear={reset} className="ml-auto" />
+            </div>
+          )}
+          <div className="payable hidden items-center justify-between gap-4 p-5 md:flex">
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="font-display text-sm font-medium">
+                {t("items", { count: itemCount })}
+                {giftCount > 0 && <> · {t("giftLines", { count: giftCount })}</>}
+              </span>
+              <Money paisa={total} className="pos-total text-white" tone="plain" />
+            </div>
+            <Button size="xl" className="payable-action min-w-40 shrink-0 xl:min-w-[200px]" disabled={!lines.length || readOnly} onClick={pay}>
+              {t("charge", { amount: formatBDT(total) })}
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label={t("productsPanel")} className="contents md:order-first md:flex md:min-h-0 md:flex-col">
         <div className="order-5 md:flex md:min-h-0 md:flex-1 md:flex-col">
           <QuickPicks
             products={products}
@@ -427,16 +470,18 @@ export function Register({
         </div>
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background px-4 pt-3 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">{t("items", { count: itemCount })}</span>
-          <Money paisa={total} className="pos-total" tone="plain" />
+      <div className="fixed inset-x-0 bottom-0 z-30 md:hidden">
+        <div className="payable flex items-center justify-between gap-3 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),12px)]">
+          <div className="flex min-w-0 flex-col">
+            <span className="text-sm">{t("items", { count: itemCount })}</span>
+            <Money paisa={total} className="figure-compact text-white" tone="plain" />
+          </div>
+          <Button size="xl" className="payable-action min-w-0 flex-1 px-4" disabled={!lines.length || readOnly} onClick={pay}>
+            {t("charge", { amount: formatBDT(total) })}
+          </Button>
         </div>
-        <Button size="xl" className="w-full" disabled={!lines.length || readOnly} onClick={() => { setPayKey((k) => k + 1); setPayOpen(true); }}>
-          {t("charge", { amount: formatBDT(total) })}
-        </Button>
       </div>
-      <div className="order-last h-32 md:hidden" aria-hidden />
+      <div className="order-last h-24 md:hidden" aria-hidden />
 
       {pickerProducts(false)}
       {pickerProducts(true)}

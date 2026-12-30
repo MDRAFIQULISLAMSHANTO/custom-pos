@@ -2,9 +2,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Guards the palette in DESIGN.md §1: one blue accent, info folded into it,
-// brand purple only in the logo, print routes black on white. Reads the CSS and
-// scans the source, so a later screen cannot quietly drift off the palette.
+// Guards the palette in DESIGN.md §1: olive for actions, lime only on olive,
+// print routes black on white. Reads the CSS and scans the source, so a later
+// screen cannot quietly drift off the palette.
 
 const read = (file: string) => readFileSync(file, "utf8");
 const css = read("src/app/globals.css");
@@ -37,41 +37,50 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe("palette", () => {
-  it("uses the blue accent for primary", () => {
-    expect(cssVar("--primary")).toBe("#0b63ce");
-    expect(cssVar("--primary-hover")).toBe("#0952ab");
-    expect(cssVar("--primary-soft")).toBe("#e7f0fc");
+  it("uses olive for primary", () => {
+    expect(cssVar("--primary")).toBe("#2f3d14");
+    expect(cssVar("--primary-hover")).toBe("#252f0f");
+    expect(cssVar("--primary-soft")).toBe("#eaebe7");
     expect(cssVar("--primary-foreground")).toBe("#ffffff");
+    expect(cssVar("--ring")).toBe("#2f3d14");
+    expect(cssVar("--sidebar-primary")).toBe("#2f3d14");
   });
 
-  it("folds info, ring and sidebar-primary into the accent", () => {
-    expect(cssVar("--info")).toBe("#0b63ce");
-    expect(cssVar("--info-soft")).toBe("#e7f0fc");
-    expect(cssVar("--info-text")).toBe("#0952ab");
-    expect(cssVar("--ring")).toBe("#0b63ce");
-    expect(cssVar("--sidebar-primary")).toBe("#0b63ce");
+  it("keeps the neutrals of the style guide", () => {
+    expect(cssVar("--foreground")).toBe("#1b2409");
+    expect(cssVar("--background")).toBe("#ffffff");
+    expect(cssVar("--surface")).toBe("#f9f9f9");
+    expect(cssVar("--border")).toBe("#ebebeb");
+    expect(cssVar("--input")).toBe("#6b6b6b");
   });
 
   it("keeps the state colors", () => {
-    expect(cssVar("--success")).toBe("#00c07a");
-    expect(cssVar("--warning")).toBe("#f59e0b");
-    expect(cssVar("--danger")).toBe("#e5484d");
+    expect(cssVar("--success")).toBe("#1a7544");
+    expect(cssVar("--warning")).toBe("#b75310");
+    expect(cssVar("--danger")).toBe("#d02533");
+    expect(cssVar("--info")).toBe("#335cff");
   });
 
   it("draws focus outside the control", () => {
     expect(css).toMatch(/:focus-visible\s*{[^}]*outline:\s*2px solid var\(--ring\)[^}]*outline-offset:\s*2px/);
   });
 
-  it("white text on the accent passes AA", () => {
+  it("text passes AA on what it sits on", () => {
     expect(contrast("#ffffff", cssVar("--primary"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(cssVar("--info-text"), cssVar("--info-soft"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(cssVar("--foreground"), cssVar("--lime"))).toBeGreaterThanOrEqual(4.5);
+    for (const s of ["success", "warning", "danger", "info"]) {
+      expect(contrast(cssVar(`--${s}-text`), cssVar(`--${s}-soft`))).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const t of ["--muted-foreground", "--subtle-foreground"]) {
+      expect(contrast(cssVar(t), cssVar("--surface"))).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
-  // Validated with the dataviz palette validator (adjacent CVD ΔE ≥ 11.8,
-  // normal-vision ΔE ≥ 20.5 on white). Order is part of the safety: do not
-  // reorder or swap a hue without re-running it.
+  // Validated with the dataviz palette validator on white (adjacent CVD ΔE ≥ 18,
+  // normal-vision ΔE ≥ 26). Order is part of the safety: do not reorder or swap
+  // a hue without re-running it. The last hue is under 3:1, so slices stay labelled.
   it("uses the validated categorical chart order", () => {
-    expect([1, 2, 3, 4, 5].map((n) => cssVar(`--chart-${n}`))).toEqual(["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]);
+    expect([1, 2, 3, 4, 5].map((n) => cssVar(`--chart-${n}`))).toEqual(["#4f6b1a", "#6f8dff", "#d0672a", "#8a4fbf", "#d9a514"]);
   });
 });
 
@@ -85,8 +94,15 @@ describe("source follows the palette", () => {
     expect(bad).toEqual([]);
   });
 
-  it("uses brand only in the logo", () => {
-    const bad = app.filter((f) => !f.endsWith("brand-mark.tsx") && /\b[a-z]+-brand(-soft|-text)?\b/.test(read(f)));
+  // Lime is unreadable on white. It lives in the receipt panel's own classes in
+  // globals.css, where the background is always olive.
+  it("uses lime only through the payable panel", () => {
+    const bad = app.filter((f) => /\b[a-z]+-lime\b/.test(read(f)));
+    expect(bad).toEqual([]);
+  });
+
+  it("takes icons from one place", () => {
+    const bad = [...app, ...sourceFiles("src/components/ui"), "src/lib/nav.ts"].filter((f) => /from "lucide-react"/.test(read(f)));
     expect(bad).toEqual([]);
   });
 

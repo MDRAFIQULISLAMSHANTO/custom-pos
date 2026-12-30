@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/icons";
 import { requireRole } from "@/lib/session";
 import { db, rpc } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
@@ -136,10 +136,10 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
           </div>
         </Section>
         <Section title={t("pauseHistory")} bodyClassName="p-0">
-          {history.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground">{t("pauseHistoryEmpty")}</p> : (
+          {history.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("pauseHistoryEmpty")}</p> : (
             <ul className="divide-y">
               {history.map((h) => (
-                <li key={h.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-sm md:px-5">
+                <li key={h.id} className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-sm md:px-6">
                   <span className="flex min-w-0 flex-col">
                     <span className="wrap-break-word">
                       {h.resumed_at
@@ -157,10 +157,10 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
           )}
         </Section>
         <Section title={t("history")} bodyClassName="p-0">
-          {((data ?? []) as Renewal[]).length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground">{t("historyEmpty")}</p> : (
+          {((data ?? []) as Renewal[]).length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("historyEmpty")}</p> : (
             <ul className="divide-y">
               {((data ?? []) as Renewal[]).map((r) => (
-                <li key={r.id} className="flex justify-between px-4 py-2.5 text-sm md:px-5">
+                <li key={r.id} className="flex justify-between px-4 py-2.5 text-sm md:px-6">
                   <span>{t(`plans.${r.plan}` as never)} · {t("periodRange", { from: formatDate(r.period_from), to: formatDate(r.period_to) })}</span>
                   <Money paisa={r.amount_paisa} />
                 </li>
@@ -188,7 +188,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
     <>
       <PageHeader title={shop.name} description={`${tc(`shopType.${shop.type}`)} · ${shop.code}`} backHref="/shops" backLabel={t("title")} />
       {shop.type !== "depot" && tab !== "overview" && (
-        <div className="mb-4 grid grid-cols-2 gap-3 md:w-1/2"><StatCard label={tl("balance")} value={formatBDT(due)} /></div>
+        <div className="mb-4 md:w-1/2"><StatCard label={tl("balance")} value={formatBDT(due)} /></div>
       )}
       <TabFilter value={tab} options={tabs.map((v) => ({ value: v, label: t(`tabs.${v}` as never) }))} />
       {body}

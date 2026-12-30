@@ -98,10 +98,10 @@ export default async function CashPage({ searchParams }: { searchParams: SearchP
           )}
         </Section>
         <Section title={t("history")} bodyClassName="p-0">
-          {(mine ?? []).length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground">{t("historyEmpty")}</p> : (
+          {(mine ?? []).length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("historyEmpty")}</p> : (
             <ul className="divide-y">
               {(mine ?? []).map((c) => (
-                <li key={c.id} className="flex justify-between px-4 py-2.5 text-sm md:px-5">
+                <li key={c.id} className="flex justify-between px-4 py-2.5 text-sm md:px-6">
                   <span>{formatDate(c.business_date)}</span>
                   <Money paisa={c.counted_cash_paisa} />
                 </li>

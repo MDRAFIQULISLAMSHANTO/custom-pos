@@ -58,6 +58,7 @@ export function WholesaleDialog({
           <InputOTP
             ref={input}
             maxLength={6}
+            containerClassName="w-full justify-center"
             inputMode="numeric"
             pattern="^[0-9]*$"
             value={pin}
@@ -69,8 +70,8 @@ export function WholesaleDialog({
             autoFocus
             aria-label={t("wholesaleTitle")}
           >
-            <InputOTPGroup>
-              {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="size-11 text-lg" />)}
+            <InputOTPGroup className="w-full max-w-80">
+              {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-12 flex-1 text-lg" />)}
             </InputOTPGroup>
           </InputOTP>
           {error && <p role="alert" className="text-sm text-danger-text">{error}</p>}

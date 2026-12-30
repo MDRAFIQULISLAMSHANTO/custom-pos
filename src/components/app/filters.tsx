@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -160,7 +160,7 @@ export function SearchFilter({ placeholder, paramName = "q" }: { placeholder: st
   };
   return (
     <form role="search" className="relative min-w-0 flex-1 md:w-72 md:flex-none" aria-busy={pending} onSubmit={(e) => { e.preventDefault(); apply(value); }}>
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground" aria-hidden />
+      <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-subtle-foreground" aria-hidden />
       <Input
         value={value}
         onChange={(e) => {
@@ -172,14 +172,14 @@ export function SearchFilter({ placeholder, paramName = "q" }: { placeholder: st
         placeholder={placeholder}
         aria-label={t("search")}
         enterKeyHint="search"
-        className="px-9"
+        className="pr-11 pl-11"
       />
       {value && (
         <button
           type="button"
           onClick={() => { setValue(""); apply(""); }}
           aria-label={t("clearSearch")}
-          className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-subtle-foreground hover:text-foreground"
+          className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-subtle-foreground hover:text-foreground"
         >
           <X className="size-4" aria-hidden />
         </button>
@@ -219,7 +219,7 @@ export function FilterBar({
   const clearable = on > 0 || Boolean(search && params.get("q"));
   return (
     <div className="mb-4 flex flex-col gap-2 print:hidden">
-      <div className="flex flex-col gap-3 rounded-xl border bg-surface px-3 py-2.5 md:flex-row md:flex-wrap md:items-end md:gap-x-4">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:gap-x-4">
         {pinned}
         {search && <div className="flex"><SearchFilter placeholder={search} /></div>}
         {children && (
@@ -228,11 +228,11 @@ export function FilterBar({
         {(clearable || meta || children) && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:ml-auto md:min-h-9 md:justify-end">
             {children && (
-              <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="bg-background md:hidden">
+              <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="md:hidden">
                 <SlidersHorizontal /> {on > 0 ? t("filtersOn", { count: on }) : t("filters")}
               </Button>
             )}
-            <span className="ml-auto text-xs text-muted-foreground tabular-nums md:order-2 md:ml-0">{meta}</span>
+            <span className="ml-auto text-sm text-muted-foreground tabular-nums md:order-2 md:ml-0">{meta}</span>
             {clearable && (
               <Button type="button" variant="ghost" size="sm" onClick={() => set(Object.fromEntries([...keys, "q"].map((k) => [k, null])))}>
                 <X /> {t("clearFilters")}
@@ -241,7 +241,7 @@ export function FilterBar({
           </div>
         )}
       </div>
-      {note && <p role="status" className="px-1 text-xs text-muted-foreground">{note}</p>}
+      {note && <p role="status" className="px-1 text-sm text-muted-foreground">{note}</p>}
     </div>
   );
 }

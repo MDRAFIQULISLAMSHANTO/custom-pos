@@ -14,29 +14,34 @@
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-success-text: var(--success-text);
+  --color-success-line: var(--success-line);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-warning-text: var(--warning-text);
+  --color-warning-line: var(--warning-line);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-text: var(--danger-text);
+  --color-danger-line: var(--danger-line);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-info-text: var(--info-text);
+  --color-info-line: var(--info-line);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --color-brand: var(--brand);
-  --color-brand-soft: var(--brand-soft);
-  --color-brand-text: var(--brand-text);
+  --color-lime: var(--lime);
+  --color-line-strong: var(--line-strong);
 
-  --font-sans: var(--font-inter), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  /* "Taka" carries only ৳, so the sign is the same drawing in every face. */
+  --font-sans: var(--font-taka), var(--font-urbanist), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-allo), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-allo), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  /* Codes and barcodes: no third face, the label face with even figures. */
+  --font-mono: var(--font-allo), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -67,89 +72,90 @@
 
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 9px; /* inputs */
-  --radius-xl: 12px; /* cards */
-  --radius-2xl: 16px;
+  --radius-lg: 12px; /* PIN boxes, alerts, nav items, menus */
+  --radius-xl: 12px; /* boxes inside a card */
+  --radius-2xl: 16px; /* cards */
   --radius-3xl: 20px; /* sheets, dialogs */
-  --radius-4xl: 9999px; /* pills */
+  --radius-4xl: 9999px; /* pills: buttons, inputs, chips */
 
   --shadow-float:
-    0 1px 1px -0.5px rgb(18 43 165 / 0.04), 0 3px 3px -1.5px rgb(18 43 165 / 0.04),
-    0 6px 6px -3px rgb(18 43 165 / 0.04), 0 12px 12px -6px rgb(18 43 165 / 0.04),
-    0 0 0 1px rgb(0 0 0 / 0.04);
+    0 48px 48px -24px rgb(51 51 51 / 0.04), 0 24px 24px -12px rgb(51 51 51 / 0.04),
+    0 12px 12px -6px rgb(51 51 51 / 0.04), 0 6px 6px -3px rgb(51 51 51 / 0.04),
+    0 0 0 1px rgb(51 51 51 / 0.06);
 
-  /* Negative tracking is the display signature. Scale it with size. */
-  --tracking-body: -0.01em;   /* 14-16px body and button labels */
-  --tracking-title: -0.01em;  /* 18px card/section titles */
-  --tracking-heading: -0.02em; /* 20px headings */
-  --tracking-display: -0.03em; /* 24px+ page titles, stats, POS total */
+  --tracking-body: 0;
+  --tracking-title: -0.01em;
+  --tracking-heading: -0.01em;
+  --tracking-display: -0.02em;
 
-  --ease-settle: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-settle: cubic-bezier(0, 0, 0.2, 1);
 }
 
 :root {
   --background: #ffffff;
-  --surface: #f8f9fa;
-  --band: #f3f4f7;
-  --foreground: #202020;
-  --muted-foreground: #646464;
-  --subtle-foreground: #838383;
-  --border: #eaeaee;
-  --input: #d8d8de;
-  --muted: #eeeeee;
+  --surface: #f9f9f9;
+  --band: #ebebeb;
+  --foreground: #1b2409;
+  --muted-foreground: #5c5c5c;
+  --subtle-foreground: #6b6b6b;
+  --border: #ebebeb;
+  --line-strong: #d1d1d1;
+  /* The outline of anything you type in or tick: 5.3:1 on white. */
+  --input: #6b6b6b;
+  --muted: #f5f5f5;
 
-  --success: #00c07a;
-  --success-soft: #e6f9f1;
-  --success-text: #00744a;
-  --warning: #f59e0b;
-  --warning-soft: #fff6e5;
-  --warning-text: #8a5300;
-  --danger: #e5484d;
-  --danger-soft: #fdecec;
-  --danger-text: #c4272d;
-  /* Info is the accent family: one blue in the app, not two. */
-  --info: #0b63ce;
-  --info-soft: #e7f0fc;
-  --info-text: #0952ab;
-  /* Categorical ramp for proportion bars. Distinct in hue and in lightness, so
-     the series survive both a greyscale print and red-green colour blindness —
-     and every slice is labelled anyway, never colour alone. */
-  --chart-1: #257de0;
-  --chart-2: #f47230;
-  --chart-3: #00b894;
-  --chart-4: #f2a600;
-  --chart-5: #ee7fac;
+  --success: #1a7544;
+  --success-soft: #e0faec;
+  --success-line: #c2f5da;
+  --success-text: #0b4627;
+  --warning: #b75310;
+  --warning-soft: #fff3eb;
+  --warning-line: #ffd9c0;
+  --warning-text: #71330a;
+  --danger: #d02533;
+  --danger-soft: #ffebec;
+  --danger-line: #ffc0c5;
+  --danger-text: #681219;
+  --info: #335cff;
+  --info-soft: #ebf1ff;
+  --info-line: #c0d5ff;
+  --info-text: #122368;
+  /* Categorical ramp for proportion bars. Every slice is labelled as well. */
+  --chart-1: #4f6b1a;
+  --chart-2: #6f8dff;
+  --chart-3: #d0672a;
+  --chart-4: #8a4fbf;
+  --chart-5: #d9a514;
 
-  /* Brand purple is the logo only (brand-mark.tsx). Never UI. */
-  --brand: #6647f0;
-  --brand-soft: #efebfe;
-  --brand-text: #4c2fd6;
+  /* Only ever on olive (the payable panel). Never on a light surface. */
+  --lime: #b8e14a;
+  --lime-hover: #a9d23c;
 
   /* shadcn semantic mapping */
   --card: #ffffff;
-  --card-foreground: #202020;
+  --card-foreground: #1b2409;
   --popover: #ffffff;
-  --popover-foreground: #202020;
-  --primary: #0b63ce;
-  --primary-hover: #0952ab;
-  --primary-soft: #e7f0fc;
+  --popover-foreground: #1b2409;
+  --primary: #2f3d14;
+  --primary-hover: #252f0f;
+  --primary-soft: #eaebe7;
   --primary-foreground: #ffffff;
-  --secondary: #eeeeee;
-  --secondary-foreground: #202020;
-  --accent: #f8f9fa;
-  --accent-foreground: #202020;
-  --destructive: #e5484d;
-  --ring: #0b63ce;
-  --radius: 9px;
+  --secondary: #ebebeb;
+  --secondary-foreground: #1b2409;
+  --accent: #f5f5f5;
+  --accent-foreground: #1b2409;
+  --destructive: #d02533;
+  --ring: #2f3d14;
+  --radius: 12px;
 
-  --sidebar: #ffffff;
-  --sidebar-foreground: #202020;
-  --sidebar-primary: #0b63ce;
+  --sidebar: #f9f9f9;
+  --sidebar-foreground: #5c5c5c;
+  --sidebar-primary: #2f3d14;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e7f0fc;
-  --sidebar-accent-foreground: #202020;
-  --sidebar-border: #eaeaee;
-  --sidebar-ring: #0b63ce;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #1b2409;
+  --sidebar-border: #ebebeb;
+  --sidebar-ring: #2f3d14;
 }
 
 @layer base {
@@ -188,34 +194,29 @@
   }
 }
 
-/* Cards sit on the grey page as paper, not as outlined boxes: a hairline plus
-   a shadow that only suggests a lift. A 1px grey border on white reads flat. */
+/* A card is white on a white page: the 1px line is the card. No shadow. */
 @utility card-surface {
   background: var(--card);
-  border-radius: var(--radius-xl);
-  box-shadow:
-    0 0 0 1px rgb(16 24 40 / 0.055),
-    0 1px 1px -0.5px rgb(16 24 40 / 0.04),
-    0 3px 8px -5px rgb(16 24 40 / 0.07);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
 }
 
-/* The label above a figure. Sentence case at 13px reads as a caption; mono
-   uppercase at 11px reads as a system tag, and eleven of those is a wall. */
 @utility field-label {
-  font-size: 12px;
-  line-height: 16px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 500;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
   color: var(--muted-foreground);
 }
 
+/* The small label above a value or a filter. */
 @utility meta-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 16px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.01em;
   color: var(--muted-foreground);
 }
 
@@ -248,95 +249,76 @@
 
 
 /* ----------------------------------------------------------------------------
-   Type scale (DESIGN.md §2). Every heading size in the app comes from one of
-   these four classes, so a page cannot grow its own. Sizes are deliberately
-   small: this is a dense working tool read at arm's length on a tablet, not a
-   marketing page. Nothing is set in a component with a raw text-* size.
+   Type scale (DESIGN.md §2). Every heading and figure size in the app comes
+   from one of these classes, so a page cannot grow its own. Bangla letters are
+   taller, so their lines are too.
    ------------------------------------------------------------------------- */
 @layer components {
-  .text-page-title {
-    font-family: var(--font-display);
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .text-section-title {
-    font-family: var(--font-display);
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-  .text-card-title {
-    font-family: var(--font-display);
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .text-page-description {
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--muted-foreground);
-  }
-  @media (min-width: 768px) {
-    .text-page-title {
-      font-size: 20px;
-      line-height: 28px;
-    }
-    .text-section-title {
-      font-size: 15px;
-      line-height: 22px;
-    }
-  }
-
-  /* Figures. Three steps, and a screen earns only one of the largest. */
-  .figure-hero {
-    font-family: var(--font-display);
-    font-size: 26px;
-    line-height: 32px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-  }
-  .figure-default {
-    font-family: var(--font-display);
-    font-size: 19px;
-    line-height: 26px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
+  .text-page-title,
+  .text-section-title,
+  .text-card-title,
+  .figure-hero,
+  .figure-default,
   .figure-compact {
     font-family: var(--font-display);
-    font-size: 16px;
-    line-height: 22px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  .figure-hero,
+  .figure-default,
+  .figure-compact {
     font-variant-numeric: tabular-nums;
   }
+  .text-page-title { font-size: 24px; line-height: 30px; letter-spacing: -0.02em; }
+  .text-section-title { font-size: 18px; line-height: 24px; letter-spacing: -0.01em; }
+  .text-card-title { font-size: 16px; line-height: 20px; letter-spacing: -0.01em; }
+  .text-page-description { font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  .figure-hero { font-size: 28px; line-height: 34px; letter-spacing: -0.02em; }
+  .figure-default { font-size: 24px; line-height: 30px; letter-spacing: -0.02em; }
+  .figure-compact { font-size: 18px; line-height: 24px; letter-spacing: -0.01em; }
   @media (min-width: 768px) {
-    .figure-hero {
-      font-size: 30px;
-      line-height: 36px;
-    }
-    .figure-default {
-      font-size: 22px;
-      line-height: 28px;
-    }
+    .text-page-title { font-size: 28px; line-height: 34px; }
+    .text-section-title { font-size: 20px; line-height: 26px; }
+    .figure-hero { font-size: 32px; line-height: 38px; }
+    .figure-default { font-size: 28px; line-height: 34px; }
   }
+  :lang(bn) .text-page-title { line-height: 40px; }
+  :lang(bn) .text-section-title { line-height: 30px; }
+  :lang(bn) .text-card-title { line-height: 24px; }
 }
 
-/* The counter's own total is the one figure that stays big: it is read
-   standing up, across a counter, and it is the number the customer pays. */
+/* The counter's own total: read standing up, across a counter. */
 @utility pos-total {
   font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 34px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+/* What the customer pays, on olive with the receipt edge of the logo. The only
+   place lime is used: `payable-action` is the one lime button. */
+@utility payable {
+  position: relative;
+  background: var(--primary);
+  color: #ffffff;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 10px;
+    margin-bottom: -1px;
+    background: var(--primary);
+    mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+  }
+}
+@utility payable-action {
+  background: var(--lime);
+  color: var(--foreground) !important;
+  &:hover { background: var(--lime-hover); }
+  &:disabled { background: rgb(255 255 255 / 0.12) !important; color: rgb(255 255 255 / 0.75) !important; }
+  &:focus-visible { outline-color: #ffffff; }
 }
 
 @media print {

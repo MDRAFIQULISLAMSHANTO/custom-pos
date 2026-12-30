@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Download, Printer, Tags, Upload } from "lucide-react";
+import { ChevronDown, Download, Printer, Tags, Upload } from "@/components/icons";
 import { toast } from "sonner";
 import { toCsv, type CsvCell } from "@/lib/csv";
 import { Button } from "@/components/ui/button";

@@ -198,7 +198,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
     if (!p) body = <EmptyState title={t("empty")} />;
     else {
       const line = (label: string, v: number, strong = false) => (
-        <li className={`flex justify-between px-4 py-2.5 text-sm md:px-5 ${strong ? "bg-surface font-semibold" : ""}`}><span>{label}</span><Money paisa={v} /></li>
+        <li className={`flex justify-between px-4 py-2.5 text-sm md:px-6 ${strong ? "bg-surface font-semibold" : ""}`}><span>{label}</span><Money paisa={v} /></li>
       );
       body = (
         <div className="grid gap-4 md:grid-cols-2">

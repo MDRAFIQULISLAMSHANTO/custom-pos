@@ -81,10 +81,10 @@ export function SalesChart({
           <p id={`${id}-hint`} className="sr-only">{hint}</p>
           <p role="status" aria-live="polite" className="flex items-baseline justify-between gap-3 text-sm">
             <span className="text-muted-foreground">{at.label}</span>
-            <span className="money font-semibold">{at.amount}</span>
+            <span className="money font-display font-medium">{at.amount}</span>
           </p>
           <div className="flex min-h-0 flex-1 gap-3">
-            <div aria-hidden className="flex w-11 shrink-0 flex-col justify-between pt-0.5 pb-6 text-right text-[11px] text-subtle-foreground tabular-nums">
+            <div aria-hidden className="flex w-11 shrink-0 flex-col justify-between pt-0.5 pb-6 text-right text-xs text-subtle-foreground tabular-nums">
               <span>{topLabel}</span>
               <span>{"৳0"}</span>
             </div>
@@ -100,13 +100,13 @@ export function SalesChart({
                     onClick={() => setActive(i)}
                   >
                     <span
-                      className={cn("w-full rounded-t-[4px] transition-colors", i === active ? "bg-info-text" : "bg-chart-1")}
+                      className={cn("mx-auto w-full max-w-8 rounded-t-[4px] transition-colors", i === active ? "bg-chart-1" : "bg-primary")}
                       style={{ height: `${Math.max((p.value / ceiling) * 100, 1.5)}%` }}
                     />
                   </li>
                 ))}
               </ol>
-              <div aria-hidden className="mt-1.5 flex justify-between text-[11px] text-subtle-foreground">
+              <div aria-hidden className="mt-1.5 flex justify-between text-xs text-subtle-foreground">
                 {axisLabels.map((l, i) => (
                   <span key={i} className={cn(i === 1 && "hidden sm:inline")}>{l}</span>
                 ))}

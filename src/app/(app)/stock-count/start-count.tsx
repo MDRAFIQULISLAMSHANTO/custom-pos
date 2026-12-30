@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { Button } from "@/components/ui/button";
 

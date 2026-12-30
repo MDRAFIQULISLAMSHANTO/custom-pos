@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { BookOpenText, ChevronRight } from "lucide-react";
+import { BookOpenText, ChevronRight } from "@/components/icons";
 import { requireRole } from "@/lib/session";
 import { db } from "@/lib/data";
 import { navFor } from "@/lib/nav";
@@ -69,15 +69,15 @@ export default async function AccountingPage({ searchParams }: { searchParams: S
 
       <div className="flex flex-col gap-4">
         <section aria-labelledby="where" className="card-surface overflow-hidden">
-          <header className="border-b px-4 py-3 md:px-5">
+          <header className="border-b px-4 py-3 md:px-6">
             <h2 id="where" className="text-section-title">{t("whereTitle")}</h2>
             <p className="text-page-description">{t("whereHint")}</p>
           </header>
-          <ul className="grid grid-cols-1 divide-y sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
             {JOURNALS.map((j) => {
               const p = position.find((x) => x.journal === j);
               return (
-                <li key={j} className="flex flex-col gap-1 px-4 py-3.5 sm:border-b lg:border-r lg:border-b-0 lg:last:border-r-0 md:px-5">
+                <li key={j} className="flex flex-col gap-1 -mr-px -mb-px border-r border-b px-4 py-3.5 md:px-6">
                   <span className="field-label">{t(`journal.${j}`)}</span>
                   <Money paisa={p?.balance ?? 0} className="figure-default" />
                   <span className="text-xs text-muted-foreground">
@@ -100,13 +100,13 @@ export default async function AccountingPage({ searchParams }: { searchParams: S
 
         <div className="grid gap-4 md:grid-cols-2">
           <section aria-labelledby="owes" className="card-surface overflow-hidden">
-            <header className="border-b px-4 py-3 md:px-5">
+            <header className="border-b px-4 py-3 md:px-6">
               <h2 id="owes" className="text-section-title">{t("owesTitle")}</h2>
             </header>
             <ul className="divide-y">
               {owes.map((i) => (
                 <li key={i.key}>
-                  <Link href={i.href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted md:px-5">
+                  <Link href={i.href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted md:px-6">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                       <i.icon className="size-4" aria-hidden />
                     </span>

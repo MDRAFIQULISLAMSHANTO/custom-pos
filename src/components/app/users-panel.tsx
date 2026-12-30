@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { KeyRound, Plus, UserCheck, UserX } from "lucide-react";
+import { KeyRound, Plus, UserCheck, UserX } from "@/components/icons";
 import type { Role } from "@/lib/types";
 import { createUser, resetSecret, setUserActive } from "@/app/actions/users";
 import { useErrorMessage } from "@/hooks/use-rpc";
@@ -52,7 +52,7 @@ export function UsersPanel({ shopId, shopCode, users, roles }: { shopId: string;
       <ul className="divide-y overflow-hidden rounded-xl border bg-background">
         {users.length === 0 && <li className="px-4 py-6 text-sm text-muted-foreground">{t("empty")}</li>}
         {users.map((u) => (
-          <li key={u.user_id} className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between">
+          <li key={u.user_id} className="flex flex-col gap-2 px-4 py-3 md:px-6 md:flex-row md:items-center md:justify-between">
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="flex items-center gap-2 text-sm font-medium">
                 {u.display_name}

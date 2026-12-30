@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { BookOpen, Pencil, Plus, Wallet } from "lucide-react";
+import { BookOpen, Pencil, Plus, Wallet } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { formatBDT, tryTaka } from "@/lib/money";
 import { todayDhaka } from "@/lib/dates";

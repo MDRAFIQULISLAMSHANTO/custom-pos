@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, type Icon as IconType } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,7 +18,7 @@ export function DeltaChip({ pct, goodWhen = "up" }: Delta) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 font-display text-xs font-medium tabular-nums",
         good === null && "bg-muted text-muted-foreground",
         good === true && "bg-success-soft text-success-text",
         good === false && "bg-danger-soft text-danger-text",
@@ -39,6 +39,7 @@ const VALUE = {
 
 export function StatCard({
   label,
+  icon: Icon,
   value,
   hint,
   href,
@@ -47,6 +48,7 @@ export function StatCard({
   size = "default",
 }: {
   label: ReactNode;
+  icon?: IconType;
   value: ReactNode;
   hint?: ReactNode;
   href?: string;
@@ -58,29 +60,39 @@ export function StatCard({
   const body = (
     <div
       className={cn(
-        "card-surface relative flex h-full min-w-0 flex-col gap-0.5 overflow-hidden p-3.5 transition-shadow duration-150 md:p-4",
-        href && "hover:shadow-float",
+        "card-surface @container relative flex h-full min-w-0 flex-col gap-2 overflow-hidden p-4 transition-colors duration-150 md:p-5",
+        href && "hover:border-primary",
       )}
     >
-      {/* Tone is a 3px edge, not a filled card. A tinted block the size of a
-          card reads as an error state even when it is only a warning. */}
-      {tone && (
-        <span
-          aria-hidden
-          className={cn(
-            "absolute inset-y-0 left-0 w-[3px]",
-            tone === "warning" && "bg-warning",
-            tone === "danger" && "bg-danger",
-            tone === "success" && "bg-success",
+      <span className="flex min-w-0 items-center gap-3">
+        {Icon && (
+          <span
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-surface",
+              tone === "warning" && "bg-warning-soft text-warning",
+              tone === "danger" && "bg-danger-soft text-danger",
+              tone === "success" && "bg-success-soft text-success",
+            )}
+          >
+            <Icon className="size-5" />
+          </span>
+        )}
+        <span className="flex min-w-0 items-center gap-2 font-display text-sm leading-[18px] font-medium">
+          {/* Without an icon box the tone is a dot; the hint always says it in words. */}
+          {!Icon && tone && (
+            <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", tone === "warning" && "bg-warning", tone === "danger" && "bg-danger", tone === "success" && "bg-success")} />
           )}
-        />
-      )}
-      <span className="field-label">{label}</span>
-      <span className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={cn("money", VALUE[size])}>{value}</span>
+          {label}
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className={cn("money", VALUE[size])}>
+          {/* A long amount in a narrow card steps down to fit: a cut figure is a wrong figure. */}
+          {typeof value === "string" ? <span style={{ fontSize: `min(1em, calc(100cqi / ${(value.length * 0.6).toFixed(1)}))` }}>{value}</span> : value}
+        </span>
         {delta && <DeltaChip {...delta} />}
       </span>
-      {hint && <span className="text-xs wrap-break-word text-muted-foreground">{hint}</span>}
+      {hint && <span className="text-sm wrap-break-word text-muted-foreground">{hint}</span>}
     </div>
   );
   return href ? (

@@ -1,10 +1,7 @@
+import Image from "next/image";
+import { cn } from "@/lib/utils";
+
+/** The Faiyaz symbol. Decorative: the name is always written beside or below it. */
 export function BrandMark({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={`inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-brand font-display text-xs font-extrabold text-white ${className ?? ""}`}
-    >
-      M
-    </span>
-  );
+  return <Image src="/brand/faiyaz-symbol-simple.svg" alt="" width={44} height={44} unoptimized priority className={cn("size-11 shrink-0", className)} />;
 }

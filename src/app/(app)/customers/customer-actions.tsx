@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { HandCoins, Pencil, UserPlus } from "lucide-react";
+import { HandCoins, Pencil, UserPlus } from "@/components/icons";
 import type { Customer } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";

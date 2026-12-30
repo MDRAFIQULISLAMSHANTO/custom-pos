@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { UserPlus, UserRound, X } from "lucide-react";
+import { UserPlus, UserRound, X } from "@/components/icons";
 import { formatBDT } from "@/lib/money";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Customer } from "@/lib/types";
@@ -35,11 +35,11 @@ export function CustomerPicker({
 
   return (
     <>
-      <Button variant={value ? "secondary" : "outline"} size="sm" onClick={() => setOpen(true)} className="max-w-full">
+      <Button variant="outline" onClick={() => setOpen(true)} className="max-w-full">
         <UserRound /> <span className="truncate">{value ? value.name : t("walkIn")}</span>
       </Button>
       {value && (
-        <Button variant="ghost" size="icon-sm" onClick={() => onChange(null)} aria-label={t("walkIn")}><X /></Button>
+        <Button variant="ghost" size="icon" onClick={() => onChange(null)} aria-label={t("walkIn")}><X /></Button>
       )}
       <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setAdding(false); }}>
         <DialogContent className="p-0 sm:max-w-md">
@@ -63,7 +63,7 @@ export function CustomerPicker({
               />
             </div>
           ) : (
-            <Command className="rounded-b-3xl">
+            <Command className="rounded-b-3xl!">
               <CommandInput placeholder={t("searchCustomer")} value={query} onValueChange={setQuery} />
               <CommandList className="max-h-[50vh]">
                 <CommandEmpty>

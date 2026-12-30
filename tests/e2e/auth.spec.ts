@@ -12,6 +12,10 @@ test("wrong PIN is refused", async ({ page }) => {
   await loginStaff(page, "sonapur", "karim", "000000");
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page).toHaveURL(/\/login/);
+  // Only the PIN has to be typed again.
+  await expect(page.getByLabel("Shop code")).toHaveValue("sonapur");
+  await expect(page.getByLabel("Username")).toHaveValue("karim");
+  await expect(page.locator("#pin")).toHaveValue("");
 });
 
 test("staff cannot open admin screens (no Staff page, redirected)", async ({ page }) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CircleCheck, Printer } from "lucide-react";
+import { CircleCheck, Printer } from "@/components/icons";
 import { formatBDT } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,17 +18,17 @@ export function SaleDone({ done, onNew }: { done: Done | null; onNew: () => void
           <div className="flex flex-col items-center gap-4 text-center">
             <CircleCheck className="size-12 text-success" aria-hidden />
             <DialogHeader>
-              <DialogTitle className="text-center text-base">{t("doneTitle", { no: done.billNo })}</DialogTitle>
+              <DialogTitle className="pr-0 text-center">{t("doneTitle", { no: done.billNo })}</DialogTitle>
             </DialogHeader>
             <p className="pos-total money">{formatBDT(done.total)}</p>
             {done.change > 0 && (
-              <p className="w-full rounded-xl bg-success-soft px-4 py-3 text-[15px] font-semibold text-success-text">
+              <p className="w-full rounded-lg border border-success-line bg-success-soft px-4 py-3 font-display text-lg font-medium text-success-text">
                 {t("doneChange", { amount: formatBDT(done.change) })}
               </p>
             )}
             {done.account && (
               <div className="w-full rounded-xl border bg-surface px-4 py-3 text-sm">
-                {done.account.paid > 0 && <p className="font-semibold">{t("doneAccount", { amount: formatBDT(done.account.paid) })}</p>}
+                {done.account.paid > 0 && <p className="font-medium">{t("doneAccount", { amount: formatBDT(done.account.paid) })}</p>}
                 <p className="text-muted-foreground">{t("doneBalance", { name: done.account.name, balance: balanceText(done.account.balance) })}</p>
               </div>
             )}

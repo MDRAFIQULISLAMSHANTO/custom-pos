@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { Section } from "@/components/app/card-section";
 
 export type RankRow = {
@@ -46,9 +46,9 @@ export function RankBars({
   const max = Math.max(...shown.map((r) => r.value), 1);
   return (
     <Section id={id} title={title} actions={actions} className={className} bodyClassName="p-0">
-      {description && <p className="px-4 pt-3 text-xs text-muted-foreground md:px-5">{description}</p>}
+      {description && <p className="px-4 pt-3 text-xs text-muted-foreground md:px-6">{description}</p>}
       {shown.length === 0 ? (
-        <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{empty}</p>
+        <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{empty}</p>
       ) : (
         <ol className="flex flex-col py-1.5">
           {shown.map((r) => {
@@ -56,12 +56,12 @@ export function RankBars({
               <>
                 <span className="flex min-w-0 items-baseline justify-between gap-3">
                   <span className="min-w-0 text-sm font-medium wrap-break-word">{r.label}</span>
-                  <span className="money shrink-0 text-sm font-semibold">{r.amount}</span>
+                  <span className="money shrink-0 text-sm font-display font-medium">{r.amount}</span>
                 </span>
                 {r.sub && <span className="block text-xs wrap-break-word text-muted-foreground">{r.sub}</span>}
                 <span aria-hidden className="mt-1.5 block h-1.5 w-full rounded-full bg-band">
                   <span
-                    className="block h-full rounded-full bg-chart-1"
+                    className="block h-full rounded-full bg-primary"
                     // A zero still shows a sliver: an empty track reads as broken.
                     style={{ width: `${Math.max((Math.max(r.value, 0) / max) * 100, 1.5)}%` }}
                   />
@@ -71,12 +71,12 @@ export function RankBars({
             return (
               <li key={r.key}>
                 {r.href ? (
-                  <Link href={r.href} className="group flex items-center gap-2 px-4 py-2 hover:bg-surface md:px-5">
+                  <Link href={r.href} className="group flex items-center gap-2 px-4 py-2 hover:bg-muted md:px-6">
                     <span className="min-w-0 flex-1">{body}</span>
                     <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle-foreground group-hover:text-foreground" />
                   </Link>
                 ) : (
-                  <div className="px-4 py-2 md:px-5">{body}</div>
+                  <div className="px-4 py-2 md:px-6">{body}</div>
                 )}
               </li>
             );

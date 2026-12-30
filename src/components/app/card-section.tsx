@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** The paper a content block sits on: white, 12px, hairline + soft lift. */
+/** The paper a content block sits on: white, 16px corners, one line around it. */
 export function Section({
   id,
   title,
@@ -18,24 +18,26 @@ export function Section({
   className?: string;
   bodyClassName?: string;
 }) {
+  // Lists bring their own cell padding and run edge to edge under the title.
+  const flush = /(^|\s)p-0(\s|$)/.test(bodyClassName ?? "");
   const titleId = id && title ? `${id}-title` : undefined;
   return (
     <section id={id} aria-labelledby={titleId} className={cn("card-surface overflow-hidden", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-3 md:px-5">
+        <header className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-4 md:px-6 md:pt-5", flush && "pb-3 md:pb-4")}>
           {title && <h2 id={titleId} className="text-section-title">{title}</h2>}
           {actions && <div className="ml-auto flex items-center gap-2 print:hidden">{actions}</div>}
         </header>
       )}
-      <div className={cn("p-4 md:p-5", bodyClassName)}>{children}</div>
+      <div className={cn(!flush && "p-4 md:px-6 md:py-5", "[&>.card-surface]:rounded-none [&>.card-surface]:border-0", flush && title && "border-t", bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 /**
  * The strip a screen's filters live in. Loose controls above a table compete
- * with the figures they filter; inside a `--surface` strip they read as the
- * dial, not the data. `meta` is the right-aligned scale of what is shown —
+ * with the figures they filter; in one row they read as the dial,
+ * not the data. `meta` is the right-aligned scale of what is shown —
  * a table of unknown length tells you nothing about how much there is.
  */
 export function Toolbar({ children, meta }: { children?: ReactNode; meta?: ReactNode }) {
@@ -43,15 +45,15 @@ export function Toolbar({ children, meta }: { children?: ReactNode; meta?: React
   // with no filters to hold, the count goes out on its own above the table.
   if (!children) {
     return meta ? (
-      <div className="mb-2 flex justify-end px-1 text-xs text-muted-foreground tabular-nums print:hidden">{meta}</div>
+      <div className="mb-2 flex justify-end px-1 text-sm text-muted-foreground tabular-nums print:hidden">{meta}</div>
     ) : null;
   }
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 rounded-xl border bg-surface px-3 py-2.5 print:hidden">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 print:hidden">
       {/* max-w-full: a wrapping row inside a wrapping row keeps its one-line
           width unless capped, and on a phone that pushed the page sideways. */}
       <div className="flex min-w-0 max-w-full flex-wrap items-end gap-3">{children}</div>
-      {meta && <span className="ml-auto self-center text-xs text-muted-foreground tabular-nums">{meta}</span>}
+      {meta && <span className="ml-auto self-center text-sm text-muted-foreground tabular-nums">{meta}</span>}
     </div>
   );
 }
@@ -68,11 +70,11 @@ export function Facts({ items, children, className }: { items: Fact[]; children?
   const cols = items.length >= 4 ? "md:grid-cols-4" : items.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
   return (
     <Section className={cn("mb-4", className)}>
-      <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]", cols)}>
+      <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-3 text-sm", cols)}>
         {items.map((f, i) => (
           <div key={i} className="min-w-0">
             <dt className="field-label">{f.label}</dt>
-            <dd className="mt-0.5 font-semibold">{f.value}</dd>
+            <dd className="mt-0.5 font-display font-medium">{f.value}</dd>
           </div>
         ))}
         {children}

@@ -2,9 +2,9 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { RotateCw, WifiOff } from "lucide-react";
+import { RotateCw, WifiOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/app/brand-mark";
+import { CenteredPage } from "@/components/app/centered-page";
 
 /**
  * What a page that could not load shows. Most often the shop's connection
@@ -17,9 +17,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
     console.error(error);
   }, [error]);
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-band p-4">
-      <div className="flex w-full max-w-md flex-col items-center gap-5 rounded-3xl bg-background p-6 text-center shadow-float md:p-8">
-        <BrandMark className="size-10 text-base" />
+    <CenteredPage>
         <span className="flex size-12 items-center justify-center rounded-full bg-warning-soft text-warning-text">
           <WifiOff className="size-6" aria-hidden />
         </span>
@@ -30,7 +28,6 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
         <Button size="lg" onClick={() => retry()}>
           <RotateCw /> {t("tryAgain")}
         </Button>
-      </div>
-    </main>
+    </CenteredPage>
   );
 }

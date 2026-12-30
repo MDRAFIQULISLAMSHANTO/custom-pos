@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Barcode, Pencil, Plus } from "lucide-react";
+import { Barcode, Pencil, Plus } from "@/components/icons";
 import { tryTaka, toTakaInput } from "@/lib/money";
 import { inStoreBarcode } from "@/lib/barcode";
 import type { Category, Company, Product, Unit } from "@/lib/types";

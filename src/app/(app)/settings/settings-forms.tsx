@@ -18,7 +18,7 @@ export function ApprovalPinForm() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <InputOTP maxLength={6} inputMode="numeric" pattern="^[0-9]*$" value={pin} onChange={setPin} aria-label={t("pinTitle")}>
-        <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="size-11 text-lg" />)}</InputOTPGroup>
+        <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-11 w-10 text-lg sm:w-11" />)}</InputOTPGroup>
       </InputOTP>
       <Button disabled={pin.length !== 6} onClick={async () => {
         const { error } = await run("set_approval_pin", { p_pin: pin }, { success: t("pinSaved") });

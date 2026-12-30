@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "@/components/icons";
 import { formatDate } from "@/lib/dates";
 import { useApp } from "./context";
 
@@ -16,8 +16,8 @@ export function ShopBanner() {
   else if (ctx.expiresInDays <= 7) text = t("expiringBanner", { date });
   if (!text) return null;
   return (
-    <div role="status" className="flex items-start gap-2 border-b border-warning/30 bg-warning-soft px-4 py-2 text-sm text-warning-text md:px-6 print:hidden">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+    <div role="status" className="mx-4 mt-4 flex items-start gap-3 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning-text md:mx-8 md:mt-6 print:hidden">
+      <TriangleAlert className="size-5 shrink-0" aria-hidden />
       {text}
     </div>
   );

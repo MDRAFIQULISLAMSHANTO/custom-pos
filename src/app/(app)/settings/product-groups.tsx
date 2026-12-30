@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, Pencil, Plus, Ruler, Tag } from "lucide-react";
+import { Building2, Pencil, Plus, Ruler, Tag } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

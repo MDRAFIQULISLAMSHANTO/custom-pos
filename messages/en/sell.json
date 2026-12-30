@@ -1,4 +1,6 @@
 {
+  "billCut": "Some items ran low since this bill was started. Check the quantities.",
+  "savedEarlier": "The first try was already saved as bill #{bill}. Changes made after it are not on that bill. Put them on a new sale.",
   "title": "Sell",
   "scanPlaceholder": "Scan or type code",
   "scanLabel": "Barcode",

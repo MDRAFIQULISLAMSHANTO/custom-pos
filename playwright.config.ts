@@ -7,6 +7,7 @@ const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 // Needs the local Supabase stack with seed data: `npm run db:start && npm run db:reset && npm run db:env`.
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/restock.ts",
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

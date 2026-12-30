@@ -90,7 +90,7 @@ export default async function StockCountPage({ params }: { params: Promise<{ id:
       <Section title={t("onDuty")} bodyClassName="p-0">
         <ul className="divide-y">
           {(duty ?? []).map((d) => (
-            <li key={d.user_id} className="flex justify-between px-4 py-2.5 text-sm md:px-5">
+            <li key={d.user_id} className="flex justify-between px-4 py-2.5 text-sm md:px-6">
               <span className="font-medium">{d.display_name}</span>
               <span className="text-muted-foreground">{t("sessions", { count: d.sessions })} · {t("hours", { hours: d.hours })}</span>
             </li>

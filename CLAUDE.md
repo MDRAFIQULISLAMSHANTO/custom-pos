@@ -87,7 +87,7 @@ Each namespace is a JSON file in `messages/<locale>/`. `messages/<locale>/index.
 
 ### Components
 
-`src/components/ui/**` is generated shadcn/ui — ESLint-ignored, treat as vendored. Project components live in `src/components/app/**` (`Money`, `MoneyInput`, `QtyStepper`, `ProductPicker`, `ItemsEditor`, `DataList`, `StatusBadge`, `PageHeader`, …); reuse these rather than restyling primitives. Route-local client components sit next to their page as `*-form.tsx` / `register.tsx` etc.
+`src/components/ui/**` is shadcn/ui restyled to `DESIGN.md` — ESLint-ignored; re-adding a component from the registry overwrites that styling. Project components live in `src/components/app/**` (`Money`, `MoneyInput`, `QtyStepper`, `ProductPicker`, `ItemsEditor`, `DataList`, `StatusBadge`, `PageHeader`, …); reuse these rather than restyling primitives. Icons come from `@/components/icons` (the Faiyaz set), never from `lucide-react`; `src/lib/design-tokens.test.ts` checks this and the palette. Route-local client components sit next to their page as `*-form.tsx` / `register.tsx` etc.
 
 ## How to work
 

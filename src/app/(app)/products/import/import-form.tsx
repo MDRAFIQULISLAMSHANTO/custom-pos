@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Papa from "papaparse";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 import { tryTaka } from "@/lib/money";
 import { useRpc, useErrorMessage } from "@/hooks/use-rpc";
 import { parseError } from "@/lib/errors";
@@ -138,7 +138,7 @@ export function ImportForm({ ownerShopId, stockShops }: { ownerShopId: string | 
         <Section title={ok ? t("ok") : t("errorsFound")} bodyClassName="p-0">
           <ul className="divide-y">
             {results.map((r) => (
-              <li key={r.row} className="flex items-center justify-between gap-3 px-4 py-2 text-sm md:px-5">
+              <li key={r.row} className="flex items-center justify-between gap-3 px-4 py-2 text-sm md:px-6">
                 <span>{t("row")} {r.row}{r.name ? ` · ${r.name}` : ""}</span>
                 {r.error ? (
                   <Badge variant="danger">{tErr.has(r.error as never) ? message(parseError(r.error)) : r.error}</Badge>

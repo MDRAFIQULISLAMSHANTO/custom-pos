@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
@@ -20,13 +20,13 @@ export function QtyStepper({
   const t = useTranslations("common");
   const set = (v: number) => onChange(Math.max(min, max === undefined ? v : Math.min(max, v)));
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={label ?? t("quantity")}>
-      <Button type="button" variant="outline" size="icon-sm" onClick={() => set(value - 1)} disabled={value <= min} aria-label="−1">
+    <div className="flex w-fit items-center rounded-full border border-input bg-background has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/24" role="group" aria-label={label ?? t("quantity")}>
+      <Button type="button" variant="ghost" size="icon" onClick={() => set(value - 1)} disabled={value <= min} aria-label="−1">
         <Minus />
       </Button>
       <input
         inputMode="numeric"
-        className="money h-9 w-12 rounded-lg border border-input bg-background text-center text-base"
+        className="money h-10 w-10 bg-transparent text-center font-display text-base font-medium outline-none!"
         value={value}
         aria-label={label ?? t("quantity")}
         onChange={(e) => {
@@ -35,7 +35,7 @@ export function QtyStepper({
         }}
         onFocus={(e) => e.currentTarget.select()}
       />
-      <Button type="button" variant="outline" size="icon-sm" onClick={() => set(value + 1)} disabled={max !== undefined && value >= max} aria-label="+1">
+      <Button type="button" variant="ghost" size="icon" onClick={() => set(value + 1)} disabled={max !== undefined && value >= max} aria-label="+1">
         <Plus />
       </Button>
     </div>

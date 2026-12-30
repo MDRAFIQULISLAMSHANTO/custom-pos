@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Lock } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { parseError } from "@/lib/errors";
+import { screenLock } from "@/lib/screen-lock";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { logout, verifyUnlock } from "@/app/actions/auth";
 import { useApp } from "./context";
-import { BrandMark } from "./brand-mark";
+import { Avatar, LanguageToggle } from "./user-menu";
 
 const HEARTBEAT_MS = 2 * 60 * 1000;
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
@@ -19,7 +19,7 @@ const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart"] as co
 export function SessionGuard({ sessionId }: { sessionId: string | null }) {
   const ctx = useApp();
   const t = useTranslations("auth");
-  const [locked, setLocked] = useState(false);
+  const locked = useSyncExternalStore(screenLock.subscribe, screenLock.get, () => false);
   const [secret, setSecret] = useState("");
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
@@ -50,11 +50,11 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
     const touch = () => {
       lastActivity.current = Date.now();
     };
-    const lockNow = () => setLocked(true);
+    const lockNow = () => screenLock.set(true);
     for (const e of ACTIVITY_EVENTS) window.addEventListener(e, touch, { passive: true });
     window.addEventListener("pos:lock", lockNow);
     const id = window.setInterval(() => {
-      if (Date.now() - lastActivity.current > ctx.idleLockMinutes * 60 * 1000) setLocked(true);
+      if (Date.now() - lastActivity.current > ctx.idleLockMinutes * 60 * 1000) screenLock.set(true);
     }, 15_000);
     return () => {
       for (const e of ACTIVITY_EVENTS) window.removeEventListener(e, touch);
@@ -68,7 +68,7 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
       start(async () => {
         const ok = await verifyUnlock(value);
         if (ok) {
-          setLocked(false);
+          screenLock.set(false);
           setFailed(false);
           setSecret("");
           lastActivity.current = Date.now();
@@ -84,27 +84,27 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
   if (!locked) return null;
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="idle-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-band p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="idle-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-surface p-4">
+      <LanguageToggle className="absolute top-4 right-4 sm:top-6 sm:right-8" />
       <form
-        className="flex w-full max-w-sm flex-col items-center gap-5 rounded-3xl bg-background p-6 text-center shadow-float"
+        className="card-surface flex w-full max-w-[440px] flex-col items-center gap-5 p-6 text-center md:p-8"
         onSubmit={(e) => {
           e.preventDefault();
           unlock(secret);
         }}
       >
-        <BrandMark className="size-10 text-base" />
+        <Avatar name={ctx.displayName} className="size-14 text-xl font-semibold" />
         <div className="flex flex-col gap-1">
-          <h2 id="idle-title" className="flex items-center justify-center gap-2 text-section-title">
-            <Lock className="size-5" aria-hidden /> {t("idleTitle")}
-          </h2>
+          <h2 id="idle-title" className="text-page-title">{t("idleTitle")}</h2>
           <p className="text-sm text-muted-foreground">{t("idleBody")}</p>
         </div>
-        <p className="text-sm font-medium">{ctx.displayName}</p>
+        <p className="font-display text-base font-medium">{ctx.displayName}</p>
         <label className="sr-only" htmlFor="unlock-secret">{isStaff ? t("unlockPin") : t("unlockPassword")}</label>
         {isStaff ? (
           <InputOTP
             id="unlock-secret"
             maxLength={6}
+            containerClassName="w-full justify-center"
             inputMode="numeric"
             pattern="^[0-9]*$"
             value={secret}
@@ -114,8 +114,8 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
             }}
             autoFocus
           >
-            <InputOTPGroup>
-              {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} />)}
+            <InputOTPGroup className="w-full max-w-80">
+              {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="flex-1" />)}
             </InputOTPGroup>
           </InputOTP>
         ) : (

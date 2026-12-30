@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export type Column<T> = {
@@ -52,15 +52,15 @@ export function DataList<T>({
               <div className="flex min-h-[54px] items-center gap-3 px-4 py-2.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   {link ? (
-                    <Link href={link} className="text-[13px] font-medium wrap-anywhere after:absolute after:inset-0">{m.title}</Link>
+                    <Link href={link} className="font-display text-sm font-medium wrap-anywhere after:absolute after:inset-0">{m.title}</Link>
                   ) : (
-                    <span className="text-[13px] font-medium wrap-anywhere">{m.title}</span>
+                    <span className="font-display text-sm font-medium wrap-anywhere">{m.title}</span>
                   )}
                   {m.subtitle && <span className="text-xs text-muted-foreground wrap-anywhere">{m.subtitle}</span>}
                 </div>
                 {(m.right || m.rightSub) && (
                   <div className="flex max-w-[55%] shrink-0 flex-col items-end gap-0.5 text-right">
-                    {m.right && <span className="text-[13px] font-semibold">{m.right}</span>}
+                    {m.right && <span className="font-display text-sm font-medium">{m.right}</span>}
                     {m.rightSub && <span className="text-xs text-muted-foreground [&_a]:relative [&_a]:z-10 [&_button]:z-10">{m.rightSub}</span>}
                   </div>
                 )}
@@ -69,17 +69,17 @@ export function DataList<T>({
             </li>
           );
         })}
-        {footer && <li className="bg-surface px-4 py-3 text-[13px] font-medium">{footer}</li>}
+        {footer && <li className="bg-surface px-4 py-3 text-sm font-medium">{footer}</li>}
       </ul>
       <div className="hidden overflow-x-auto md:block print:block">
-        <table className="w-full text-[13px]">
+        <table className="w-full text-sm">
           <thead className="bg-surface">
             <tr>
               {columns.map((c) => (
                 <th
                   key={c.key}
                   className={cn(
-                    "meta-label border-b px-4 py-2.5 whitespace-nowrap",
+                    "px-2.5 py-3 2xl:px-3 font-display first:pl-4 last:pr-4 md:first:pl-6 md:last:pr-6 2xl:whitespace-nowrap text-sm leading-[18px] font-medium text-muted-foreground",
                     c.align === "right" ? "text-right" : "text-left",
                     c.className,
                   )}
@@ -93,10 +93,10 @@ export function DataList<T>({
             {rows.map((row) => {
               const link = href?.(row);
               return (
-                <tr key={rowKey(row)} className="transition-colors duration-100 hover:bg-surface">
+                <tr key={rowKey(row)} className="transition-colors duration-100 hover:bg-muted">
                   {columns.map((c, i) => (
-                    <td key={c.key} className={cn("h-11 px-4 align-middle", c.align === "right" && "money text-right", c.className)}>
-                      {link && i === 0 ? <Link href={link} className="font-medium hover:underline">{c.cell(row)}</Link> : c.cell(row)}
+                    <td key={c.key} className={cn("h-12 px-2.5 py-2 2xl:px-3 first:pl-4 last:pr-4 md:first:pl-6 md:last:pr-6 align-middle", c.align === "right" && "money text-right", c.className)}>
+                      {link && i === 0 ? <Link href={link} className="font-display font-medium underline decoration-line-strong underline-offset-4 hover:decoration-foreground">{c.cell(row)}</Link> : c.cell(row)}
                       {c.below?.(row)}
                     </td>
                   ))}
@@ -106,7 +106,7 @@ export function DataList<T>({
           </tbody>
           {footer && (
             <tfoot className="border-t bg-surface font-semibold">
-              <tr><td colSpan={columns.length} className="px-4 py-3">{footer}</td></tr>
+              <tr><td colSpan={columns.length} className="px-4 py-3 md:px-6">{footer}</td></tr>
             </tfoot>
           )}
         </table>

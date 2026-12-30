@@ -106,7 +106,7 @@ describe("Product categories", () => {
 
   it("sales by category add up to the bills, to the paisa", async () => {
     const day = (back: number) => new Date(Date.now() - back * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
-    const args = { p_shop_id: SONAPUR, p_from: day(9), p_to: day(1) };
+    const args = { p_shop_id: SONAPUR, p_from: day(29), p_to: day(1) };
     const rows = await ok<{ category_name: string | null; sold_qty: number; sales_paisa: number }[]>(
       (await as("sonapurAdmin")).rpc("report_category_sales", args));
     const { data: bills } = await service().from("sales").select("total_paisa, items_qty").eq("shop_id", SONAPUR).gte("business_date", args.p_from).lte("business_date", args.p_to);

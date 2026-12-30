@@ -46,7 +46,7 @@ export function HeroTrend({
 }) {
   return (
     <section className={cn("card-surface flex flex-col overflow-hidden", className)}>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div className="min-w-0">
             <span className="field-label">{label}</span>
@@ -77,7 +77,7 @@ export function HeroTrend({
           {stats.map((s) => (
             <div
               key={s.key}
-              className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 py-3 sm:flex-col sm:items-start sm:justify-start sm:px-3 md:px-5 md:py-4"
+              className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 py-3 sm:flex-col sm:items-start sm:justify-start sm:px-3 md:px-6 md:py-4"
             >
               <dt className="field-label min-w-0">{s.label}</dt>
               <dd className="flex flex-wrap items-baseline gap-x-2">

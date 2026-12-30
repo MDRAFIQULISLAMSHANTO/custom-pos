@@ -7,7 +7,8 @@ test("a shop returns goods and the depot inspects them into saleable and damaged
   test.setTimeout(120_000);
   await signIn(page, "sonapur");
   await page.goto("/returns/new");
-  await addItem(page, "Laundry Soap", 3);
+  // Each run sends three pieces away for good, so take a product the shop holds plenty of.
+  await addItem(page, "Candles", 3);
   await noHorizontalScroll(page);
   await page.getByRole("button", { name: "Send return" }).click();
   await page.waitForURL(/\/returns\/[0-9a-f-]{36}$/);

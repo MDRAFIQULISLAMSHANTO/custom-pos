@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Pause, Pencil, Play, Plus } from "lucide-react";
+import { Pause, Pencil, Play, Plus } from "@/components/icons";
 import { toTakaInput, tryTaka } from "@/lib/money";
 import { todayDhaka } from "@/lib/dates";
 import { cn } from "@/lib/utils";

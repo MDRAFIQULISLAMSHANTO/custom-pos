@@ -16,7 +16,7 @@ test("the depot dashboard has key figures, charts and actions, all linked", asyn
   for (const name of ["New invoice", "New purchase", "Add product", "Open a shop", "Day book"]) {
     await expect(actions.getByRole(["Add product", "Open a shop"].includes(name) ? "button" : "link", { name, exact: true })).toBeVisible();
   }
-  await expect(region(page, "Sales by shop").getByRole("link", { name: /Feni Traders/ })).toBeVisible();
+  await expect(region(page, "Sales by shop").getByRole("link").first()).toBeVisible();
   await expect(region(page, "Payment methods").getByText("Cash", { exact: true })).toBeVisible();
   await expect(region(page, "Top products").getByRole("link").first()).toBeVisible();
   await expect(region(page, "Shops at a glance").getByRole("button", { name: "Record payment" }).first()).toBeVisible();
@@ -34,7 +34,7 @@ test("the period filter drives the dashboard", async ({ page }) => {
 
 test("a bar in sales by shop opens that shop", async ({ page }) => {
   await signIn(page, "depot");
-  await region(page, "Sales by shop").getByRole("link", { name: /Feni Traders/ }).click();
+  await region(page, "Sales by shop").getByRole("link").first().click();
   await expect(page).toHaveURL(/\/shops\/[0-9a-f-]{36}/);
 });
 

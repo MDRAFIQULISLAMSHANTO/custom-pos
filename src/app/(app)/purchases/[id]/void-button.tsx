@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Ban } from "lucide-react";
+import { Ban } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,

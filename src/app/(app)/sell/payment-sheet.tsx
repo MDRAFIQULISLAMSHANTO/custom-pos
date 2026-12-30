@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BadgePercent, HandCoins, Plus, Ticket, Wallet, X } from "lucide-react";
+import { BadgePercent, CalendarClock, HandCoins, Landmark, Phone, Plus, Ticket, Wallet, X, type Icon } from "@/components/icons";
 import { formatBDT, tryTaka, toTakaInput } from "@/lib/money";
 import { parseError } from "@/lib/errors";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -38,6 +38,9 @@ export type AppliedPromo = { code: string; name: string; discount: number };
 export type CartItem = { product_id: string; qty: number; is_incentive: boolean };
 
 const OTHER_METHODS: Other["method"][] = ["bkash", "nagad", "rocket", "card_bank", "voucher", "due"];
+const METHOD_ICON: Record<Other["method"], Icon> = {
+  bkash: Phone, nagad: Phone, rocket: Phone, card_bank: Landmark, voucher: Ticket, due: CalendarClock, credit: Wallet,
+};
 const normalCode = (code: string) => code.toUpperCase().replace(/\s/g, "");
 
 /**
@@ -184,35 +187,37 @@ export function PaymentSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side={isMobile ? "bottom" : "right"} className="flex max-h-[92dvh] flex-col gap-0 rounded-t-3xl p-0 sm:max-w-md md:h-dvh md:max-h-none md:rounded-none data-[side=right]:md:max-w-3xl">
+      <SheetContent side={isMobile ? "bottom" : "right"} className="flex max-h-[92dvh] flex-col gap-0 rounded-t-3xl p-0 sm:max-w-md md:h-dvh md:max-h-none md:rounded-none md:rounded-l-3xl data-[side=right]:md:max-w-4xl">
         {/* The sheet's close button sits in this corner, so the total stops short of it. */}
-        <SheetHeader className="border-b py-4 pr-16 pl-5">
+        <SheetHeader className="border-b py-4 pr-16 pl-5 md:pl-6">
           <SheetTitle className="flex items-baseline justify-between gap-3 font-display">
             <span>{t("payTitle")}</span>
             <Money paisa={total} className="figure-hero" tone="plain" />
           </SheetTitle>
         </SheetHeader>
 
-        {/* Tablet: Odoo-style, methods as tiles on the left, what is being paid on the right. */}
-        <div className="flex min-h-0 flex-1 md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
-        <div role="group" aria-label={t("methodsTitle")} className="hidden md:flex md:flex-col md:gap-2 md:overflow-y-auto md:border-r md:bg-surface md:p-4">
-          <span className="field-label">{t("methodsTitle")}</span>
-          <p className="text-xs text-muted-foreground">{t("cashCoversRest")}</p>
-          {methods.map((m) => {
-            const added = others.some((o) => o.method === m);
-            return (
-              <Button key={m} type="button" variant="outline" size="xl" className={added ? "justify-start border-primary bg-primary-soft" : "justify-start"} disabled={added || (m === "due" && !customer)} onClick={() => addMethod(m)}>
-                {tc(`paymentMethod.${m}`)}
-              </Button>
-            );
-          })}
-          {!customer && <p className="text-xs text-muted-foreground">{t("dueNeedsCustomer")}</p>}
-        </div>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+        {/* Tablet: how it is paid on the left, the olive panel with the change on the right. */}
+        <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(0,1fr)_18.5rem]">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4 md:px-6 md:py-5">
+          <div role="group" aria-label={t("methodsTitle")} className="hidden md:flex md:flex-col md:gap-2">
+            <span className="field-label text-foreground">{t("methodsTitle")}</span>
+            <div className="flex flex-wrap gap-2">
+              {methods.map((m) => {
+                const added = others.some((o) => o.method === m);
+                const MethodIcon = METHOD_ICON[m];
+                return (
+                  <Button key={m} type="button" variant="outline" aria-pressed={added} className="px-4 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-foreground" disabled={added || (m === "due" && !customer)} onClick={() => addMethod(m)}>
+                    <MethodIcon /> {tc(`paymentMethod.${m}`)}
+                  </Button>
+                );
+              })}
+            </div>
+            <p className="text-sm text-muted-foreground">{t("cashCoversRest")}{!customer && <> {t("dueNeedsCustomer")}</>}</p>
+          </div>
           {promo ? (
-            <section aria-label={t("promoTitle")} className="flex flex-col gap-1 rounded-xl border border-primary bg-primary-soft p-3" data-testid="promo-applied">
+            <section aria-label={t("promoTitle")} className="flex flex-col gap-1 rounded-2xl border border-primary bg-primary-soft p-4" data-testid="promo-applied">
               <div className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                <span className="flex min-w-0 items-center gap-2 font-display text-sm font-medium">
                   <BadgePercent className="size-4 shrink-0" aria-hidden />
                   <span className="font-mono tracking-wider">{promo.code}</span>
                 </span>
@@ -225,9 +230,9 @@ export function PaymentSheet({
               </dl>
             </section>
           ) : promoOpen ? (
-            <section aria-label={t("promoTitle")} className="flex flex-col gap-2 rounded-xl border p-3">
+            <section aria-label={t("promoTitle")} className="flex flex-col gap-2 rounded-2xl border p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-semibold"><BadgePercent className="size-4 text-subtle-foreground" aria-hidden />{t("promoTitle")}</span>
+                <span className="flex items-center gap-2 font-display text-sm font-medium"><BadgePercent className="size-4 text-subtle-foreground" aria-hidden />{t("promoTitle")}</span>
                 <Button variant="ghost" size="icon-sm" onClick={() => { setPromoOpen(false); setPromoError(null); }} aria-label={tc("close")}><X /></Button>
               </div>
               <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void applyPromo(); }}>
@@ -254,14 +259,14 @@ export function PaymentSheet({
           ) : null}
 
           {customer && (oldDue > 0 || credit > 0 || account.on) && (
-            <section aria-label={t("accountTitle")} className="flex flex-col gap-3 rounded-xl border border-dashed bg-surface p-3">
+            <section aria-label={t("accountTitle")} className="flex flex-col gap-3 rounded-2xl border bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                <span className="flex min-w-0 items-center gap-2 font-display text-sm font-medium">
                   <Wallet className="size-4 shrink-0 text-subtle-foreground" aria-hidden />
                   <span className="min-w-0 wrap-break-word">{customer.name}</span>
                 </span>
-                {oldDue > 0 && <span className="text-sm font-semibold text-warning-text">{t("oldDue", { amount: formatBDT(oldDue) })}</span>}
-                {credit > 0 && <span className="text-sm font-semibold text-success-text">{t("creditAvailable", { amount: formatBDT(credit) })}</span>}
+                {oldDue > 0 && <span className="font-display text-sm font-medium text-warning-text">{t("oldDue", { amount: formatBDT(oldDue) })}</span>}
+                {credit > 0 && <span className="font-display text-sm font-medium text-success-text">{t("creditAvailable", { amount: formatBDT(credit) })}</span>}
               </div>
               {credit > 0 && !others.some((o) => o.method === "credit") && (
                 <Button type="button" variant="outline" className="self-start" onClick={() => addMethod("credit")}>
@@ -299,9 +304,9 @@ export function PaymentSheet({
           )}
 
           {others.map((o, i) => (
-            <div key={`${o.method}-${i}`} className="flex flex-col gap-2 rounded-xl border p-3">
+            <div key={`${o.method}-${i}`} className="flex flex-col gap-2 rounded-2xl border p-4">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-semibold">
+                <span className="flex items-center gap-2 font-display text-sm font-medium">
                   {o.method === "voucher" && <Ticket className="size-4 text-subtle-foreground" aria-hidden />}
                   {tc(`paymentMethod.${o.method}`)}
                 </span>
@@ -363,7 +368,7 @@ export function PaymentSheet({
           ))}
 
           {cashToTake > 0 && (
-            <div className="flex flex-col gap-2 rounded-xl border p-3">
+            <div className="flex flex-col gap-2 rounded-2xl border p-4">
               {accountCash > 0 ? (
                 <dl className="flex flex-col gap-1 text-sm">
                   <div className="flex items-center justify-between text-muted-foreground"><dt>{t("cashForBill")}</dt><dd><Money paisa={billCash} tone="plain" /></dd></div>
@@ -382,7 +387,7 @@ export function PaymentSheet({
               </label>
               <div className="flex flex-wrap gap-2">
                 {quick.map((q) => (
-                  <Button key={q} type="button" variant="secondary" size="sm" onClick={() => setReceived(toTakaInput(q))}>
+                  <Button key={q} type="button" variant="outline" size="sm" onClick={() => setReceived(toTakaInput(q))}>
                     {q === cashToTake ? t("exact") : formatBDT(q)}
                   </Button>
                 ))}
@@ -403,25 +408,41 @@ export function PaymentSheet({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        </div>
 
-        <SheetFooter className="gap-3 border-t px-5 py-4">
-          {over && <p className="text-sm text-danger-text">{t("overpaid", { amount: formatBDT(otherTotal - total) })}</p>}
-          {cashToTake > 0 && change > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-success-soft px-4 py-3 text-success-text" role="status">
-              <span className="text-sm font-semibold">{t("changeDue")}</span>
-              <span className="figure-hero money">{formatBDT(change)}</span>
-              {customer && !billOnDue && (!accountActive || account.method === "cash") && (
-                <Button type="button" variant="outline" size="sm" className="w-full bg-background" onClick={keepChange}>
-                  <Wallet /> {t("keepChange", { amount: formatBDT(change) })}
-                </Button>
-              )}
-            </div>
-          )}
-          <Button size="xl" disabled={!valid || busy} onClick={() => onComplete(payments, accountPayment, promo?.code ?? null)}>
-            {busy ? t("completing") : accountPayment ? t("completeWithAccount", { amount: formatBDT(accountPayment.amount_paisa) }) : t("complete")}
-          </Button>
+        <SheetFooter className="mt-0 gap-0 p-0 md:border-l md:bg-surface">
+          <dl className="hidden flex-1 flex-col gap-2 overflow-y-auto p-5 text-sm md:flex">
+            {payments.map((p, i) => (
+              <div key={`${p.method}-${i}`} className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{tc(`paymentMethod.${p.method}`)}</dt>
+                <dd><Money paisa={p.amount_paisa} tone="plain" /></dd>
+              </div>
+            ))}
+            {accountPayment && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{t("cashForAccount")}</dt>
+                <dd><Money paisa={accountPayment.amount_paisa} tone="plain" /></dd>
+              </div>
+            )}
+          </dl>
+          <div className="payable flex flex-col gap-3 px-5 pt-4 pb-[max(env(safe-area-inset-bottom),16px)] md:pb-5">
+            {over && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text">{t("overpaid", { amount: formatBDT(otherTotal - total) })}</p>}
+            {cashToTake > 0 && change > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2" role="status">
+                <span className="font-display text-sm font-medium">{t("changeDue")}</span>
+                <span className="figure-hero money">{formatBDT(change)}</span>
+                {customer && !billOnDue && (!accountActive || account.method === "cash") && (
+                  <Button type="button" variant="outline" size="sm" className="h-auto min-h-9 w-full py-1.5 whitespace-normal" onClick={keepChange}>
+                    <Wallet /> {t("keepChange", { amount: formatBDT(change) })}
+                  </Button>
+                )}
+              </div>
+            )}
+            <Button size="xl" className="payable-action h-auto min-h-[52px] py-2 whitespace-normal" disabled={!valid || busy} onClick={() => onComplete(payments, accountPayment, promo?.code ?? null)}>
+              {busy ? t("completing") : accountPayment ? t("completeWithAccount", { amount: formatBDT(accountPayment.amount_paisa) }) : t("complete")}
+            </Button>
+          </div>
         </SheetFooter>
+        </div>
       </SheetContent>
     </Sheet>
   );

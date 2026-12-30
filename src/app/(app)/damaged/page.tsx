@@ -97,7 +97,7 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
           <Section bodyClassName="p-0">
             <ul className="divide-y">
               {rows.map((s) => (
-                <li key={s.id} className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-5">
+                <li key={s.id} className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6">
                   <div className="flex flex-col">
                     <span className="text-sm font-medium">{s.products?.name} · {s.qty}</span>
                     <span className="text-xs text-muted-foreground">
@@ -135,10 +135,10 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
         <PeriodFilter from={from} to={to} optional />
       </FilterBar>
       <Section title={t("recent")} bodyClassName="p-0">
-        {marks.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{filtered ? tc("noMatch") : t("empty")}</p> : (
+        {marks.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{filtered ? tc("noMatch") : t("empty")}</p> : (
           <ul className="divide-y">
             {marks.map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">
+              <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-6">
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{m.products?.name} × {m.qty}</span>
                   <span className="text-xs text-muted-foreground">{formatDateTime(m.created_at)}{m.note ? ` · ${m.note}` : ""}</span>

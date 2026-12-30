@@ -58,7 +58,7 @@ test("after a wrong wholesale PIN the right one can be typed straight away", asy
 test("a whole bill can be cleared in one go, after a confirmation", async ({ page }) => {
   await openCounter(page, "sonapur", "karim", "234567");
   const scan = page.getByLabel("Barcode");
-  for (const code of [BATH_SOAP, "8901000000103"]) {
+  for (const code of [BATH_SOAP, TEA_400G]) {
     await scan.fill(code);
     await scan.press("Enter");
   }
@@ -86,7 +86,7 @@ test("on a tablet the product grid sits beside the order and a tap adds a line",
   await expect(grid).toBeVisible();
   const o = await order.boundingBox();
   const g = await grid.boundingBox();
-  expect(o && g && o.x < g.x, "order panel sits left of the product grid").toBe(true);
+  expect(o && g && g.x + g.width <= o.x, "product shelf sits left of the order panel").toBe(true);
   await grid.getByRole("button").filter({ hasText: "৳" }).first().click();
   await expect(cart(page).getByRole("listitem")).toHaveCount(1);
   await noHorizontalScroll(page);
@@ -113,4 +113,56 @@ test("on a phone the scan box is the first thing under the app bar", async ({ pa
   await openCounter(page, "sonapur", "rahim", "123456");
   const box = await page.getByLabel("Barcode").boundingBox();
   expect(box && box.y < 120, `scan box top at ${box?.y}px`).toBe(true);
+});
+
+test("an open bill survives a refresh and a visit to another screen, and F9 charges it", async ({ page }) => {
+  await openCounter(page, "sonapur", "karim", "234567");
+  const scan = page.getByLabel("Barcode");
+  await scan.fill(BATH_SOAP);
+  await scan.press("Enter");
+  await expect(cart(page).getByText("Bath Soap 100g")).toBeVisible();
+  await page.reload();
+  await expect(cart(page).getByText("Bath Soap 100g")).toBeVisible();
+  await page.goto("/sales");
+  await page.goto("/sell");
+  await expect(cart(page).getByText("Bath Soap 100g")).toBeVisible();
+  await page.keyboard.press("F9");
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Complete sale" })).toBeVisible();
+});
+
+// The bill is saved but the answer never arrives. The cashier adds an item and
+// tries again: there is still one bill, and the screen says what is not on it.
+test("a retry after a lost answer never makes a second bill and says what was left out", async ({ page }) => {
+  await openCounter(page, "sonapur", "karim", "234567");
+  const scan = page.getByLabel("Barcode");
+  await scan.fill(BATH_SOAP);
+  await scan.press("Enter");
+  let first = true;
+  await page.route("**/rest/v1/rpc/checkout*", async (route) => {
+    if (first && route.request().method() === "POST") {
+      first = false;
+      await route.fetch();
+      await route.abort("connectionreset");
+    } else await route.continue();
+  });
+  await page.getByRole("button", { name: /Charge ৳55\.00/ }).first().click();
+  await page.getByRole("button", { name: "Complete sale" }).click();
+  await expect(page.getByText("No connection. Check the internet and try again.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await scan.fill(TEA_400G);
+  await scan.press("Enter");
+  await page.getByRole("button", { name: /Charge ৳275\.00/ }).first().click();
+  await page.getByRole("button", { name: "Complete sale" }).click();
+  await expect(page.getByText(/The first try was already saved as bill #\d+/)).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("৳55.00")).toBeVisible();
+});
+
+test("the six PIN boxes for wholesale all sit inside the dialog", async ({ page }) => {
+  await openCounter(page, "sonapur", "karim", "234567");
+  await page.getByRole("radio", { name: "Wholesale" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const box = await dialog.boundingBox();
+  const last = await dialog.locator("[data-slot=input-otp-slot]").last().boundingBox();
+  expect(box && last && last.x + last.width <= box.x + box.width - 16, "last PIN box is inside the dialog").toBe(true);
 });

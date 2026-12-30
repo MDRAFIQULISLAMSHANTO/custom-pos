@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ScanBarcode } from "lucide-react";
+import { ScanBarcode } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -64,10 +64,10 @@ export function CountSheet({ countId, canEdit, products, initial, depotId, shopI
         </Section>
       )}
       <Section title={`${t("counted")} (${counted.length})`} bodyClassName="p-0">
-        {counted.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{t("noItems")}</p> : (
+        {counted.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("noItems")}</p> : (
           <ul className="divide-y">
             {counted.map(([id, qty]) => (
-              <li key={id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">
+              <li key={id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-6">
                 <div className="flex min-w-0 flex-col">
                   <span className="text-sm font-medium wrap-break-word">{byId.get(id)?.name}</span>
                   <span className="font-mono text-xs text-muted-foreground">{byId.get(id)?.barcode ?? "—"}</span>

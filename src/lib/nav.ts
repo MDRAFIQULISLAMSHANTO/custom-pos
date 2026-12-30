@@ -1,8 +1,8 @@
 import {
-  BadgePercent, BarChart3, BookOpen, Landmark, LayoutGrid, Boxes, ClipboardCheck, FileText, LayoutDashboard, Package, PackageX,
-  ReceiptText, ScanBarcode, Settings, ShoppingCart, Store, Ticket, Truck, Undo2, UserCog, Users, Wallet, Banknote,
-  type LucideIcon,
-} from "lucide-react";
+  BadgePercent, BarChart3, BookOpen, Landmark, LayoutGrid, Boxes, ClipboardCheck, LayoutDashboard, Package, PackageX,
+  ReceiptText, Settings, ShoppingBag, ShoppingCart, Store, Ticket, Truck, Undo2, UserCog, Users, UsersPair, Cash, Banknote,
+  type Icon,
+} from "@/components/icons";
 import type { AppContext, Role, ShopType } from "./types";
 
 export type NavKey =
@@ -12,16 +12,15 @@ export type NavKey =
   | "accounting" | "reports" | "settings";
 
 /**
- * Six small groups beat four long ones: nothing here is more than four items,
- * so a group is read at a glance rather than scanned. `home` and `admin` are
- * single-purpose rails pinned to the top and bottom of the sidebar.
+ * How the Apps page and the phone menu group the screens. The sidebar has no
+ * groups: it holds only the daily screens (`DAILY`), the rest are in Apps.
  */
 export type NavGroup = "home" | "counter" | "stock" | "deliveries" | "buying" | "money" | "manage" | "admin";
 
 export type NavItem = {
   href: string;
   key: NavKey;
-  icon: LucideIcon;
+  icon: Icon;
   group: NavGroup;
   roles: Role[];
   shopTypes?: ShopType[];
@@ -32,21 +31,21 @@ const ITEMS: NavItem[] = [
 
   { href: "/apps", key: "apps", icon: LayoutGrid, group: "home", roles: ["depot_admin", "shop_admin", "staff"] },
 
-  { href: "/sell", key: "sell", icon: ScanBarcode, group: "counter", roles: ["shop_admin", "staff"] },
+  { href: "/sell", key: "sell", icon: ShoppingCart, group: "counter", roles: ["shop_admin", "staff"] },
   { href: "/sales", key: "sales", icon: ReceiptText, group: "counter", roles: ["shop_admin", "staff"] },
   { href: "/customers", key: "customers", icon: Users, group: "counter", roles: ["shop_admin", "staff"] },
-  { href: "/cash", key: "cash", icon: Wallet, group: "counter", roles: ["shop_admin", "staff"] },
+  { href: "/cash", key: "cash", icon: Cash, group: "counter", roles: ["shop_admin", "staff"] },
 
   { href: "/products", key: "products", icon: Package, group: "stock", roles: ["depot_admin", "shop_admin"] },
   { href: "/stock", key: "stock", icon: Boxes, group: "stock", roles: ["depot_admin", "shop_admin"] },
   { href: "/stock-count", key: "stockCount", icon: ClipboardCheck, group: "stock", roles: ["depot_admin", "shop_admin"] },
   { href: "/damaged", key: "damaged", icon: PackageX, group: "stock", roles: ["depot_admin", "shop_admin"], shopTypes: ["depot", "own_business"] },
 
-  { href: "/invoices", key: "invoices", icon: FileText, group: "deliveries", roles: ["depot_admin", "shop_admin"] },
+  { href: "/invoices", key: "invoices", icon: Truck, group: "deliveries", roles: ["depot_admin", "shop_admin"] },
   { href: "/returns", key: "returns", icon: Undo2, group: "deliveries", roles: ["depot_admin", "shop_admin"] },
 
-  { href: "/purchases", key: "purchases", icon: ShoppingCart, group: "buying", roles: ["depot_admin", "shop_admin"], shopTypes: ["depot", "own_business"] },
-  { href: "/suppliers", key: "suppliers", icon: Truck, group: "buying", roles: ["depot_admin", "shop_admin"], shopTypes: ["depot", "own_business"] },
+  { href: "/purchases", key: "purchases", icon: ShoppingBag, group: "buying", roles: ["depot_admin", "shop_admin"], shopTypes: ["depot", "own_business"] },
+  { href: "/suppliers", key: "suppliers", icon: UsersPair, group: "buying", roles: ["depot_admin", "shop_admin"], shopTypes: ["depot", "own_business"] },
 
   { href: "/ledger", key: "ledger", icon: BookOpen, group: "money", roles: ["shop_admin"] },
   { href: "/expenses", key: "expenses", icon: Banknote, group: "money", roles: ["shop_admin"] },
@@ -61,6 +60,13 @@ const ITEMS: NavItem[] = [
   { href: "/settings", key: "settings", icon: Settings, group: "admin", roles: ["depot_admin", "shop_admin"] },
 ];
 
+/** The sidebar: what a role opens every day. Everything else is one step away, in Apps. */
+const DAILY: Record<Role, NavKey[]> = {
+  depot_admin: ["dashboard", "apps", "shops", "invoices", "returns", "products", "stock", "reports"],
+  shop_admin: ["dashboard", "apps", "sell", "sales", "customers", "cash", "products", "invoices"],
+  staff: ["apps", "sell", "sales", "customers", "cash"],
+};
+
 const MOBILE_TABS: Record<Role, NavKey[]> = {
   staff: ["sell", "sales", "customers", "cash"],
   shop_admin: ["dashboard", "sell", "customers", "invoices"],
@@ -73,9 +79,13 @@ export function navFor(ctx: Pick<AppContext, "role" | "shop">): NavItem[] {
   );
 }
 
+const inOrder = (items: NavItem[], keys: NavKey[]) =>
+  keys.map((key) => items.find((i) => i.key === key)).filter((i): i is NavItem => Boolean(i));
+
+export function sidebarFor(ctx: Pick<AppContext, "role" | "shop">): NavItem[] {
+  return inOrder(navFor(ctx), DAILY[ctx.role]);
+}
+
 export function mobileTabsFor(ctx: Pick<AppContext, "role" | "shop">): NavItem[] {
-  const items = navFor(ctx);
-  return MOBILE_TABS[ctx.role]
-    .map((key) => items.find((i) => i.key === key))
-    .filter((i): i is NavItem => Boolean(i));
+  return inOrder(navFor(ctx), MOBILE_TABS[ctx.role]);
 }

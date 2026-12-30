@@ -17,11 +17,11 @@ export function Money({
   signed?: boolean;
   tone?: "auto" | "plain";
 }) {
-  if (paisa === null || paisa === undefined) return <span className={cn("money text-subtle-foreground", className)}>—</span>;
+  if (paisa === null || paisa === undefined) return <span className={cn("money font-display text-subtle-foreground", className)}>—</span>;
   return (
     <span
       className={cn(
-        "money",
+        "money font-display font-medium",
         tone === "auto" && paisa < 0 && "text-danger-text",
         tone === "auto" && paisa === 0 && "text-subtle-foreground",
         className,

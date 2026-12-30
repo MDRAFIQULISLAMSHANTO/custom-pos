@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { formatBDT } from "@/lib/money";
 import type { Category } from "@/lib/types";
-import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ChoiceChip, ChoiceChips } from "@/components/app/tabs";
 import type { RegisterProduct } from "./register";
 
@@ -63,37 +63,31 @@ export function QuickPicks({
   }, [products, q, category]);
 
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-background md:flex-1">
-      <header className="flex items-center gap-3 border-b px-3 py-2.5">
-        <h2 className="text-card-title shrink-0">{t("quickAdd")}</h2>
-        <div className="relative ml-auto min-w-0 flex-1 md:max-w-56">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-subtle-foreground" aria-hidden />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t("filterShelf")}
-            aria-label={t("filterShelf")}
-            className="h-9 pl-8"
-          />
-        </div>
+    <section className="card-surface flex min-h-0 flex-col overflow-hidden md:flex-1">
+      <header className="flex flex-col gap-3 px-4 pt-4 md:px-5 md:pt-5">
+        <h2 className="text-section-title">{t("quickAdd")}</h2>
+        <InputGroup>
+          <InputGroupAddon><Search /></InputGroupAddon>
+          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("filterShelf")} aria-label={t("filterShelf")} />
+        </InputGroup>
       </header>
       {chips.length > 0 && (
-        <div className="no-scrollbar shrink-0 overflow-x-auto border-b px-3 py-2 md:overflow-visible">
+        <div className="no-scrollbar shrink-0 overflow-x-auto px-4 pt-3 md:max-h-40 md:overflow-y-auto md:px-5">
           <ChoiceChips
             type="single"
             value={category}
             onValueChange={(v) => setPicked(v || ALL)}
             aria-label={t("categories")}
-            className="w-max flex-nowrap gap-1.5 md:w-full md:flex-wrap"
+            className="w-max flex-nowrap gap-2 md:w-full md:flex-wrap"
           >
-            {chips.map((c) => <ChoiceChip key={c.value} value={c.value} className="shrink-0 px-3">{c.label}</ChoiceChip>)}
+            {chips.map((c) => <ChoiceChip key={c.value} value={c.value} className="shrink-0">{c.label}</ChoiceChip>)}
           </ChoiceChips>
         </div>
       )}
       {shelf.length === 0 ? (
-        <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t("shelfEmpty")}</p>
+        <p className="px-4 py-6 text-center text-sm text-muted-foreground">{t("shelfEmpty")}</p>
       ) : (
-        <ul className="grid grid-cols-2 content-start gap-2 p-2 sm:grid-cols-3 md:min-h-0 md:flex-1 md:overflow-y-auto xl:grid-cols-4">
+        <ul className="mt-3 border-t p-2 md:min-h-0 md:flex-1 md:overflow-y-auto">
           {shelf.map((p) => {
             const price = priceType === "wholesale" ? p.wholesale : p.retail;
             const taken = inCart(p.id);
@@ -105,18 +99,16 @@ export function QuickPicks({
                   disabled={disabled || left <= 0}
                   onClick={() => onPick(p)}
                   className={cn(
-                    "flex h-full min-h-20 md:min-h-24 w-full flex-col items-start justify-between gap-1 rounded-lg border p-2.5 text-left transition-colors duration-150",
-                    "hover:border-input hover:bg-surface disabled:opacity-40",
-                    taken > 0 && "border-primary/40 bg-primary-soft",
+                    "flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-100",
+                    "hover:bg-muted disabled:text-subtle-foreground disabled:hover:bg-transparent",
+                    taken > 0 && "bg-primary-soft hover:bg-primary-soft",
                   )}
                 >
-                  <span className="line-clamp-2 text-xs leading-4 font-medium">{p.name}</span>
-                  <span className="flex w-full items-baseline justify-between gap-1">
-                    <span className="money text-sm font-semibold">{formatBDT(price)}</span>
-                    <span className={cn("money text-[11px]", left <= 3 ? "text-warning-text" : "text-subtle-foreground")}>
-                      {left}
-                    </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="font-display text-sm leading-[18px] font-medium wrap-break-word">{p.name}</span>
+                    <span className={cn("text-sm leading-[18px] text-muted-foreground", left <= 3 && "text-warning-text")}>{t("inStock", { count: left })}</span>
                   </span>
+                  <span className="money shrink-0 font-display text-sm font-medium">{formatBDT(price)}</span>
                 </button>
               </li>
             );

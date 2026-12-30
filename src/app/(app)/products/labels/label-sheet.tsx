@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import JsBarcode from "jsbarcode";
-import { Printer } from "lucide-react";
+import { Printer } from "@/components/icons";
 import type { Category } from "@/lib/types";
 import { barcodeFormat, type BarcodeType } from "@/lib/barcode";
 import { formatBDT } from "@/lib/money";
@@ -128,7 +128,7 @@ export function LabelSheet({ products, categories, shopName }: { products: Label
         <Section>
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex min-w-0 flex-col gap-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
                 {select(t("printer"), options.printer, (v) => setOptions({ printer: v as Options["printer"] }), [
                   { value: "sheet", label: t("sheet") }, { value: "roll", label: t("roll") },
                 ])}

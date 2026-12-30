@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Printer } from "lucide-react";
+import { Printer } from "@/components/icons";
 import type { Paper } from "@/lib/paper";
 import { Button } from "@/components/ui/button";
 import { Segmented, SegmentedItem } from "@/components/app/tabs";
@@ -16,8 +16,13 @@ export function AutoPrint({ paper }: { paper?: Paper }) {
   const t = useTranslations("print");
   const router = useRouter();
   useEffect(() => {
-    const id = window.setTimeout(() => window.print(), 300);
-    return () => window.clearTimeout(id);
+    let id: number | undefined;
+    let gone = false;
+    // The logo has to be on the page before the page goes to paper.
+    void Promise.allSettled([...document.images].map((i) => i.decode())).then(() => {
+      if (!gone) id = window.setTimeout(() => window.print(), 300);
+    });
+    return () => { gone = true; window.clearTimeout(id); };
   }, []);
   const choose = (size: string) => {
     if (!size) return;

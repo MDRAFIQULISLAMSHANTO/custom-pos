@@ -5,8 +5,8 @@
   "all": "All",
   "allShops": "All shops",
   "amount": "Amount",
-  "appName": "Moon Star's Traders",
-  "appShort": "Moon Star POS",
+  "appName": "Faiyaz",
+  "appShort": "Faiyaz",
   "apply": "Apply",
   "back": "Back",
   "balance": "Balance",
@@ -148,5 +148,6 @@
   "exported": "{count, plural, one {# row exported} other {# rows exported}}",
   "offlineTitle": "Can't reach the server",
   "offlineBody": "Check the internet connection, then try again. Everything already saved is safe.",
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "businessName": "Moon Star's Traders"
 }

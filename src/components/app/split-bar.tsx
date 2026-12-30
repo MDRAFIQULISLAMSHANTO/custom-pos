@@ -49,7 +49,7 @@ export function SplitBar({
   const sum = slices.reduce((a, s) => a + Math.max(s.value, 0), 0);
 
   return (
-    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("card-surface @container flex flex-col p-4 md:p-5", className)}>
+    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("card-surface @container flex flex-col p-4 md:p-6", className)}>
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id={id ? `${id}-title` : undefined} className="text-section-title">{title}</h2>
@@ -82,7 +82,7 @@ export function SplitBar({
             <span aria-hidden className={cn("mt-0.5 h-9 w-[3px] shrink-0 rounded-full", FILL[i % FILL.length])} />
             <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
               <div className="min-w-0">
-                <dt className="text-sm font-semibold wrap-break-word">{s.label}</dt>
+                <dt className="text-sm font-display font-medium wrap-break-word">{s.label}</dt>
                 {(s.sub || shares[i]) && (
                   <span className="block text-xs wrap-break-word text-muted-foreground">
                     {s.sub}
@@ -91,7 +91,7 @@ export function SplitBar({
                   </span>
                 )}
               </div>
-              <dd className="money shrink-0 text-sm font-semibold">{s.amount}</dd>
+              <dd className="money shrink-0 text-sm font-display font-medium">{s.amount}</dd>
             </div>
           </div>
         ))}

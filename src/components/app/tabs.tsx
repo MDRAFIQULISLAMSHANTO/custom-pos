@@ -57,7 +57,7 @@ export function TabBar({
               disabled={o.disabled}
               onClick={() => onChange(o.value)}
               className={cn(
-                "relative -mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-[13px] font-semibold whitespace-nowrap text-muted-foreground transition-colors duration-150",
+                "relative -mb-px flex h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 font-display text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150",
                 "hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
                 active && "border-primary text-foreground",
               )}
@@ -66,8 +66,8 @@ export function TabBar({
               {typeof o.count === "number" && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums",
-                    active ? "bg-primary-soft text-info-text" : "bg-muted text-muted-foreground",
+                    "rounded-full px-1.5 py-px text-xs font-medium tabular-nums",
+                    active ? "bg-primary-soft text-foreground" : "bg-band text-muted-foreground",
                   )}
                 >
                   {o.count}
@@ -87,7 +87,7 @@ export function Segmented({ className, ...props }: ComponentProps<typeof ToggleG
     <ToggleGroup
       {...props}
       spacing={0}
-      className={cn("h-9 w-fit max-w-full gap-0.5 rounded-full bg-muted p-[3px]", className)}
+      className={cn("h-11 w-fit max-w-full gap-0 rounded-full bg-band p-1", className)}
     />
   );
 }
@@ -98,9 +98,9 @@ export function SegmentedItem({ className, ...props }: ComponentProps<typeof Tog
     <ToggleGroupItem
       {...props}
       className={cn(
-        "h-full min-w-0 rounded-full border-0 bg-transparent px-3 text-[13px] font-semibold text-muted-foreground transition-colors duration-150",
+        "h-full min-w-0 rounded-full! border-0 bg-transparent px-4! font-display text-sm font-medium text-muted-foreground transition-colors duration-150",
         "hover:bg-background/60 hover:text-foreground",
-        "data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_-1px_rgb(16_24_40_/_0.12),0_0_0_1px_rgb(16_24_40_/_0.05)]",
+        "data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgb(10_13_20/0.06)]",
         "disabled:pointer-events-none disabled:opacity-40",
         className,
       )}
@@ -112,8 +112,7 @@ export function SegmentedItem({ className, ...props }: ComponentProps<typeof Tog
  * A set of options too many, or too variable in length, to sit in a track —
  * payment methods, which run to five and are translated. They wrap, so they
  * cannot share one recessed track without the track breaking; instead each is
- * an outline pill and the chosen one takes the solid fill the rest of the app
- * uses for "this is the one in force".
+ * an outline pill and the chosen one gets an olive line and a soft olive fill.
  */
 export function ChoiceChips({ className, ...props }: ComponentProps<typeof ToggleGroup>) {
   return <ToggleGroup {...props} spacing={2} className={cn("flex-wrap gap-2", className)} />;
@@ -124,9 +123,9 @@ export function ChoiceChip({ className, ...props }: ComponentProps<typeof Toggle
     <ToggleGroupItem
       {...props}
       className={cn(
-        "h-9 rounded-full border border-border bg-background px-3.5 text-[13px] font-semibold text-muted-foreground transition-colors duration-150",
-        "hover:border-input hover:bg-muted hover:text-foreground",
-        "data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
+        "h-11 gap-2 rounded-full border border-line-strong bg-background px-4 font-display text-sm font-medium text-foreground transition-colors duration-150",
+        "hover:bg-muted",
+        "data-[state=on]:border-primary data-[state=on]:bg-primary-soft data-[state=on]:text-foreground",
         "disabled:pointer-events-none disabled:opacity-40",
         className,
       )}

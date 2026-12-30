@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Printer } from "lucide-react";
+import { Printer } from "@/components/icons";
 import Link from "next/link";
 import { requireRole } from "@/lib/session";
 import { db, getProfilesMap, getRule } from "@/lib/data";
@@ -87,7 +87,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
       <Section title={t("payments")} className="mb-4" bodyClassName="p-0">
         <ul className="divide-y">
           {((payments ?? []) as Payment[]).map((p) => (
-            <li key={p.id} className="flex justify-between px-4 py-2.5 text-sm md:px-5">
+            <li key={p.id} className="flex justify-between px-4 py-2.5 text-sm md:px-6">
               <span>{tc(`paymentMethod.${p.method}` as never)}{p.reference ? ` · ${p.reference}` : ""}{p.cash_received_paisa !== null ? ` · ${tc("change")} ` : ""}{p.cash_received_paisa !== null && <Money paisa={p.change_paisa ?? 0} />}</span>
               <Money paisa={p.amount_paisa} className="font-semibold" />
             </li>
@@ -98,7 +98,7 @@ export default async function SalePage({ params }: { params: Promise<{ id: strin
         <Section title={t("returns")} className="mb-4" bodyClassName="p-0">
           <ul className="divide-y">
             {rets.map((r) => (
-              <li key={r.id} className="flex items-center justify-between px-4 py-2.5 text-sm md:px-5">
+              <li key={r.id} className="flex items-center justify-between px-4 py-2.5 text-sm md:px-6">
                 <span>#{r.return_no} · <Money paisa={r.refund_total_paisa} /></span>
                 <StatusBadge status={r.status} />
               </li>

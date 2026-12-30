@@ -26,7 +26,7 @@ export async function LedgerView({ rows: all, type }: { rows: LedgerRow[]; type?
       : r.ref_table === "shop_returns" ? `/returns/${r.ref_id}` : null;
     if (!href) return null;
     return (
-      <Link href={href} target={r.ref_table === "shop_payments" ? "_blank" : undefined} className="text-xs text-info-text underline-offset-2 hover:underline print:hidden">
+      <Link href={href} target={r.ref_table === "shop_payments" ? "_blank" : undefined} className="text-xs underline decoration-line-strong underline-offset-4 hover:decoration-foreground print:hidden">
         {r.ref_table === "shop_payments" ? t("printReceipt") : t("openDoc")}
       </Link>
     );

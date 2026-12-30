@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Undo2 } from "lucide-react";
+import { Undo2 } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { returnRefund } from "@/lib/money";
 import { Button } from "@/components/ui/button";

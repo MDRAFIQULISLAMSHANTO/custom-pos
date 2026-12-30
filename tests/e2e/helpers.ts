@@ -27,7 +27,14 @@ async function reuse(page: Page, id: string): Promise<boolean> {
   if (now - saved.used > 20 * 60_000 || now - saved.created > 50 * 60_000) { forget(id); return false; }
   await page.context().addCookies(saved.cookies);
   await page.goto("/");
-  await page.waitForURL(/\/(dashboard|sell|login|locked)(\?|$)/);
+  // A dropped connection shows "Try again", and that is what a person presses.
+  const offline = page.getByRole("heading", { name: "Can't reach the server" });
+  const landed = /\/(dashboard|sell|login|locked)(\?|$)/;
+  for (let attempt = 0; attempt < 3 && !landed.test(page.url()); attempt++) {
+    await Promise.race([page.waitForURL(landed), offline.waitFor()]);
+    if (await offline.isVisible()) await page.getByRole("button", { name: "Try again" }).click();
+  }
+  await page.waitForURL(landed);
   if (!/\/(dashboard|sell)$/.test(new URL(page.url()).pathname)) {
     await page.context().clearCookies();
     forget(id);

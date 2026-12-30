@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Plus, Pencil, Scale, Wallet, RefreshCw, CalendarClock, BookOpen, PauseCircle, Play } from "lucide-react";
+import { Plus, Pencil, Scale, Wallet, RefreshCw, CalendarClock, BookOpen, PauseCircle, Play } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { formatBDT, tryTaka } from "@/lib/money";
 import { addDaysToDate, businessDate, daysBetween, formatDate, todayDhaka } from "@/lib/dates";
@@ -70,7 +70,7 @@ export function NewShopButton({ variant, size }: Trigger = {}) {
               <Input id="s-code" value={form.code} autoCapitalize="none" className="font-mono" onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "") }))} required />
               <FieldDescription>{t("codeHint")}</FieldDescription>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="s-phone">{t("phone")}</FieldLabel>
                 <Input id="s-phone" type="tel" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />

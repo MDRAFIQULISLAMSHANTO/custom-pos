@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Inbox } from "lucide-react";
+import { Inbox } from "@/components/icons";
 
 /**
  * An empty list is a state, not a hole. A dashed outline around a grey
@@ -19,11 +19,11 @@ export function EmptyState({
 }) {
   return (
     <div className="card-surface flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        {icon ?? <Inbox className="size-[18px]" aria-hidden />}
+      <span className="flex size-12 items-center justify-center rounded-[10px] bg-surface text-muted-foreground">
+        {icon ?? <Inbox className="size-6" aria-hidden />}
       </span>
       <p className="text-card-title">{title}</p>
-      {description && <p className="max-w-sm text-[13px] leading-5 text-muted-foreground">{description}</p>}
+      {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );

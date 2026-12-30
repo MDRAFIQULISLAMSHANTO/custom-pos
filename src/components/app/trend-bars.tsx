@@ -59,7 +59,7 @@ export function TrendBars({
       <div className={cn("flex min-w-0 gap-3", fill && "min-h-0 flex-1")}>
         {/* The scale is two labels, not a ruled grid: gridlines behind thirty
             bars are more ink than the data. */}
-        <div className="flex w-11 shrink-0 flex-col justify-between py-0.5 text-right text-[11px] text-subtle-foreground tabular-nums">
+        <div className="flex w-11 shrink-0 flex-col justify-between py-0.5 text-right text-xs text-subtle-foreground tabular-nums">
           <span>{topLabel}</span>
           <span>{"৳0"}</span>
         </div>
@@ -71,7 +71,7 @@ export function TrendBars({
             {bars.map((b, i) => (
               <li key={b.key} className="relative flex h-full min-w-0 flex-1 items-end" title={b.title}>
                 <span
-                  className={cn("w-full rounded-t-[2px]", i === last ? "bg-success" : "bg-band")}
+                  className={cn("w-full rounded-t-[2px]", i === last ? "bg-primary" : "bg-primary/45")}
                   // A zero day still shows a sliver, so a gap in the row reads
                   // as "nothing sold" rather than as a rendering fault.
                   style={{ height: `${Math.max((b.value / max) * 100, 2)}%` }}
@@ -79,7 +79,7 @@ export function TrendBars({
               </li>
             ))}
           </ol>
-          <div className="mt-1.5 flex justify-between text-[11px] text-subtle-foreground">
+          <div className="mt-1.5 flex justify-between text-xs text-subtle-foreground">
             {axisLabels.map((l, i) => (
               <span key={i} className={cn(i === 1 && "hidden sm:inline")}>
                 {l}

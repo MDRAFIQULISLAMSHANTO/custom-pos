@@ -2,9 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import {
-  AlertTriangle, BookOpen, CalendarClock, FileText, Inbox, PackageX, ShoppingCart, Store, TrendingDown,
-  Truck, Undo2, Users,
-} from "lucide-react";
+  AlertTriangle, Banknote, BarChart3, BookOpen, Boxes, CalendarClock, FileText, HandCoins, Inbox, Package, PackageX, ShoppingCart, TrendingDown, Truck, Undo2, Users, Wallet,
+} from "@/components/icons";
 import { requireRole } from "@/lib/session";
 import { db, getCategories, getCompanies, getRule, getUnits, rpc } from "@/lib/data";
 import { formatBDT, formatBDTCompact } from "@/lib/money";
@@ -107,7 +106,7 @@ async function KeyFigures({ children }: { children: ReactNode }) {
   return (
     <section aria-labelledby="key-figures-title" className="mb-4">
       <h2 id="key-figures-title" className="sr-only">{t("keyFigures")}</h2>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{children}</div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">{children}</div>
     </section>
   );
 }
@@ -127,12 +126,12 @@ function LowStockList({ rows, title, empty, reorderAt }: { rows: LowStock[]; tit
   return (
     <Section title={title} bodyClassName="p-0">
       {rows.length === 0 ? (
-        <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{empty}</p>
+        <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{empty}</p>
       ) : (
         <ul className="divide-y">
           {rows.slice(0, 6).map((r) => (
             <li key={r.product_id}>
-              <Link href={`/stock/${r.product_id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-5">
+              <Link href={`/stock/${r.product_id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-6">
                 <span className="flex min-w-0 flex-col">
                   <span className="text-sm font-medium wrap-break-word">{r.name}</span>
                   <span className="text-xs text-muted-foreground">{reorderAt(r.reorder_level)}</span>
@@ -257,18 +256,18 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
       </Toolbar>
 
       <KeyFigures>
-        <StatCard href={`/reports?tab=depot&${period}`} label={t("salesToShops")} value={formatBDTCompact(n(overview?.received_sales_paisa))}
+        <StatCard href={`/reports?tab=depot&${period}`} icon={Truck} label={t("salesToShops")} value={formatBDTCompact(n(overview?.received_sales_paisa))}
           delta={change(n(overview?.received_sales_paisa), n(before?.received_sales_paisa))} hint={t("vsBefore", { amount: formatBDTCompact(n(before?.received_sales_paisa)) })} />
-        <StatCard href={`/accounting/day-book?${period}`} label={t("collected")} value={formatBDTCompact(n(overview?.payments_paisa))}
+        <StatCard href={`/accounting/day-book?${period}`} icon={HandCoins} label={t("collected")} value={formatBDTCompact(n(overview?.payments_paisa))}
           delta={change(n(overview?.payments_paisa), n(before?.payments_paisa))} hint={t("vsBefore", { amount: formatBDTCompact(n(before?.payments_paisa)) })} />
-        <StatCard href={`/reports?tab=sales&${scoped}`} label={t("shopSales")} value={formatBDTCompact(shopSales)}
+        <StatCard href={`/reports?tab=sales&${scoped}`} icon={ShoppingCart} label={t("shopSales")} value={formatBDTCompact(shopSales)}
           delta={change(shopSales, n(then?.totals.sales_paisa))} hint={t("bills", { count: n(now?.totals.bills) })} />
-        <StatCard href={`/reports?tab=pnl&${scoped}`} label={t("grossProfit")} value={formatBDTCompact(shopProfit)}
+        <StatCard href={`/reports?tab=pnl&${scoped}`} icon={BarChart3} label={t("grossProfit")} value={formatBDTCompact(shopProfit)}
           delta={change(shopProfit, n(then?.totals.gross_profit_paisa))}
           hint={shopSales > 0 ? t("marginHint", { pct: Math.round((shopProfit / shopSales) * 100) }) : undefined} />
-        <StatCard href="/reports?tab=dues" label={t("dueFromShops")} value={formatBDTCompact(n(overview?.dues_paisa))}
+        <StatCard href="/reports?tab=dues" icon={Wallet} label={t("dueFromShops")} value={formatBDTCompact(n(overview?.dues_paisa))}
           tone={overSixty > 0 ? "danger" : undefined} hint={overSixty > 0 ? td("overSixty", { amount: formatBDTCompact(overSixty) }) : t("dueNow")} />
-        <StatCard href="/stock" label={t("stockValue")} value={formatBDTCompact(n(overview?.stock_value_paisa))} />
+        <StatCard href="/stock" icon={Boxes} label={t("stockValue")} value={formatBDTCompact(n(overview?.stock_value_paisa))} />
       </KeyFigures>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -327,7 +326,7 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
         <DataList
           rows={glance}
           rowKey={(r) => r.shop_id}
-          empty={<p className="card-surface px-4 py-6 text-sm text-muted-foreground">{t("noShops")}</p>}
+          empty={<p className="card-surface px-4 py-6 text-sm text-muted-foreground md:px-6">{t("noShops")}</p>}
           columns={[
             { key: "shop", header: t("colShop"), cell: (r) => <Link href={`/shops/${r.shop_id}`} className="font-medium hover:underline">{r.shop_name}</Link> },
             { key: "type", header: t("colType"), cell: (r) => {
@@ -356,12 +355,12 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Section title={t("expiring")} bodyClassName="p-0">
           {expiringShops.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{t("expiringEmpty")}</p>
+            <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("expiringEmpty")}</p>
           ) : (
             <ul className="divide-y">
               {expiringShops.map((s) => (
                 <li key={s.shop_id}>
-                  <Link href={`/shops/${s.shop_id}?tab=subscription`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-5">
+                  <Link href={`/shops/${s.shop_id}?tab=subscription`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-6">
                     <span className="flex flex-col">
                       <span className="text-sm font-medium">{s.name}</span>
                       <span className="text-xs text-muted-foreground">{t("expiresOn", { date: formatDate(s.expires_at) })}</span>
@@ -378,7 +377,7 @@ async function DepotDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string,
           <ul className="divide-y">
             {((invoices ?? []) as unknown as RecentInvoice[]).map((i) => (
               <li key={i.id}>
-                <Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-5">
+                <Link href={`/invoices/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-surface md:px-6">
                   <span className="flex min-w-0 flex-col">
                     <span className="text-sm font-medium wrap-break-word">{i.shops?.name}</span>
                     <span className="text-xs text-muted-foreground">#{i.invoice_no} · {formatDate(i.created_at)}</span>
@@ -441,7 +440,7 @@ async function ShopDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string, 
       <PageHeader title={await greeting(ctx.displayName)} description={t("subtitle", { shop: ctx.shop.name, date: formatDate(todayDhaka()) })} />
 
       <QuickActions>
-        <Button asChild><Link href="/sell"><Store /> {t("sell")}</Link></Button>
+        <Button asChild><Link href="/sell"><ShoppingCart /> {t("sell")}</Link></Button>
         <ExpenseButton shopId={shopId} variant="outline" />
         <Button variant="outline" asChild><Link href="/customers"><Users /> {t("customers")}</Link></Button>
         <Button variant="outline" asChild><Link href="/accounting/day-book"><BookOpen /> {t("dayBook")}</Link></Button>
@@ -452,16 +451,16 @@ async function ShopDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string, 
       </Toolbar>
 
       <KeyFigures>
-        <StatCard href={`/reports?tab=sales&${period}`} label={t("sales")} value={formatBDTCompact(sales)}
+        <StatCard href={`/reports?tab=sales&${period}`} icon={ShoppingCart} label={t("sales")} value={formatBDTCompact(sales)}
           delta={change(sales, n(then?.totals.sales_paisa))} hint={t("bills", { count: n(now?.totals.bills) })} />
-        <StatCard href={`/reports?tab=pnl&${period}`} label={t("grossProfit")} value={formatBDTCompact(profit)}
+        <StatCard href={`/reports?tab=pnl&${period}`} icon={BarChart3} label={t("grossProfit")} value={formatBDTCompact(profit)}
           delta={change(profit, n(then?.totals.gross_profit_paisa))}
           hint={sales > 0 ? t("marginHint", { pct: Math.round((profit / sales) * 100) }) : undefined} />
-        <StatCard href={`/expenses?${period}`} label={t("expenses")} value={formatBDTCompact(spent)}
+        <StatCard href={`/expenses?${period}`} icon={Banknote} label={t("expenses")} value={formatBDTCompact(spent)}
           delta={change(spent, total(expensesBefore, "amount_paisa"), "down")} />
-        <StatCard href="/customers?view=due" label={t("customerDues")} value={formatBDTCompact(customerDue)} hint={t("dueNow")} />
-        <StatCard href="/ledger" label={t("dueToDepot")} value={formatBDTCompact(depotDue)} tone={depotDue > 0 ? "warning" : undefined} hint={t("dueNow")} />
-        <StatCard href="/stock" label={t("lowStockCount")} value={String(lows.length)} tone={lows.some((r) => r.saleable_qty <= 0) ? "danger" : lows.length ? "warning" : undefined} />
+        <StatCard href="/customers?view=due" icon={Users} label={t("customerDues")} value={formatBDTCompact(customerDue)} hint={t("dueNow")} />
+        <StatCard href="/ledger" icon={Wallet} label={t("dueToDepot")} value={formatBDTCompact(depotDue)} tone={depotDue > 0 ? "warning" : undefined} hint={t("dueNow")} />
+        <StatCard href="/stock" icon={Package} label={t("lowStockCount")} value={String(lows.length)} tone={lows.some((r) => r.saleable_qty <= 0) ? "danger" : lows.length ? "warning" : undefined} />
       </KeyFigures>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -498,11 +497,11 @@ async function ShopDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string, 
         />
         <Section title={t("incoming")} bodyClassName="p-0">
           {waiting.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-muted-foreground md:px-5">{t("incomingEmpty")}</p>
+            <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("incomingEmpty")}</p>
           ) : (
             <ul className="divide-y">
               {waiting.map((i) => (
-                <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-5">
+                <li key={i.id} className="flex items-center justify-between gap-3 px-4 py-2.5 md:px-6">
                   <span className="flex flex-col">
                     <span className="text-sm font-medium">#{i.invoice_no}</span>
                     <span className="text-xs text-muted-foreground">{formatDate(i.created_at)} · <Money paisa={i.total_paisa} /></span>

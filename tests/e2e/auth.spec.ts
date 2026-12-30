@@ -66,3 +66,32 @@ test("signing in on a second device leaves that device signed in", async ({ brow
     await second.close();
   }
 });
+
+test("a locked screen opens only with the PIN: not by refresh, /login or a new tab", async ({ page, context }) => {
+  await loginStaff(page, "sonapur", "karim", "234567");
+  await page.waitForURL(/\/sell$/);
+  await page.evaluate(() => window.dispatchEvent(new Event("pos:lock")));
+  const lock = (p: typeof page) => p.getByRole("dialog", { name: "Locked" });
+  await expect(lock(page)).toBeVisible();
+  await page.reload();
+  await expect(lock(page)).toBeVisible();
+  await page.goto("/login");
+  await page.goto("/sell");
+  await expect(lock(page)).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/sell");
+  await expect(lock(other)).toBeVisible();
+
+  await page.keyboard.type("234567");
+  await expect(lock(page)).toBeHidden();
+  await expect(lock(other)).toBeHidden();
+
+  // Someone else signing in after a lock starts unlocked.
+  await page.evaluate(() => window.dispatchEvent(new Event("pos:lock")));
+  await page.getByRole("button", { name: "Sign out / switch user" }).click();
+  await page.waitForURL(/\/login/);
+  await loginStaff(page, "sonapur", "rahim", "123456");
+  await page.waitForURL(/\/sell$/);
+  await expect(page.getByLabel("Barcode")).toBeVisible();
+  await expect(lock(page)).toBeHidden();
+});

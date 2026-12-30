@@ -111,7 +111,7 @@ Import from `@/components/icons`, never from `lucide-react` **(tested)**. The fi
 - **Below 1024px:** 56px top bar (menu, shop, language, avatar) and a bottom bar of four role tabs plus More. The menu opens the full grouped list.
 - `src/lib/nav.ts` decides what each role sees: groups, `DAILY`, `sidebarFor`, `mobileTabsFor`. Never gate a menu item inline.
 - **A page:** back link if it has a parent, title and one-line description, actions on the right (under the title on phones), tabs, filters, content. One olive button per area.
-- Full-screen moments (locked shop, error) use `CenteredPage`. The idle lock covers everything and survives a refresh (`src/lib/screen-lock.ts`).
+- Full-screen moments (locked shop, error) use `CenteredPage`. The idle lock covers everything and is lifted only by the PIN or password: not by a refresh, a new tab or `/login` (`src/lib/screen-lock.ts`).
 - **Sign in:** form left, olive panel with the reversed logo right; phones show the form alone. A refused sign-in clears only the PIN or password.
 
 ### Selling

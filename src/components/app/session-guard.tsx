@@ -19,7 +19,9 @@ const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart"] as co
 export function SessionGuard({ sessionId }: { sessionId: string | null }) {
   const ctx = useApp();
   const t = useTranslations("auth");
-  const locked = useSyncExternalStore(screenLock.subscribe, screenLock.get, () => false);
+  const session = sessionId ?? "unknown";
+  const lockedSession = useSyncExternalStore(screenLock.subscribe, screenLock.get, () => null);
+  const locked = lockedSession !== null && (!sessionId || lockedSession === session);
   const [secret, setSecret] = useState("");
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
@@ -48,27 +50,30 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
   // Idle lock.
   useEffect(() => {
     const touch = () => {
-      lastActivity.current = Date.now();
+      const now = Date.now();
+      if (now - lastActivity.current > 5_000) screenLock.touch(now);
+      lastActivity.current = now;
     };
-    const lockNow = () => screenLock.set(true);
+    const lockNow = () => screenLock.set(session);
     for (const e of ACTIVITY_EVENTS) window.addEventListener(e, touch, { passive: true });
     window.addEventListener("pos:lock", lockNow);
     const id = window.setInterval(() => {
-      if (Date.now() - lastActivity.current > ctx.idleLockMinutes * 60 * 1000) screenLock.set(true);
+      const last = Math.max(lastActivity.current, screenLock.lastTouch());
+      if (Date.now() - last > ctx.idleLockMinutes * 60 * 1000) screenLock.set(session);
     }, 15_000);
     return () => {
       for (const e of ACTIVITY_EVENTS) window.removeEventListener(e, touch);
       window.removeEventListener("pos:lock", lockNow);
       window.clearInterval(id);
     };
-  }, [ctx.idleLockMinutes]);
+  }, [ctx.idleLockMinutes, session]);
 
   const unlock = useCallback(
     (value: string) => {
       start(async () => {
         const ok = await verifyUnlock(value);
         if (ok) {
-          screenLock.set(false);
+          screenLock.set(null);
           setFailed(false);
           setSecret("");
           lastActivity.current = Date.now();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -8,7 +8,6 @@ import { CircleAlert, Lock, Mail, Store, UserRound } from "@/components/icons";
 import { Label } from "@/components/ui/label";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { screenLock } from "@/lib/screen-lock";
 import { loginAdmin, loginStaff, type LoginState } from "@/app/actions/auth";
 
 function ErrorLine({ state }: { state: LoginState }) {
@@ -31,8 +30,6 @@ export function LoginForms() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [pin, setPin] = useState("");
-  // Signing in proves who it is, so a lock left over in this tab is spent.
-  useEffect(() => screenLock.set(false), []);
 
   return (
     <Tabs defaultValue="staff" className="gap-6">

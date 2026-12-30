@@ -32,6 +32,10 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
     lastActivity.current = Date.now();
   }, []);
 
+  useEffect(() => {
+    if (sessionId) return screenLock.follow(sessionId, () => window.location.reload());
+  }, [sessionId]);
+
   // Heartbeat: a revoked user or closed session is signed out on the next beat.
   useEffect(() => {
     if (!sessionId) return;

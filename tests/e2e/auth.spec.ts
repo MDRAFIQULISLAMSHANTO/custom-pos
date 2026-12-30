@@ -94,4 +94,9 @@ test("a locked screen opens only with the PIN: not by refresh, /login or a new t
   await page.waitForURL(/\/sell$/);
   await expect(page.getByLabel("Barcode")).toBeVisible();
   await expect(lock(page)).toBeHidden();
+
+  // The tab left open by the person before follows the new sign-in and its lock.
+  await page.evaluate(() => window.dispatchEvent(new Event("pos:lock")));
+  await expect(lock(page).getByText("Rahim")).toBeVisible();
+  await expect(lock(other).getByText("Rahim")).toBeVisible();
 });

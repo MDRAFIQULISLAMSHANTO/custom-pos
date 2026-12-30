@@ -6,6 +6,7 @@
  */
 const KEY = "pos:locked";
 const ACTIVE = "pos:active";
+const SESSION = "pos:session";
 const listeners = new Set<() => void>();
 
 const read = (key: string) => {
@@ -38,6 +39,18 @@ export const screenLock = {
       listeners.delete(listener);
       window.removeEventListener("storage", other);
     };
+  },
+  /**
+   * Tabs share one sign-in. When another tab signs somebody else in, this one
+   * still shows the person before, so it is told to load again.
+   */
+  follow(session: string, reload: () => void) {
+    try { window.localStorage.setItem(SESSION, session); } catch { /* the heartbeat ends the old session */ }
+    const other = (e: StorageEvent) => {
+      if (e.key === SESSION && e.newValue && e.newValue !== session) reload();
+    };
+    window.addEventListener("storage", other);
+    return () => window.removeEventListener("storage", other);
   },
   /** Work in one tab keeps the others awake. */
   touch: (at: number) => {

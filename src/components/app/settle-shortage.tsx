@@ -71,7 +71,7 @@ export function SettleShortage({ shortageId, product, shop, qty }: { shortageId:
               <Field>
                 <FieldLabel htmlFor="shortage-qty">{t("pieces")}</FieldLabel>
                 <Input id="shortage-qty" inputMode="numeric" autoComplete="off" value={count} onChange={(e) => setCount(e.target.value)} className="w-32" />
-                <FieldDescription>{t("piecesHint", { max: qty })}</FieldDescription>
+                {qty > 1 && <FieldDescription>{t("piecesHint", { max: qty })}</FieldDescription>}
               </Field>
             )}
             {needsReason && (

@@ -138,6 +138,21 @@ data** until they press **Go live**.
 6. Expenses, Ledger (same numbers as the depot sees), Staff, Cash → Cash report and Statement check, Reports → P&L (sales before discounts, then Promo discounts).
 7. Promotions: the depot's campaigns for Sonapur show as "From the depot" (read only). New campaign makes one for this shop only.
 
+**New shop: opening checklist**
+1. As the depot, open a new shop and add its admin. Sign in as that admin: Sell says the counter is not open yet.
+2. Opening checklist: compare each line with the old records. A difference needs a reason. Cash is counted by hand. If a figure changes later, its line must be checked again.
+3. Sign off. The figures lock, and Sell opens. Shops that were already running skip this.
+
+**Cash shifts (off until switched on)**
+1. As the depot, open Shops → a shop → Rules and turn on "Start a shift before selling".
+2. As staff, Sell asks for the cash in the drawer (0 is allowed) before the first bill.
+3. Sign in as a second seller: the drawer is taken. Taking over needs a count together and the shop admin's PIN.
+4. Cash: count and close the shift. Staff never see the expected amount. The shop admin sees it in Cash → Cash report: opening cash + cash sales + cash dues collected − cash refunds.
+
+**Missing pieces (depot)**
+1. Open an invoice with a shortage, or Damaged → Shortages, and press Settle.
+2. Found, send again: makes a new delivery; the shop owes for it only after confirming it. Lost: needs a reason; the due does not change. Still checking: stays open and says who acts next. Fewer pieces than are missing leaves the rest open.
+
 **Staff (sonapur / karim / 234567)**
 1. Sell with the USB scanner or by typing a barcode and pressing Enter. Use the search button for items without a barcode.
 2. Switch to Wholesale: needs the admin PIN `222222`. After a wrong PIN, type the right one straight away; no extra tap is needed.

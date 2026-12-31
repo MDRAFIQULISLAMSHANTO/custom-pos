@@ -55,6 +55,9 @@ The client hasn't answered these yet. Store each one in `business_rules` (global
 | `customer_returns_enabled` / `staff_discount_enabled` | D9 | `true` (admin approval) / `false` |
 | `offline_mode` | D10: sell while internet is down | `false` (Phase 11 is optional) |
 | `depot_visibility_own_business` | D11: what the depot sees of own-business shops | `depot_products_only` |
+| `cash_shift_required` | Staff count the opening cash and start a shift before the first sale | `false` (per-shop override) |
+| `cash_drawers` | How many cash drawers a shop has; one seller per drawer | `1` (per-shop override) |
+| `opening_signoff_required` | A new shop signs off its opening figures before it can sell | `true`; applies to shops added from now on |
 
 ### 2.1 Rules answered by the client (5 Dec 2026)
 

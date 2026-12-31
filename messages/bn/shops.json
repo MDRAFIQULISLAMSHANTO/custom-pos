@@ -53,7 +53,9 @@
     "default_reorder_level": "ডিফল্ট পুনঃঅর্ডারের মাত্রা",
     "customer_returns_enabled": "ক্রেতার ফেরত",
     "idle_lock_minutes": "নিষ্ক্রিয় থাকলে লক (মিনিট)",
-    "payment_terms_days": "পরিশোধের সময় (দিন)"
+    "payment_terms_days": "পরিশোধের সময় (দিন)",
+    "cash_shift_required": "বিক্রির আগে শিফট শুরু",
+    "cash_drawers": "ক্যাশ ড্রয়ারের সংখ্যা"
   },
   "ruleValue": {
     "on_arrival": "মাল পৌঁছালেই বাকি",
@@ -93,5 +95,7 @@
   "pauseRowOpen": "{from} থেকে",
   "pauseDays": "{days, plural, one {# দিন} other {# দিন}} ফেরত",
   "openedOn": "চালুর তারিখ",
-  "searchPlaceholder": "দোকানের নাম, কোড বা ফোন"
+  "searchPlaceholder": "দোকানের নাম, কোড বা ফোন",
+  "openingFigures": "শুরুর হিসাবে সই",
+  "openingWaiting": "এখনও হয়নি"
 }

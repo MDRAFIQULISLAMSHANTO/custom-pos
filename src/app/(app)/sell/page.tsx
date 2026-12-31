@@ -1,7 +1,13 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { db, getBalances, getCategories, getProducts, getRule } from "@/lib/data";
-import type { Customer } from "@/lib/types";
+import { db, getBalances, getCategories, getProducts, getRule, rpc } from "@/lib/data";
+import type { CashDrawers, Customer } from "@/lib/types";
+import { EmptyState } from "@/components/app/empty-state";
+import { PageHeader } from "@/components/app/page-header";
+import { ShiftPanel } from "@/components/app/shift-panel";
+import { ClipboardCheck } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { Register } from "./register";
 
 export async function generateMetadata() {
@@ -12,14 +18,38 @@ export async function generateMetadata() {
 export default async function SellPage() {
   const ctx = await requireRole("shop_admin", "staff");
   const supabase = await db();
-  const [products, balances, { data: customers }, { data: dues }, incentiveMode, categories] = await Promise.all([
+  const [products, balances, { data: customers }, { data: dues }, incentiveMode, categories, drawers, { data: opening }] = await Promise.all([
     getProducts([ctx.depot.id, ctx.shop.id]),
     getBalances(ctx.shop.id),
     supabase.from("customers").select("*").eq("shop_id", ctx.shop.id).eq("is_active", true).order("name"),
     supabase.rpc("customer_dues", { p_shop_id: ctx.shop.id }),
     getRule<string>("incentive_mode", ctx.shop.id),
     getCategories(),
+    rpc<CashDrawers>("cash_drawers", { p_shop_id: ctx.shop.id }),
+    supabase.from("shops").select("needs_opening, opening_signed_at").eq("id", ctx.shop.id).maybeSingle(),
   ]);
+  // The database refuses the sale in both cases; say why before a bill is built.
+  if (ctx.shop.status === "active" && opening?.needs_opening && !opening.opening_signed_at) {
+    const t = await getTranslations("opening");
+    const admin = ctx.role === "shop_admin";
+    return (
+      <EmptyState
+        icon={<ClipboardCheck className="size-6" aria-hidden />}
+        title={t("sellBlocked")}
+        description={admin ? t("sellBlockedAdmin") : t("sellBlockedStaff")}
+        action={admin ? <Button asChild><Link href="/opening">{t("title")}</Link></Button> : undefined}
+      />
+    );
+  }
+  if (ctx.shop.status === "active" && drawers?.required && !drawers.drawers.some((d) => d.mine)) {
+    const t = await getTranslations("sell");
+    return (
+      <>
+        <PageHeader title={t("title")} />
+        <div className="md:max-w-xl"><ShiftPanel shopId={ctx.shop.id} state={drawers} /></div>
+      </>
+    );
+  }
   const dueMap = Object.fromEntries(((dues ?? []) as { customer_id: string; due_paisa: number }[]).map((d) => [d.customer_id, Number(d.due_paisa)]));
   return (
     <Register

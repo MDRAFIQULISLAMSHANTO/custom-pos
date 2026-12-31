@@ -80,5 +80,13 @@
   "PROMO_NOT_APPLICABLE": "Nothing in this cart is part of this promo.",
   "PROMO_CODE_TAKEN": "Another campaign already uses this code.",
   "PROMO_CODE_INVALID": "A code is 3 to 20 letters or numbers, with no spaces or symbols.",
-  "PROMO_NO_SHOPS": "Choose at least one shop, or all shops."
+  "PROMO_NO_SHOPS": "Choose at least one shop, or all shops.",
+  "SHIFT_REQUIRED": "Start a shift on the Cash page first.",
+  "SHIFT_OPEN": "You already have an open shift. Close it first.",
+  "SHIFT_CLOSED": "This shift is already closed.",
+  "DRAWER_TAKEN": "Someone else has this drawer open. Take it over instead.",
+  "OPENING_REQUIRED": "This shop has not signed off its opening figures yet.",
+  "OPENING_LOCKED": "The opening figures are signed off. Add new stock as a purchase, or record a correction.",
+  "OPENING_NOT_READY": "Check every line first. A figure may have changed since you checked it.",
+  "REASON_REQUIRED": "Give a reason."
 }

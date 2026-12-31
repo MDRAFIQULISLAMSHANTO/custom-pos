@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import {
-  AlertTriangle, Banknote, BarChart3, BookOpen, Boxes, CalendarClock, FileText, HandCoins, Inbox, Package, PackageX, ShoppingCart, TrendingDown, Truck, Undo2, Users, Wallet,
+  AlertTriangle, Banknote, BarChart3, BookOpen, Boxes, CalendarClock, ClipboardCheck, FileText, HandCoins, Inbox, Package, PackageX, ShoppingCart, TrendingDown, Truck, Undo2, Users, Wallet,
 } from "@/components/icons";
 import { requireRole } from "@/lib/session";
 import { db, getCategories, getCompanies, getRule, getUnits, rpc } from "@/lib/data";
@@ -406,7 +406,7 @@ async function ShopDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string, 
   const byMonth = prev.days > DAILY_LIMIT;
   const shopId = ctx.shop.id;
 
-  const [now, then, lowStock, expensesNow, expensesBefore, { data: dues }, { data: ledger }, { data: incoming }] =
+  const [now, then, lowStock, expensesNow, expensesBefore, { data: dues }, { data: ledger }, { data: incoming }, { data: opening }] =
     await Promise.all([
       rpc<Summary>("dashboard_sales", { p_shop_id: shopId, p_from: from, p_to: to, p_group: byMonth ? "month" : "day" }),
       rpc<Summary>("dashboard_sales", { p_shop_id: shopId, p_from: prev.from, p_to: prev.to, p_group: "year" }),
@@ -416,6 +416,7 @@ async function ShopDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string, 
       supabase.rpc("customer_dues", { p_shop_id: shopId }),
       supabase.from("shop_ledger_entries").select("amount_paisa").eq("shop_id", shopId),
       supabase.from("depot_invoices").select("id, invoice_no, total_paisa, created_at").eq("shop_id", shopId).eq("status", "sent").order("created_at"),
+      supabase.from("shops").select("needs_opening, opening_signed_at").eq("id", shopId).maybeSingle(),
     ]);
 
   const period = query({ from, to });
@@ -431,6 +432,9 @@ async function ShopDashboard({ ctx, sp }: { ctx: AppContext; sp: Record<string, 
   const alerts: Attention[] = [];
   const passed: string[] = [];
   const add = (on: boolean, item: Attention, ok: string) => (on ? alerts.push(item) : passed.push(ok));
+  if (opening?.needs_opening && ctx.role === "shop_admin") {
+    add(!opening.opening_signed_at, { key: "opening", tone: "danger", icon: ClipboardCheck, href: "/opening", title: ta("opening.title"), body: ta("opening.body") }, ta("openingOk"));
+  }
   add(waiting.length > 0, { key: "in", tone: "warning", icon: Inbox, href: "/invoices", title: ta("incoming.title", { count: waiting.length }), body: ta("incoming.body") }, ta("incomingOk"));
   add(depotDue > 0, { key: "depot", tone: "warning", icon: TrendingDown, href: "/ledger", title: ta("depotDue.title", { amount: formatBDT(depotDue) }), body: ta("depotDue.body") }, ta("depotDueOk"));
   add(lows.length > 0, { key: "low", tone: lows.some((r) => r.saleable_qty <= 0) ? "danger" : "warning", icon: PackageX, href: "/stock", title: ta("lowStock.title", { count: lows.length }), body: ta("lowStock.body") }, ta("lowStockOk"));

@@ -22,7 +22,10 @@
     "depot_visibility_own_business": "D11 · What the depot sees of own-business shops",
     "idle_lock_minutes": "Idle lock (minutes)",
     "session_timeout_minutes": "Session timeout (minutes)",
-    "payment_terms_days": "D12 · Payment terms (days)"
+    "payment_terms_days": "D12 · Payment terms (days)",
+    "cash_shift_required": "Start a shift before selling",
+    "cash_drawers": "Cash drawers in a shop",
+    "opening_signoff_required": "Shops added from now on sign off opening figures before selling"
   },
   "free_item": "Free item at ৳0",
   "language": "Language",

@@ -27,5 +27,7 @@
   "promo_scheduled": "আসছে",
   "promo_paused": "থামানো",
   "promo_ended": "শেষ",
-  "promo_used_up": "ব্যবহার শেষ"
+  "promo_used_up": "ব্যবহার শেষ",
+  "resend": "আবার পাঠানো হয়েছে",
+  "checking": "খোঁজ চলছে"
 }

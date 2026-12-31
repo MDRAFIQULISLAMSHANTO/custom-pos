@@ -43,5 +43,10 @@
     "title": "{count, plural, one {# supplier bill falls due this week} other {# supplier bills fall due this week}}",
     "body": "Pay them on terms or agree a date, before the supplier is left chasing you."
   },
-  "supplierBillsOk": "No supplier bills are due this week"
+  "supplierBillsOk": "No supplier bills are due this week",
+  "opening": {
+    "title": "Sign off your opening figures",
+    "body": "The counter cannot sell until your old records are compared with Faiyaz."
+  },
+  "openingOk": "Opening figures are signed off"
 }

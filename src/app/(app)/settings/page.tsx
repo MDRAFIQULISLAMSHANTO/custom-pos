@@ -20,6 +20,9 @@ const GLOBAL_RULES = [
   { key: "staff_discount_enabled", kind: "choice" as const, options: ["false", "true"] },
   { key: "offline_mode", kind: "choice" as const, options: ["false", "true"] },
   { key: "depot_visibility_own_business", kind: "choice" as const, options: ["depot_products_only", "everything"] },
+  { key: "cash_shift_required", kind: "choice" as const, options: ["false", "true"] },
+  { key: "cash_drawers", kind: "number" as const },
+  { key: "opening_signoff_required", kind: "choice" as const, options: ["true", "false"] },
   { key: "idle_lock_minutes", kind: "number" as const },
   { key: "session_timeout_minutes", kind: "number" as const },
 ];

@@ -22,7 +22,10 @@
     "depot_visibility_own_business": "D11 · নিজস্ব ব্যবসার দোকানের যা ডিপো দেখে",
     "idle_lock_minutes": "নিষ্ক্রিয় থাকলে লক (মিনিট)",
     "session_timeout_minutes": "সেশন শেষ হওয়ার সময় (মিনিট)",
-    "payment_terms_days": "D12 · পরিশোধের সময় (দিন)"
+    "payment_terms_days": "D12 · পরিশোধের সময় (দিন)",
+    "cash_shift_required": "বিক্রির আগে শিফট শুরু",
+    "cash_drawers": "দোকানে ক্যাশ ড্রয়ারের সংখ্যা",
+    "opening_signoff_required": "এখন থেকে যোগ করা দোকান বিক্রির আগে শুরুর হিসাবে সই করবে"
   },
   "free_item": "৳০-তে ফ্রি পণ্য",
   "language": "ভাষা",

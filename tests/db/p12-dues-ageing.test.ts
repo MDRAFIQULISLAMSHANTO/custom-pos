@@ -13,7 +13,7 @@ const daysAgo = (n: number) => addDaysToDate(todayDhaka(), -n);
 
 describe("Collections: due dates, allocation and dues ageing", () => {
   it("an invoice charge is dated by the terms snapshotted on the invoice", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     const p = await depotProduct(depot, { stock: 10, wholesale: 120 });
     await stockShop(depot, shop.admin, shop.shopId, p, 5);
@@ -30,7 +30,7 @@ describe("Collections: due dates, allocation and dues ageing", () => {
   });
 
   it("a payment clears the oldest due first and leaves the rest part-paid", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     // Three old balances: 75, 61 and 47 days old.
     await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(18000), p_as_of: daysAgo(75), p_note: "INV-311" }));
@@ -49,7 +49,7 @@ describe("Collections: due dates, allocation and dues ageing", () => {
   });
 
   it("dues are aged in five steps from the due date", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     for (const [days, amount] of [[0, 11000], [10, 7500], [45, 5500], [75, 5000], [120, 3000]] as const) {
       await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(amount), p_as_of: daysAgo(days), p_note: `${days}d` }));
@@ -70,14 +70,14 @@ describe("Collections: due dates, allocation and dues ageing", () => {
   });
 
   it("a shop with nothing owing is left out of the ageing report", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     const rows = await ok<Ageing[]>(depot.rpc("shop_dues_ageing", { p_shop_id: shop.shopId }));
     expect(rows).toEqual([]);
   });
 
   it("a return credit is applied to the oldest due, like a payment", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     const p = await depotProduct(depot, { stock: 20, wholesale: 120 });
     await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(500), p_as_of: daysAgo(90), p_note: "old" }));
@@ -95,7 +95,7 @@ describe("Collections: due dates, allocation and dues ageing", () => {
   });
 
   it("a payment can be allocated by hand to the invoices the shop ticks", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(1000), p_as_of: daysAgo(60), p_note: "old" }));
     await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(2000), p_as_of: daysAgo(10), p_note: "new" }));
@@ -115,7 +115,7 @@ describe("Collections: due dates, allocation and dues ageing", () => {
   });
 
   it("an allocation cannot exceed the charge, nor the payment being applied", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(1000), p_as_of: daysAgo(5), p_note: "only" }));
     const pay = await ok<{ id: string }>(depot.rpc("record_shop_payment", { p_shop_id: shop.shopId, p_method: "cash", p_amount_paisa: taka(200), p_reference: null, p_received_at: null, p_note: null }));
@@ -134,19 +134,19 @@ describe("Collections: due dates, allocation and dues ageing", () => {
   });
 
   it("an opening balance is refused without a date in the past", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     await fails(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(100), p_as_of: daysAgo(-5), p_note: null }), "INVALID_AMOUNT");
     await fails(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: 0, p_as_of: daysAgo(1), p_note: null }), "INVALID_AMOUNT");
   });
 
   it("only the depot admin writes opening balances and allocations", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     await fails(shop.admin.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: 100, p_as_of: daysAgo(1), p_note: null }), "NOT_PERMITTED");
   });
 
   it("a shop reads its own allocations and no one else's", async () => {
-    const shop = await newShop("own_business");
+    const shop = await newShop("own_business", { signOff: false });
     const depot = await as("depotAdmin");
     await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(400), p_as_of: daysAgo(3), p_note: null }));
     await ok(depot.rpc("record_shop_payment", { p_shop_id: shop.shopId, p_method: "cash", p_amount_paisa: taka(400), p_reference: null, p_received_at: null, p_note: null }));

@@ -138,7 +138,7 @@ export async function stockShop(depot: SupabaseClient, shopAdmin: SupabaseClient
 }
 
 /** A brand-new shop with its own admin and one staff member (isolated numbers per test). */
-export async function newShop(type: "own_business" | "partnership", opts: { expiresOn?: string } = {}) {
+export async function newShop(type: "own_business" | "partnership", opts: { expiresOn?: string; signOff?: boolean } = {}) {
   const depot = await as("depotAdmin");
   const code = uniq("s").replace(/[^a-z0-9]/g, "").slice(0, 18);
   const shopId = await ok<string>(depot.rpc("create_shop", {
@@ -148,7 +148,20 @@ export async function newShop(type: "own_business" | "partnership", opts: { expi
   const admin = await createPerson(shopId, "shop_admin", `${code}.admin@moonstar.test`, "Admin@1234", USERS.depotAdmin.id);
   const staffEmail = `staff@${code}.pos.local`;
   const staff = await createPerson(shopId, "staff", staffEmail, "123456", admin.id);
-  return { shopId, code, depot, admin: await signIn(admin.email, "Admin@1234"), adminId: admin.id, staff: await signIn(staffEmail, "123456"), staffId: staff.id };
+  const adminClient = await signIn(admin.email, "Admin@1234");
+  if (opts.signOff !== false) await signOffOpening(adminClient, shopId);
+  return { shopId, code, depot, admin: adminClient, adminId: admin.id, staff: await signIn(staffEmail, "123456"), staffId: staff.id };
+}
+
+export type OpeningLine = { item: string; value: number | null };
+
+/** Compares every opening figure with an old record that says the same, then signs. The counter opens after this. */
+export async function signOffOpening(admin: SupabaseClient, shopId: string) {
+  const { items } = await ok<{ items: OpeningLine[] }>(admin.rpc("opening_status", { p_shop_id: shopId }));
+  await Promise.all(items.map((i) => ok(admin.rpc("save_opening_check", {
+    p_shop_id: shopId, p_item: i.item, p_old_value: i.value ?? 0, p_counted: i.item === "cash" ? 0 : null, p_reason: null,
+  }))));
+  await ok(admin.rpc("sign_off_opening", { p_shop_id: shopId }));
 }
 
 export async function createPerson(shopId: string, role: "shop_admin" | "staff", email: string, password: string, actor: string) {

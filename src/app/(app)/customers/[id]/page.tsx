@@ -11,21 +11,22 @@ import { Section } from "@/components/app/card-section";
 import { StatCard } from "@/components/app/stat-card";
 import { Money } from "@/components/app/money";
 import { PrintButton } from "@/components/app/print-button";
-import { EditCustomerButton, TakePaymentButton } from "../customer-actions";
+import { EditCustomerButton, OldDueButton, TakePaymentButton } from "../customer-actions";
 
 type Entry = { id: string; type: string; amount_paisa: number; method: string | null; note: string | null; created_at: string; ref_table: string | null; ref_id: string | null };
 type Bill = { id: string; bill_no: number; total_paisa: number; created_at: string };
 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireRole("shop_admin", "staff");
+  const ctx = await requireRole("shop_admin", "staff");
   const t = await getTranslations("customers");
   const tc = await getTranslations("common");
   const { id } = await params;
   const supabase = await db();
-  const [{ data: c }, { data: entries }, { data: bills }] = await Promise.all([
+  const [{ data: c }, { data: entries }, { data: bills }, { data: opening }] = await Promise.all([
     supabase.from("customers").select("*").eq("id", id).maybeSingle(),
     supabase.from("customer_ledger_entries").select("id, type, amount_paisa, method, note, created_at, ref_table, ref_id").eq("customer_id", id).order("seq", { ascending: false }),
     supabase.from("sales").select("id, bill_no, total_paisa, created_at").eq("customer_id", id).order("created_at", { ascending: false }).limit(50),
+    supabase.from("shops").select("needs_opening, opening_signed_at").eq("id", ctx.shop.id).maybeSingle(),
   ]);
   if (!c) notFound();
   const customer = c as Customer;
@@ -44,7 +45,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         description={`${customer.phone}${customer.address ? ` · ${customer.address}` : ""}`}
         backHref="/customers"
         backLabel={t("title")}
-        actions={<><PrintButton href={`/print/customer/${id}`} label={t("statement")} /><EditCustomerButton customer={customer} /><TakePaymentButton customerId={id} due={due} /></>}
+        actions={<><PrintButton href={`/print/customer/${id}`} label={t("statement")} /><EditCustomerButton customer={customer} />{ctx.role === "shop_admin" && opening?.needs_opening && !opening.opening_signed_at && <OldDueButton customerId={id} />}<TakePaymentButton customerId={id} due={due} /></>}
       />
       <div className="mb-4 grid grid-cols-2 gap-3 md:w-2/3">
         {due < 0

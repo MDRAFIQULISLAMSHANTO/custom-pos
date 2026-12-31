@@ -35,6 +35,8 @@ test("depot invoices a shop; the shop confirms 3 of 4; the depot restocks the sh
   await loginAdmin(page, SHOP_ADMIN.depot, ADMIN_PASSWORD);
   await page.waitForURL(/\/dashboard$/);
   await page.goto(invoiceUrl);
+  await page.getByRole("button", { name: "Settle" }).click();
+  await page.getByLabel("What happened to the missing pieces?").selectOption({ label: "Found, keep at the depot" });
   await page.getByRole("button", { name: "Back to depot stock" }).click();
   await expect(page.getByText("Restocked").first()).toBeVisible();
 });

@@ -53,7 +53,9 @@
     "default_reorder_level": "Default reorder level",
     "customer_returns_enabled": "Customer returns",
     "idle_lock_minutes": "Idle lock (minutes)",
-    "payment_terms_days": "Payment terms (days)"
+    "payment_terms_days": "Payment terms (days)",
+    "cash_shift_required": "Start a shift before selling",
+    "cash_drawers": "Cash drawers"
   },
   "ruleValue": {
     "on_arrival": "Due on arrival",
@@ -93,5 +95,7 @@
   "pauseRowOpen": "Since {from}",
   "pauseDays": "{days, plural, one {# day} other {# days}} credited",
   "openedOn": "Opened on",
-  "searchPlaceholder": "Shop name, code or phone"
+  "searchPlaceholder": "Shop name, code or phone",
+  "openingFigures": "Opening figures signed off",
+  "openingWaiting": "Not yet"
 }

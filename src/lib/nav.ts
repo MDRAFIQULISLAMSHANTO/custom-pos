@@ -1,5 +1,5 @@
 import {
-  BadgePercent, BarChart3, BookOpen, Landmark, LayoutGrid, Boxes, ClipboardCheck, LayoutDashboard, Package, PackageX,
+  BadgePercent, BarChart3, BookOpen, Landmark, LayoutGrid, Boxes, CircleCheck, ClipboardCheck, LayoutDashboard, Package, PackageX,
   ReceiptText, Settings, ShoppingBag, ShoppingCart, Store, Ticket, Truck, Undo2, UserCog, Users, UsersPair, Cash, Banknote,
   type Icon,
 } from "@/components/icons";
@@ -9,7 +9,7 @@ export type NavKey =
   | "apps" | "dashboard" | "sell" | "sales" | "customers" | "cash" | "products" | "purchases" | "stock"
   | "invoices" | "returns" | "damaged" | "stockCount" | "ledger" | "expenses" | "staff" | "shops"
   | "suppliers" | "vouchers" | "promotions"
-  | "accounting" | "reports" | "settings";
+  | "accounting" | "reports" | "opening" | "settings";
 
 /**
  * How the Apps page and the phone menu group the screens. The sidebar has no
@@ -57,6 +57,7 @@ const ITEMS: NavItem[] = [
   { href: "/vouchers", key: "vouchers", icon: Ticket, group: "manage", roles: ["shop_admin"] },
   { href: "/promotions", key: "promotions", icon: BadgePercent, group: "manage", roles: ["depot_admin", "shop_admin"] },
 
+  { href: "/opening", key: "opening", icon: CircleCheck, group: "admin", roles: ["depot_admin", "shop_admin"] },
   { href: "/settings", key: "settings", icon: Settings, group: "admin", roles: ["depot_admin", "shop_admin"] },
 ];
 

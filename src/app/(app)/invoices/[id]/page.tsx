@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/session";
@@ -10,24 +11,25 @@ import { Facts, Section } from "@/components/app/card-section";
 import { StatusBadge } from "@/components/app/status-badge";
 import { PrintButton } from "@/components/app/print-button";
 import { ConfirmReceipt } from "./confirm-receipt";
-import { ResolveShortage } from "./resolve-shortage";
+import { SettleShortage } from "@/components/app/settle-shortage";
 
 export type InvoiceItem = {
   id: string; product_id: string; qty: number; received_qty: number | null; unit_price_paisa: number; line_total_paisa: number;
   products: { name: string; barcode: string | null } | null;
 };
-type Shortage = { id: string; invoice_item_id: string; qty: number; resolution: string | null; resolution_note: string | null; products: { name: string } | null };
+type Shortage = { id: string; invoice_item_id: string; qty: number; resolution: string | null; resolution_reason: string | null; checking_reason: string | null; checking_owner: string | null; resend_invoice_id: string | null; products: { name: string } | null };
 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("invoices");
   const tc = await getTranslations("common");
+  const ts = await getTranslations("shortage");
   const { id } = await params;
   const supabase = await db();
   const [{ data: inv }, { data: items }, { data: shortages }, people] = await Promise.all([
     supabase.from("depot_invoices").select("*, shops!depot_invoices_shop_id_fkey(name, type)").eq("id", id).maybeSingle(),
     supabase.from("depot_invoice_items").select("id, product_id, qty, received_qty, unit_price_paisa, line_total_paisa, products(name, barcode)").eq("invoice_id", id).order("id"),
-    supabase.from("invoice_shortages").select("id, invoice_item_id, qty, resolution, resolution_note, products(name)").eq("invoice_id", id),
+    supabase.from("invoice_shortages").select("id, invoice_item_id, qty, resolution, resolution_reason, checking_reason, checking_owner, resend_invoice_id, products(name)").eq("invoice_id", id).order("created_at").order("id"),
     getProfilesMap(),
   ]);
   if (!inv) notFound();
@@ -55,6 +57,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       >
         {inv.received_at && (
           <div className="col-span-full text-muted-foreground">{t("receivedBy", { date: formatDateTime(inv.received_at), name: people.get(inv.received_by) ?? "—" })}</div>
+        )}
+        {inv.source_invoice_id && (
+          <div className="col-span-full"><Link href={`/invoices/${inv.source_invoice_id}`} className="underline">{ts("sentForMissing")}</Link></div>
         )}
         {inv.note && <div className="col-span-full"><dt className="meta-label">{tc("note")}</dt><dd>{inv.note}</dd></div>}
       </Facts>
@@ -88,14 +93,21 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <li key={s.id} className="flex flex-col gap-2 px-4 py-3 md:flex-row md:items-center md:justify-between md:px-6">
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{s.products?.name}</span>
-                  <span className="text-xs text-warning-text">{t("shortageQty", { count: s.qty })}</span>
+                  <span className={s.resolution ? "text-xs text-muted-foreground" : "text-xs text-warning-text"}>{t("shortageQty", { count: s.qty })}</span>
+                  {s.resolution_reason && <span className="text-xs text-muted-foreground">{ts(`reasons.${s.resolution_reason}` as never)}</span>}
+                  {s.checking_reason && (
+                    <span className="text-xs text-muted-foreground">
+                      {ts("checkingLine", { reason: ts(`reasons.${s.checking_reason}` as never), owner: s.checking_owner === "shop" ? (shop?.name ?? "") : ts("owner.depot") })}
+                    </span>
+                  )}
+                  {s.resend_invoice_id && <Link href={`/invoices/${s.resend_invoice_id}`} className="text-xs underline">{ts("newDelivery")}</Link>}
                 </div>
                 {s.resolution ? (
                   <StatusBadge status={s.resolution} />
                 ) : ctx.role === "depot_admin" ? (
-                  <ResolveShortage shortageId={s.id} />
+                  <SettleShortage shortageId={s.id} product={s.products?.name ?? ""} shop={shop?.name ?? ""} qty={s.qty} />
                 ) : (
-                  <StatusBadge status="pending" />
+                  <StatusBadge status={s.checking_reason ? "checking" : "pending"} />
                 )}
               </li>
             ))}

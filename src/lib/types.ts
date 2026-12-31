@@ -40,8 +40,31 @@ export type Shop = {
   expires_at: string | null;
   paused_at: string | null;
   is_active: boolean;
+  /** A new shop signs off its opening figures before it can sell. */
+  needs_opening: boolean;
+  opening_signed_at: string | null;
   /** When the shop was opened in the system: its opening date. */
   created_at: string;
+};
+
+/** What the counter may know about a drawer. The expected cash is never here. */
+export type Drawer = {
+  drawer_no: number;
+  shift_id: string | null;
+  staff_name: string | null;
+  opened_at: string | null;
+  mine: boolean;
+  opening_cash_paisa: number | null;
+};
+export type CashDrawers = { required: boolean; drawers: Drawer[] };
+
+export type OpeningItem = "products" | "stock" | "customer_due" | "supplier_due" | "depot_due" | "shops_due" | "cash";
+export type OpeningStatus = {
+  needs_opening: boolean;
+  signed_at: string | null;
+  signed_by: string | null;
+  /** `value` is Faiyaz's own figure now, null where only a count can tell. */
+  items: { item: OpeningItem; value: number | null; old_value: number | null; now_value: number | null; reason: string | null }[];
 };
 
 export type Product = {

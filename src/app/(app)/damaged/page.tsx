@@ -10,12 +10,12 @@ import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
 import { Section } from "@/components/app/card-section";
 import { FilterBar, PeriodFilter, ShopFilter, TabFilter } from "@/components/app/filters";
-import { ResolveShortage } from "../invoices/[id]/resolve-shortage";
+import { SettleShortage } from "@/components/app/settle-shortage";
 import { CompanyReturnForm, MarkDamagedForm } from "./forms";
 
 type Mark = { id: string; qty: number; unit_cost_paisa: number; note: string | null; created_at: string; products: { name: string } | null };
 type CompanyReturn = { id: string; return_no: number; supplier_name: string | null; total_cost_paisa: number; created_at: string };
-type Shortage = { id: string; qty: number; created_at: string; shop_id: string; products: { name: string } | null; depot_invoices: { id: string; invoice_no: number } | null; shops: { name: string } | null };
+type Shortage = { id: string; qty: number; created_at: string; shop_id: string; checking_reason: string | null; checking_owner: string | null; products: { name: string } | null; depot_invoices: { id: string; invoice_no: number } | null; shops: { name: string } | null };
 
 const LIMIT = 100;
 
@@ -79,8 +79,9 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
   }
 
   if (tab === "shortages") {
+    const ts = await getTranslations("shortage");
     const { data } = await supabase.from("invoice_shortages")
-      .select("id, qty, created_at, shop_id, products(name), depot_invoices(id, invoice_no), shops(name)")
+      .select("id, qty, created_at, shop_id, checking_reason, checking_owner, products(name), depot_invoices(id, invoice_no), shops(name)")
       .is("resolution", null).order("created_at");
     const all = (data ?? []) as unknown as Shortage[];
     const shopFilter = param(sp, "shop") ?? null;
@@ -103,8 +104,13 @@ export default async function DamagedPage({ searchParams }: { searchParams: Sear
                     <span className="text-xs text-muted-foreground">
                       {s.shops?.name} · <Link className="underline" href={`/invoices/${s.depot_invoices?.id}`}>{t("invoice", { no: s.depot_invoices?.invoice_no ?? 0 })}</Link> · {formatDate(s.created_at)}
                     </span>
+                    {s.checking_reason && (
+                      <span className="text-xs text-warning-text">
+                        {ts("checkingLine", { reason: ts(`reasons.${s.checking_reason}` as never), owner: s.checking_owner === "shop" ? (s.shops?.name ?? "") : ts("owner.depot") })}
+                      </span>
+                    )}
                   </div>
-                  <ResolveShortage shortageId={s.id} />
+                  <SettleShortage shortageId={s.id} product={s.products?.name ?? ""} shop={s.shops?.name ?? ""} qty={s.qty} />
                 </li>
               ))}
             </ul>

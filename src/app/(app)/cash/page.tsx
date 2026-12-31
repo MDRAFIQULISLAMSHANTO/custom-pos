@@ -11,10 +11,17 @@ import { EmptyState } from "@/components/app/empty-state";
 import { Money } from "@/components/app/money";
 import { TabFilter } from "@/components/app/filters";
 import { Badge } from "@/components/ui/badge";
+import { ShiftPanel } from "@/components/app/shift-panel";
+import type { CashDrawers } from "@/lib/types";
 import { CashCloseForm, DateParam, StatementRow } from "./cash-forms";
 
 type MyClose = { id: string; business_date: string; counted_cash_paisa: number; submitted_at: string };
 type ReportRow = { staff_id: string; staff_name: string; closed: boolean; counted_cash_paisa: number | null; expected_cash_paisa: number; difference_paisa: number | null; submitted_at: string | null };
+type MyShift = { id: string; drawer_no: number; opened_at: string; closed_at: string; opening_cash_paisa: number; counted_cash_paisa: number };
+type ShiftRow = {
+  id: string; drawer_no: number; staff_name: string | null; opened_at: string; closed_at: string | null;
+  opening_cash_paisa: number; counted_cash_paisa: number | null; expected_cash_paisa: number; difference_paisa: number | null;
+};
 type StmtRow = { method: string; app_total_paisa: number; statement_total_paisa: number | null; difference_paisa: number | null };
 
 export default async function CashPage({ searchParams }: { searchParams: SearchParams }) {
@@ -31,15 +38,46 @@ export default async function CashPage({ searchParams }: { searchParams: SearchP
   ) : null;
 
   if (tab === "report") {
-    const rows = (await rpc<ReportRow[]>("cash_close_report", { p_shop_id: ctx.shop.id, p_date: date })) ?? [];
+    const [closes, shiftRows] = await Promise.all([
+      rpc<ReportRow[]>("cash_close_report", { p_shop_id: ctx.shop.id, p_date: date }),
+      rpc<ShiftRow[]>("shift_report", { p_shop_id: ctx.shop.id, p_date: date }),
+    ]);
+    const shifts = shiftRows ?? [];
+    // With shifts, a close per person says nothing more, unless someone closed the day that way.
+    const usesShifts = shifts.length > 0;
+    const rows = (closes ?? []).filter((r) => !usesShifts || r.closed);
     return (
       <>
         <PageHeader title={t("title")} />
         {tabs}
-        <Toolbar meta={tc("rows", { count: rows.length })}>
+        <Toolbar meta={tc("rows", { count: usesShifts ? shifts.length : rows.length })}>
           <DateParam value={date} />
         </Toolbar>
-        <DataList
+        {usesShifts && (
+          <DataList
+            rows={shifts}
+            rowKey={(r) => r.id}
+            empty={<EmptyState title={t("shiftsEmpty")} />}
+            mobile={(r) => ({
+              title: `${r.staff_name ?? "—"} · ${t("drawer", { no: r.drawer_no })}`,
+              subtitle: `${t("openingShort")} ${formatBDT(r.opening_cash_paisa)}${r.closed_at ? ` · ${t("counted")} ${formatBDT(r.counted_cash_paisa ?? 0)}` : ""}`,
+              right: r.closed_at ? <Money paisa={r.difference_paisa} signed /> : <Badge variant="info">{t("shiftOpen")}</Badge>,
+              rightSub: <span>{t("expected")} <Money paisa={r.expected_cash_paisa} /></span>,
+            })}
+            columns={[
+              { key: "staff", header: t("staff"), cell: (r) => r.staff_name ?? "—" },
+              { key: "drawer", header: t("drawerLabel"), cell: (r) => r.drawer_no },
+              { key: "from", header: t("startedAt"), cell: (r) => formatDateTime(r.opened_at) },
+              { key: "to", header: t("closedAt"), cell: (r) => (r.closed_at ? formatDateTime(r.closed_at) : <Badge variant="info">{t("shiftOpen")}</Badge>) },
+              { key: "opening", header: t("openingShort"), align: "right", cell: (r) => <Money paisa={r.opening_cash_paisa} /> },
+              { key: "expected", header: t("expected"), align: "right", cell: (r) => <Money paisa={r.expected_cash_paisa} /> },
+              { key: "counted", header: t("counted"), align: "right", cell: (r) => <Money paisa={r.counted_cash_paisa} /> },
+              { key: "diff", header: t("difference"), align: "right", cell: (r) => (r.closed_at ? <Money paisa={r.difference_paisa} signed className="font-semibold" /> : "—") },
+            ]}
+          />
+        )}
+        {usesShifts && rows.length > 0 && <h2 className="mt-6 mb-3 text-section-title">{t("reportTitle")}</h2>}
+        {(!usesShifts || rows.length > 0) && <DataList
           rows={rows}
           rowKey={(r) => r.staff_id}
           empty={<EmptyState title={t("reportEmpty")} />}
@@ -56,7 +94,7 @@ export default async function CashPage({ searchParams }: { searchParams: SearchP
             { key: "expected", header: t("expected"), align: "right", cell: (r) => <Money paisa={r.expected_cash_paisa} /> },
             { key: "diff", header: t("difference"), align: "right", cell: (r) => (r.closed ? <Money paisa={r.difference_paisa} signed className="font-semibold" /> : "—") },
           ]}
-        />
+        />}
       </>
     );
   }
@@ -80,7 +118,38 @@ export default async function CashPage({ searchParams }: { searchParams: SearchP
     );
   }
 
-  const mine = await rpc<MyClose[]>("my_cash_closes", { p_limit: 30 });
+  const [mine, myShifts, drawers] = await Promise.all([
+    rpc<MyClose[]>("my_cash_closes", { p_limit: 30 }),
+    rpc<MyShift[]>("my_shifts", { p_limit: 30 }),
+    rpc<CashDrawers>("cash_drawers", { p_shop_id: ctx.shop.id }),
+  ]);
+  // A shift left open after the rule is turned off can still be closed here.
+  if (drawers && (drawers.required || drawers.drawers.some((d) => d.mine))) {
+    return (
+      <>
+        <PageHeader title={t("title")} />
+        {tabs}
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <ShiftPanel shopId={ctx.shop.id} state={drawers} />
+          <Section title={t("myShifts")} bodyClassName="p-0">
+            {(myShifts ?? []).length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground md:px-6">{t("myShiftsEmpty")}</p> : (
+              <ul className="divide-y">
+                {(myShifts ?? []).map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm md:px-6">
+                    <span className="flex min-w-0 flex-col">
+                      <span>{formatDateTime(s.opened_at)}</span>
+                      <span className="text-xs text-muted-foreground">{t("drawer", { no: s.drawer_no })} · {t("openingShort")} <Money paisa={s.opening_cash_paisa} /></span>
+                    </span>
+                    <Money paisa={s.counted_cash_paisa} className="font-medium" />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+        </div>
+      </>
+    );
+  }
   const closedToday = (mine ?? []).find((c) => c.business_date === todayDhaka());
   return (
     <>

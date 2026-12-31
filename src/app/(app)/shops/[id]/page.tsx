@@ -31,6 +31,8 @@ const SHOP_RULES = {
     { key: "expiry_grace_days", kind: "number" as const },
   ],
   common: [
+    { key: "cash_shift_required", kind: "choice" as const, options: ["true", "false"] },
+    { key: "cash_drawers", kind: "number" as const },
     { key: "default_reorder_level", kind: "number" as const },
     { key: "customer_returns_enabled", kind: "choice" as const, options: ["true", "false"] },
     { key: "idle_lock_minutes", kind: "number" as const },
@@ -79,6 +81,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
             <div><dt className="meta-label">{tc("status")}</dt><dd><StatusBadge status={shopStatus} /></dd></div>
             <div className="col-span-2"><dt className="meta-label">{t("address")}</dt><dd>{shop.address ?? "—"}</dd></div>
             <div><dt className="meta-label">{t("openedOn")}</dt><dd>{formatDate(shop.created_at)}</dd></div>
+            {shop.needs_opening && <div><dt className="meta-label">{t("openingFigures")}</dt><dd>{shop.opening_signed_at ? formatDate(shop.opening_signed_at) : t("openingWaiting")}</dd></div>}
             {shop.expires_at && <div><dt className="meta-label">{t("expiry")}</dt><dd>{formatDate(shop.expires_at)}</dd></div>}
           </dl>
         </Section>
@@ -88,7 +91,7 @@ export default async function ShopPage({ params, searchParams }: { params: Promi
             <div className="flex flex-wrap gap-2">
               <RecordPaymentButton shop={shop} />
               <AdjustmentButton shop={shop} />
-              <OpeningBalanceButton shop={shop} />
+              {!shop.opening_signed_at && <OpeningBalanceButton shop={shop} />}
               <Button variant="outline" asChild><Link href={`/invoices/new?shop=${shop.id}`}><FileText /> {ti("new")}</Link></Button>
             </div>
           </Section>

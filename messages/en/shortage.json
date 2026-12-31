@@ -1,0 +1,46 @@
+{
+  "settle": "Settle",
+  "title": "Missing: {product}",
+  "missing": "{count, plural, one {# piece} other {# pieces}} did not reach {shop}.",
+  "what": "What happened to the missing pieces?",
+  "outcome": {
+    "resend": "Found, send again",
+    "write_off": "Lost",
+    "restock": "Found, keep at the depot",
+    "checking": "Still checking"
+  },
+  "hint": {
+    "resend": "They go on a new delivery. {shop} owes for them only after confirming it.",
+    "write_off": "What {shop} owes does not change.",
+    "restock": "They go back into depot stock. What {shop} owes does not change.",
+    "checking": "The shortage stays open. Nothing changes in stock or dues."
+  },
+  "pieces": "Pieces",
+  "piecesHint": "Enter 1 to {max}. The rest stay open.",
+  "reason": "Reason",
+  "whyOpen": "Why is it still open?",
+  "whoNext": "Who acts next?",
+  "choose": "Choose one",
+  "reasons": {
+    "lost_on_way": "Lost on the way",
+    "broken_on_way": "Broken on the way",
+    "waiting_driver": "Waiting for the driver",
+    "shop_recount": "The shop is counting again",
+    "disagree": "The shop and the depot disagree"
+  },
+  "owner": {
+    "depot": "Depot"
+  },
+  "action": {
+    "resend": "Send again",
+    "write_off": "Close as lost",
+    "restock": "Back to depot stock",
+    "checking": "Save"
+  },
+  "settled": "Missing pieces settled",
+  "sentAgain": "Sent again on invoice #{no}",
+  "savedChecking": "Saved as still checking",
+  "checkingLine": "{reason}. Next: {owner}",
+  "sentForMissing": "Sent for pieces missing from an earlier delivery",
+  "newDelivery": "See the new delivery"
+}

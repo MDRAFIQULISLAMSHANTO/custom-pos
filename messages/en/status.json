@@ -27,5 +27,7 @@
   "promo_scheduled": "Upcoming",
   "promo_paused": "Paused",
   "promo_ended": "Ended",
-  "promo_used_up": "Used up"
+  "promo_used_up": "Used up",
+  "resend": "Sent again",
+  "checking": "Still checking"
 }

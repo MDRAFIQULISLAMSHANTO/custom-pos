@@ -24,6 +24,8 @@ const VARIANTS: Record<string, Variant> = {
   out: "danger",
   restock: "success",
   write_off: "danger",
+  resend: "info",
+  checking: "warning",
   voided: "muted",
   closed: "muted",
   voucher_issued: "info",

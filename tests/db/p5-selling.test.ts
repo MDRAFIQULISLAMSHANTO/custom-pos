@@ -47,7 +47,7 @@ describe("Phase 5: selling at the counter", () => {
   it("wholesale needs an admin PIN; the sale records who sold and who approved (R5)", async () => {
     const s = await shopWithProduct();
     await fails(sell(s.staff, s.shopId, [{ product_id: s.p, qty: 1 }], [{ method: "cash", amount_paisa: taka(300) }], { p_price_type: "wholesale" }), "APPROVAL_REQUIRED");
-    await ok(s.admin.rpc("set_approval_pin", { p_pin: "246810" }));
+    await ok(service().rpc("svc_set_approval_pin", { p_user_id: s.adminId, p_pin: "246810" }));
     const bad = await ok<{ ok: boolean; error: string }>(s.staff.rpc("approve_wholesale", { p_shop_id: s.shopId, p_pin: "000000" }));
     expect(bad).toMatchObject({ ok: false, error: "INVALID_PIN" });
     const good = await ok<{ ok: boolean; approval_id: string }>(s.staff.rpc("approve_wholesale", { p_shop_id: s.shopId, p_pin: "246810" }));

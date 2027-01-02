@@ -40,8 +40,9 @@ flaky. Run the two one after the other, never at the same time.
 ## 2. Logins
 
 Every admin password is `Admin@1234`. Every staff PIN is `123456`, except
-Karim's, which is `234567` — one shop with two different PINs, so switching
-counter staff can be tried.
+Karim's and Kamal's, which are `234567` — two shops with two different PINs, so
+switching counter staff can be tried. The depot admin sees the same list in
+**Settings → Practice copy** while the demo is loaded (`src/lib/demo-logins.ts`).
 
 ### Shops you can work in
 

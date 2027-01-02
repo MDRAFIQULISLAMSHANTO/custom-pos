@@ -13,6 +13,7 @@ import { TabFilter } from "@/components/app/filters";
 import { Notice } from "@/components/app/notice";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { DEMO_LOGINS } from "@/lib/demo-logins";
 import { ApprovalPinRow, GlobalRules, PasswordRow } from "./settings-forms";
 import { GoLive, PracticeActions, type DemoStatus } from "./demo-data";
 import { AddGroupButton, GroupActions, type GroupKind, type ProductGroupRow } from "./product-groups";
@@ -139,6 +140,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       </div>
     );
   } else {
+    const tc = await getTranslations("common");
     const { data } = await supabase.rpc("demo_status");
     const status = data as DemoStatus | null;
     const live = status ? !status.demo_mode : false;
@@ -154,6 +156,28 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
           <Section id="demo-data" title={t("demo.changeTitle")}>
             <p className="-mt-2 mb-4 text-sm text-muted-foreground">{t("demo.changeBody")}</p>
             <PracticeActions empty={status.shops === 0 && status.products === 0} />
+          </Section>
+        )}
+        {!live && status.shops > 0 && (
+          <Section id="demo-logins" title={t("demo.logins")} className="mt-4">
+            <p className="-mt-2 mb-4 text-sm text-muted-foreground">{t("demo.loginsBody")}</p>
+            <DataList
+              rows={DEMO_LOGINS}
+              rowKey={(r) => `${r.code}-${r.login}`}
+              columns={[
+                { key: "shop", header: tc("shop"), cell: (r) => r.shop },
+                { key: "role", header: t("demo.role"), cell: (r) => tc(`role.${r.role}`) },
+                { key: "code", header: t("demo.shopCode"), cell: (r) => (r.role === "staff" ? r.code : "—") },
+                { key: "login", header: t("demo.login"), cell: (r) => r.login },
+                { key: "secret", header: t("demo.secret"), cell: (r) => r.secret },
+                { key: "pin", header: t("demo.approvalPin"), cell: (r) => r.approvalPin ?? "—" },
+              ]}
+              mobile={(r) => ({
+                title: r.login,
+                subtitle: [r.shop, tc(`role.${r.role}`), r.role === "staff" ? `${t("demo.shopCode")}: ${r.code}` : `${t("demo.approvalPin")}: ${r.approvalPin}`].join(" · "),
+                right: r.secret,
+              })}
+            />
           </Section>
         )}
       </>

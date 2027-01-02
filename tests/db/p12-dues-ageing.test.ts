@@ -151,12 +151,13 @@ describe("Collections: due dates, allocation and dues ageing", () => {
     await ok(depot.rpc("record_opening_balance", { p_shop_id: shop.shopId, p_amount_paisa: taka(400), p_as_of: daysAgo(3), p_note: null }));
     await ok(depot.rpc("record_shop_payment", { p_shop_id: shop.shopId, p_method: "cash", p_amount_paisa: taka(400), p_reference: null, p_received_at: null, p_note: null }));
 
-    const mine = await ok<unknown[]>(shop.admin.from("shop_ledger_allocations").select("id, amount_paisa"));
+    const mine = await ok<{ id: string }[]>(shop.admin.from("shop_ledger_allocations").select("id, amount_paisa"));
     expect(mine).toHaveLength(1);
 
     const other = await as("feniAdmin");
-    const { data } = await other.from("shop_ledger_allocations").select("id");
-    expect(data ?? []).toEqual([]);
+    // Feni has payments of its own, so this looks for the other shop's row by its id.
+    const seen = await ok<{ id: string }[]>(other.from("shop_ledger_allocations").select("id"));
+    expect(seen.map((r) => r.id)).not.toContain(mine[0]!.id);
     // The service role sees the one true row, so the shop's view is a filter,
     // not an empty table.
     const all = await ok<unknown[]>(service().from("shop_ledger_allocations").select("id"));

@@ -1567,6 +1567,9 @@ isOneToOne: false
 "svc_record_login":
 { Args: { "p_login": string,"p_succeeded": boolean }; Returns: undefined
                            },
+"svc_set_approval_pin":
+{ Args: { "p_pin": string,"p_user_id": string }; Returns: undefined
+                           },
 "svc_set_demo_mode":
 { Args: { "p_on": boolean }; Returns: undefined
                            },

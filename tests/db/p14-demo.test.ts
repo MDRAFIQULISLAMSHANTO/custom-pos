@@ -23,7 +23,7 @@ describe("demo data", () => {
     await ok(service().rpc("svc_set_demo_mode", { p_on: true }));
     const status = await ok<Status>((await as("depotAdmin")).rpc("demo_status"));
     if (status.shops === 0) await ok((await as("depotAdmin")).rpc("demo_load"));
-    await ok((await as("depotAdmin")).rpc("set_approval_pin", { p_pin: "111111" }));
+    await ok(service().rpc("svc_set_approval_pin", { p_user_id: USERS.depotAdmin.id, p_pin: "111111" }));
     forgetSessions();
   });
 

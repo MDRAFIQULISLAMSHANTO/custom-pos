@@ -69,7 +69,14 @@
     "products": "Products",
     "sales": "Sales",
     "changeTitle": "Change this copy",
-    "changeBody": "Each one tells you what will happen and asks before it starts."
+    "changeBody": "Each one tells you what will happen and asks before it starts.",
+    "logins": "Practice sign-ins",
+    "loginsBody": "Sample accounts as the demo data makes them. Admins sign in with email and password, staff with shop code, username and PIN. A password or PIN changed since then is not shown here.",
+    "role": "Role",
+    "shopCode": "Shop code",
+    "login": "Email or username",
+    "secret": "Password or PIN",
+    "approvalPin": "Approval PIN"
   },
   "companies": {
     "title": "Companies",

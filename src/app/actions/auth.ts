@@ -141,7 +141,10 @@ export async function changeApprovalPin(current: string, pin: string): Promise<S
   const supabase = await supabaseServer();
   const check = await checkSecret(supabase, current);
   if (check.error) return check;
-  const { error } = await supabase.rpc("set_approval_pin", { p_pin: pin });
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "failed" };
+  // Saved with the service key, so a browser cannot save one without the check above.
+  const { error } = await supabaseAdmin().rpc("svc_set_approval_pin", { p_user_id: data.user.id, p_pin: pin });
   return error ? { error: "failed" } : {};
 }
 

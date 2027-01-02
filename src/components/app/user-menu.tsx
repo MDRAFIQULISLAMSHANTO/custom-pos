@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Languages, Lock, LogOut, Unfold } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
 export function LanguageToggle({ className }: { className?: string }) {
   const t = useTranslations("common");
   const locale = useLocale();
+  const router = useRouter();
   const [pending, start] = useTransition();
   const next = locale === "en" ? "bn" : "en";
   return (
@@ -41,7 +43,8 @@ export function LanguageToggle({ className }: { className?: string }) {
       className={cn("px-3", className)}
       onClick={() => start(async () => {
         await setLocale(next);
-        window.location.reload();
+        // Not a reload: what is typed in an open form stays.
+        router.refresh();
       })}
     >
       {/* A long shop name needs the room on a phone, so there the icon stands alone. */}

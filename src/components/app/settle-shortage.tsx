@@ -1,5 +1,6 @@
 "use client";
 
+import { docNo } from "@/lib/doc-no";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SaveButton } from "@/components/app/save-button";
 
 const OUTCOMES = ["resend", "write_off", "restock", "checking"] as const;
 type Outcome = (typeof OUTCOMES)[number];
@@ -40,7 +42,7 @@ export function SettleShortage({ shortageId, product, shop, qty }: { shortageId:
       const { data, error } = await run<{ invoice_no: number | null }>("settle_shortage",
         { p_shortage_id: shortageId, p_outcome: outcome, p_qty: n, p_reason: outcome === "write_off" ? reason : null });
       if (!error) {
-        toast.success(data?.invoice_no ? t("sentAgain", { no: data.invoice_no }) : t("settled"));
+        toast.success(data?.invoice_no ? t("sentAgain", { no: docNo("invoice", data.invoice_no) }) : t("settled"));
         setOpen(false);
       }
     }
@@ -70,14 +72,14 @@ export function SettleShortage({ shortageId, product, shop, qty }: { shortageId:
             {!checking && (
               <Field>
                 <FieldLabel htmlFor="shortage-qty">{t("pieces")}</FieldLabel>
-                <Input id="shortage-qty" inputMode="numeric" autoComplete="off" value={count} onChange={(e) => setCount(e.target.value)} className="w-32" />
+                <Input id="shortage-qty" inputMode="numeric" autoComplete="off" value={count} onChange={(e) => setCount(e.target.value)} required aria-invalid={count !== "" && (n < 1 || n > qty)} className="w-32" />
                 {qty > 1 && <FieldDescription>{t("piecesHint", { max: qty })}</FieldDescription>}
               </Field>
             )}
             {needsReason && (
               <Field>
                 <FieldLabel htmlFor="shortage-reason">{checking ? t("whyOpen") : t("reason")}</FieldLabel>
-                <NativeSelect id="shortage-reason" value={reason} onChange={(e) => setReason(e.target.value)}>
+                <NativeSelect id="shortage-reason" required value={reason} onChange={(e) => setReason(e.target.value)}>
                   <NativeSelectOption value="">{t("choose")}</NativeSelectOption>
                   {(checking ? CHECKING : LOST).map((r) => <NativeSelectOption key={r} value={r}>{t(`reasons.${r}`)}</NativeSelectOption>)}
                 </NativeSelect>
@@ -86,7 +88,7 @@ export function SettleShortage({ shortageId, product, shop, qty }: { shortageId:
             {checking && (
               <Field>
                 <FieldLabel htmlFor="shortage-owner">{t("whoNext")}</FieldLabel>
-                <NativeSelect id="shortage-owner" value={owner} onChange={(e) => setOwner(e.target.value)}>
+                <NativeSelect id="shortage-owner" required value={owner} onChange={(e) => setOwner(e.target.value)}>
                   <NativeSelectOption value="">{t("choose")}</NativeSelectOption>
                   <NativeSelectOption value="depot">{t("owner.depot")}</NativeSelectOption>
                   <NativeSelectOption value="shop">{shop}</NativeSelectOption>
@@ -96,7 +98,7 @@ export function SettleShortage({ shortageId, product, shop, qty }: { shortageId:
           </form>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button type="submit" form="settle-shortage" disabled={!valid || busy}>{t(`action.${outcome}`)}</Button>
+            <SaveButton type="submit" form="settle-shortage" ready={valid} disabled={busy}>{t(`action.${outcome}`)}</SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

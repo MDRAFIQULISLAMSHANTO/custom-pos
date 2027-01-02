@@ -1,7 +1,7 @@
 {
-  "sent": "Sent",
+  "sent": "Waiting for the shop",
   "received": "Received",
-  "received_with_shortage": "Shortage",
+  "received_with_shortage": "Short",
   "pending": "Pending",
   "inspected": "Inspected",
   "approved": "Approved",
@@ -29,5 +29,15 @@
   "promo_ended": "Ended",
   "promo_used_up": "Used up",
   "resend": "Sent again",
-  "checking": "Still checking"
+  "checking": "Still checking",
+  "cancelled": "Cancelled",
+  "paid": "Paid",
+  "not_paid": "To pay",
+  "ready": "Ready to receive",
+  "counting": "Counting",
+  "waiting_approval": "Waiting for approval",
+  "recount": "Recount requested",
+  "waiting_inspection": "Waiting for inspection",
+  "credited": "Credited",
+  "ok": "In stock"
 }

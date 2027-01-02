@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { MoneyInput } from "@/components/app/money-input";
+import { SaveButton } from "@/components/app/save-button";
 
 export function ProductFormButton({
   ownerShopId,
@@ -21,11 +22,14 @@ export function ProductFormButton({
   compact,
   defaultReorder,
   variant,
+  named,
   companies = [],
   categories = [],
   units = [],
 }: {
   variant?: "default" | "outline";
+  /** The button says "Edit product" instead of showing a pencil. */
+  named?: boolean;
   /** Companies to pick from: the active ones, plus the product's own if it is no longer active. */
   companies?: Company[];
   /** Categories to pick from, by the same rule. */
@@ -68,7 +72,7 @@ export function ProductFormButton({
   const purchase = tryTaka(form.purchase);
   const wholesale = tryTaka(form.wholesale);
   const retail = tryTaka(form.retail);
-  const valid = form.name.trim() && purchase !== null && wholesale !== null && retail !== null && purchase >= 0 && wholesale >= 0 && retail >= 0
+  const valid = Boolean(form.name.trim()) && purchase !== null && wholesale !== null && retail !== null && purchase >= 0 && wholesale >= 0 && retail >= 0
     && (form.reorder === "" || /^\d+$/.test(form.reorder));
 
   const submit = async () => {
@@ -108,7 +112,7 @@ export function ProductFormButton({
           <Pencil />
         </Button>
       ) : (
-        <Button variant={variant} onClick={openForm}><Plus /> {t("add")}</Button>
+        <Button variant={variant} onClick={openForm}>{named ? <><Pencil /> {t("editTitle")}</> : <><Plus /> {t("add")}</>}</Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
@@ -175,15 +179,15 @@ export function ProductFormButton({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Field>
                 <FieldLabel htmlFor="p-purchase">{t("purchasePrice")}</FieldLabel>
-                <MoneyInput id="p-purchase" value={form.purchase} onChange={(e) => set("purchase", e.target.value)} aria-invalid={form.purchase !== "" && purchase === null} />
+                <MoneyInput id="p-purchase" value={form.purchase} onChange={(e) => set("purchase", e.target.value)} required aria-invalid={form.purchase !== "" && purchase === null} />
               </Field>
               <Field>
                 <FieldLabel htmlFor="p-wholesale">{t("wholesalePrice")}</FieldLabel>
-                <MoneyInput id="p-wholesale" value={form.wholesale} onChange={(e) => set("wholesale", e.target.value)} aria-invalid={form.wholesale !== "" && wholesale === null} />
+                <MoneyInput id="p-wholesale" value={form.wholesale} onChange={(e) => set("wholesale", e.target.value)} required aria-invalid={form.wholesale !== "" && wholesale === null} />
               </Field>
               <Field>
                 <FieldLabel htmlFor="p-retail">{t("retailPrice")}</FieldLabel>
-                <MoneyInput id="p-retail" value={form.retail} onChange={(e) => set("retail", e.target.value)} aria-invalid={form.retail !== "" && retail === null} />
+                <MoneyInput id="p-retail" value={form.retail} onChange={(e) => set("retail", e.target.value)} required aria-invalid={form.retail !== "" && retail === null} />
               </Field>
             </div>
             <Field>
@@ -194,9 +198,10 @@ export function ProductFormButton({
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={form.active} onCheckedChange={(v) => set("active", v)} /> {t("active")}
             </label>
+            {product && <p className="text-sm text-muted-foreground">{t("priceNote")}</p>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-              <Button type="submit" disabled={!valid || busy}>{busy ? tc("saving") : tc("save")}</Button>
+              <SaveButton type="submit" ready={valid} disabled={busy}>{busy ? tc("saving") : t("saveProduct")}</SaveButton>
             </DialogFooter>
           </form>
         </DialogContent>

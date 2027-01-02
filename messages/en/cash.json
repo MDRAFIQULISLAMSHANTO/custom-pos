@@ -51,5 +51,9 @@
   "shiftClosed": "Shift closed",
   "myShifts": "My shifts",
   "myShiftsEmpty": "No closed shifts yet.",
-  "shiftsEmpty": "No shifts on this day."
+  "shiftsEmpty": "No shifts on this day.",
+  "agreeFirst": "Both of you have to agree on the amount first.",
+  "pinFirst": "Enter the shop admin's 6-digit PIN.",
+  "expenses": "Expenses paid",
+  "expensesHint": "Cash expenses paid from the drawer are already taken off the expected cash."
 }

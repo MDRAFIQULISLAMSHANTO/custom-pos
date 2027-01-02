@@ -16,9 +16,9 @@ function leaves(tree: Tree, prefix = ""): [string, string][] {
   );
 }
 
-/** Argument names an ICU message uses: `{name}` or `{name, plural, …}`. */
+/** Argument names an ICU message uses: `{name}` or `{name, plural, …}`, not the one-word text of a plural branch. */
 function args(message: string): string[] {
-  return [...new Set([...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]!))].sort();
+  return [...new Set([...message.matchAll(/(?<!(?:=\d+|one|other)\s)\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]!))].sort();
 }
 
 const namespaces = fs.readdirSync(dir("en")).filter((f) => f.endsWith(".json"));

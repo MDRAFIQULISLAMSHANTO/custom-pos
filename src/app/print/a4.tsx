@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 
 /** A4 document frame: shop header, title, print time (DESIGN.md §9). */
 export async function A4({ title, subtitle, party, children, printedLabel }: { title: string; subtitle?: ReactNode; party?: ReactNode; children: ReactNode; printedLabel: string }) {
   const t = await getTranslations("common");
+  const { formatDateTime } = await getDates();
   return (
     <>
       <style>{`@page { size: A4 portrait; margin: 15mm; }`}</style>

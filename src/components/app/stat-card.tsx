@@ -87,12 +87,18 @@ export function StatCard({
       </span>
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className={cn("money", VALUE[size])}>
-          {/* A long amount in a narrow card steps down to fit: a cut figure is a wrong figure. */}
-          {typeof value === "string" ? <span style={{ fontSize: `min(1em, calc(100cqi / ${(value.length * 0.6).toFixed(1)}))` }}>{value}</span> : value}
+          {/* The size follows the card, not the amount, so cards side by side match. Room for
+              15 characters (৳9,99,99,999.00); a longer figure steps down rather than be cut. */}
+          {typeof value === "string" ? <span style={{ fontSize: `min(1em, calc(100cqi / ${(Math.max(15, value.length) * 0.6).toFixed(1)}))` }}>{value}</span> : value}
         </span>
-        {delta && <DeltaChip {...delta} />}
       </span>
-      {hint && <span className="text-sm wrap-break-word text-muted-foreground">{hint}</span>}
+      {(hint || delta) && (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          {/* Past tenfold, the percentage only says the last period was close to nothing. */}
+          {delta && Math.abs(delta.pct) <= 999 && <DeltaChip {...delta} />}
+          {hint && <span className="wrap-break-word">{hint}</span>}
+        </span>
+      )}
     </div>
   );
   return href ? (

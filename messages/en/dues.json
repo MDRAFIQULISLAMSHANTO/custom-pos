@@ -16,7 +16,6 @@
   "dueOn": "Due {date}",
   "overdueBy": "{days, plural, one {# day} other {# days}} overdue",
   "left": "{amount} left",
-  "cleared": "Paid",
   "partlyPaid": "Partly paid",
   "terms": "Payment terms (days)",
   "openingBalance": "Opening balance",
@@ -27,6 +26,5 @@
   "allocate": "Apply to",
   "allocateAuto": "Oldest dues first",
   "allocateManual": "Pick invoices",
-  "applied": "Applied {amount}",
-  "unapplied": "{amount} not yet applied"
+  "advance": "Advance from shops"
 }

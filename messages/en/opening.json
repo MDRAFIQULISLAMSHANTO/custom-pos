@@ -57,5 +57,7 @@
     "depot_due": "What you owed the depot. The depot enters this balance.",
     "shops_due": "The total all shops owed. Add old balances on each shop’s page.",
     "cash": "Cash in the old records, and what you count now."
-  }
+  },
+  "tickFirst": "Tick the box first.",
+  "split": "{owed} owed, less {advance} paid in advance"
 }

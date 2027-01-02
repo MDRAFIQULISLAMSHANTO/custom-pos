@@ -1,6 +1,6 @@
 {
   "title": "Stock",
-  "description": "Saleable, returned and damaged stock. Every number is the sum of its movements.",
+  "description": "What each place holds now.",
   "saleable": "Saleable",
   "returned": "Returned",
   "damaged": "Damaged",
@@ -25,7 +25,8 @@
     "incentive": "Incentive",
     "customer_return": "Customer return",
     "count_adjustment": "Count adjustment",
-    "purchase_void": "Purchase voided"
+    "purchase_void": "Purchase voided",
+    "invoice_cancel": "Invoice cancelled"
   },
   "byCompany": "Stock by company",
   "byCompanyHint": "Saleable stock at cost, company by company. Total {total}. Tap a company to see its products.",
@@ -38,5 +39,6 @@
   "searchPlaceholder": "Search by name or barcode",
   "bucketLabel": "Stock type",
   "movementLabel": "What happened",
-  "historyEmpty": "No movements yet."
+  "historyEmpty": "No movements yet.",
+  "unit": "Unit"
 }

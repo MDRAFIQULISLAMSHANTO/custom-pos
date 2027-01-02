@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { A4, A4Table } from "../../a4";
 import { AutoPrint } from "../../auto-print";
 
@@ -11,6 +11,7 @@ type Entry = { id: string; type: string; amount_paisa: number; method: string | 
 /** CU3: printable customer due statement. */
 export default async function CustomerStatement({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("print");
+  const { formatDateTime } = await getDates();
   const tcu = await getTranslations("customers");
   const tc = await getTranslations("common");
   const { id } = await params;

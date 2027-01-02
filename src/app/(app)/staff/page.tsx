@@ -4,7 +4,8 @@ import { db } from "@/lib/data";
 import { pick, searchTerm, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { FilterBar, SelectFilter } from "@/components/app/filters";
-import { UsersPanel, type UserRow } from "@/components/app/users-panel";
+import { UsersPanel } from "@/components/app/users-panel";
+import { withSignInNames } from "@/lib/sign-in-names";
 
 const ROLES = ["shop_admin", "staff"];
 
@@ -19,7 +20,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Search
   const q = searchTerm(sp).toLowerCase();
   const role = pick(sp, "role", ROLES);
   const status = pick(sp, "status", ["active", "inactive"]);
-  const users = ((data ?? []) as UserRow[]).filter((u) =>
+  const users = (await withSignInNames(data ?? [])).filter((u) =>
     (!q || u.display_name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q))
     && (!role || u.role === role)
     && (!status || u.is_active === (status === "active")));
@@ -32,7 +33,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Search
         <SelectFilter label={tc("status")} paramName="status" value={status} allLabel={tc("all")}
           options={[{ value: "active", label: ts("active") }, { value: "inactive", label: ts("inactive") }]} />
       </FilterBar>
-      <UsersPanel shopId={ctx.shop.id} shopCode={ctx.shop.code} users={users} roles={["shop_admin", "staff"]} />
+      <UsersPanel shopId={ctx.shop.id} shopName={ctx.shop.name} shopCode={ctx.shop.code} users={users} roles={["shop_admin", "staff"]} />
     </>
   );
 }

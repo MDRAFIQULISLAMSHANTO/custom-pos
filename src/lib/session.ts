@@ -80,7 +80,7 @@ export function isShutOut(status: AppContext["shop"]["status"]) {
 export async function requireRole(...roles: Role[]): Promise<AppContext> {
   const ctx = await getContext();
   if (ctx.role !== "depot_admin" && isShutOut(ctx.shop.status)) redirect("/locked");
-  if (roles.length && !roles.includes(ctx.role)) redirect("/");
+  if (roles.length && !roles.includes(ctx.role)) redirect("/not-allowed");
   return ctx;
 }
 

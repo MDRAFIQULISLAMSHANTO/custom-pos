@@ -1,7 +1,5 @@
 {
-  "receipt": "রসিদ",
   "bill": "বিল #{no}",
-  "cashier": "বিক্রি করেছেন {name}",
   "customer": "ক্রেতা: {name}",
   "walkIn": "নগদ ক্রেতা",
   "gift": "ফ্রি গিফট",
@@ -10,7 +8,7 @@
   "change": "ফেরত",
   "thanks": "ধন্যবাদ। আবার আসবেন!",
   "wholesale": "পাইকারি দাম",
-  "invoice": "চালান",
+  "invoice": "ইনভয়েস",
   "invoiceTo": "প্রাপক",
   "from": "প্রেরক",
   "signature": "গ্রহণকারীর স্বাক্ষর",

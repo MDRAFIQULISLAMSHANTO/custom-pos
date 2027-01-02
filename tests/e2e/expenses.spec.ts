@@ -7,12 +7,12 @@ test("a shop records an expense and sees it in the total", async ({ page }) => {
   await page.goto("/expenses");
   const category = `Transport ${unique().slice(-4)}`;
 
-  await page.getByRole("button", { name: "Add expense" }).click();
+  await page.getByRole("button", { name: "New expense" }).first().click();
   // The list behind the dialog has a Category filter of its own.
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Category").fill(category);
   await dialog.getByLabel("Amount").fill("350");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save expense" }).click();
   await expect(page.getByText("Expense saved")).toBeVisible();
 
   await page.reload();
@@ -26,5 +26,5 @@ test("staff cannot reach the expenses screen", async ({ page }) => {
   await loginStaff(page, "sonapur", "karim", "234567");
   await page.waitForURL(/\/sell$/);
   await page.goto("/expenses");
-  await expect(page).toHaveURL(/\/sell$/);
+  await expect(page).toHaveURL(/\/not-allowed$/);
 });

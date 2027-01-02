@@ -3,23 +3,24 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { docNote } from "@/lib/doc-no";
 import { toast } from "sonner";
-import { Plus, Pencil, Scale, Wallet, RefreshCw, CalendarClock, BookOpen, PauseCircle, Play } from "@/components/icons";
+import { Plus, Pencil, Scale, Wallet, BookOpen } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { formatBDT, tryTaka } from "@/lib/money";
-import { addDaysToDate, businessDate, daysBetween, formatDate, todayDhaka } from "@/lib/dates";
+import { addMonthsToDate, todayDhaka } from "@/lib/dates";
+import { useDates } from "@/hooks/use-dates";
 import type { Shop, ShopPaymentMethod, ShopType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
-import { ChoiceChip, ChoiceChips, Segmented, SegmentedItem } from "@/components/app/tabs";
+import { Segmented, SegmentedItem } from "@/components/app/tabs";
+import { DateInput } from "@/components/app/date-input";
+import { SaveButton } from "@/components/app/save-button";
+import { Sums } from "@/components/app/sums";
 import { MoneyInput } from "@/components/app/money-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -28,67 +29,90 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 /** How the opening button looks where it is placed: a dashboard keeps it quiet. */
 type Trigger = { variant?: "default" | "outline"; size?: "default" | "sm" };
 
+type NewShop = { type: Exclude<ShopType, "depot">; name: string; code: string; phone: string; address: string; plan: "monthly" | "yearly"; starts: string };
+
 export function NewShopButton({ variant, size }: Trigger = {}) {
   const t = useTranslations("shops");
   const tc = useTranslations("common");
   const router = useRouter();
   const { run } = useRpc();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ type: "own_business" as Exclude<ShopType, "depot">, name: "", code: "", phone: "", address: "", expires: "" });
-  const valid = form.name.trim() && /^[a-z0-9]{2,20}$/.test(form.code);
+  const [busy, setBusy] = useState(false);
+  const empty = (): NewShop => ({ type: "own_business", name: "", code: "", phone: "", address: "", plan: "monthly", starts: todayDhaka() });
+  const [form, setForm] = useState<NewShop>(empty);
+  const set = (change: Partial<NewShop>) => setForm((f) => ({ ...f, ...change }));
+  const own = form.type === "own_business";
+  const codeShort = form.code !== "" && !/^[a-z0-9]{2,20}$/.test(form.code);
+  const ready = Boolean(form.name.trim() && form.code && !codeShort && (!own || form.starts));
+
+  const save = async () => {
+    setBusy(true);
+    const ends = addMonthsToDate(form.starts, form.plan === "yearly" ? 12 : 1);
+    const { data } = await run<string>("create_shop", {
+      p_type: form.type, p_name: form.name, p_code: form.code, p_address: form.address || null, p_phone: form.phone || null,
+      p_expires_at: own ? new Date(`${ends}T00:00:00+06:00`).toISOString() : null,
+    }, { success: t("created"), refresh: false });
+    if (data) {
+      setOpen(false);
+      router.push(`/shops/${data}?tab=users`);
+    }
+    setBusy(false);
+  };
   return (
     <>
-      <Button variant={variant} size={size} onClick={() => setOpen(true)}><Plus /> {t("new")}</Button>
+      <Button variant={variant} size={size} onClick={() => { setForm(empty()); setOpen(true); }}><Plus /> {t("new")}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader><DialogTitle>{t("newTitle")}</DialogTitle></DialogHeader>
-          <form className="flex flex-col gap-4" onSubmit={async (e) => {
-            e.preventDefault();
-            const { data } = await run<string>("create_shop", {
-              p_type: form.type, p_name: form.name, p_code: form.code, p_address: form.address || null, p_phone: form.phone || null,
-              p_expires_at: form.type === "own_business" && form.expires ? new Date(`${form.expires}T00:00:00+06:00`).toISOString() : null,
-            }, { success: t("created"), refresh: false });
-            if (data) {
-              setOpen(false);
-              router.push(`/shops/${data}?tab=users`);
-            }
-          }}>
-            <Field>
-              <FieldLabel>{t("type")}</FieldLabel>
-              <Segmented type="single" value={form.type} onValueChange={(v) => v && setForm((f) => ({ ...f, type: v as typeof f.type }))}>
-                <SegmentedItem value="own_business">{tc("shopType.own_business")}</SegmentedItem>
-                <SegmentedItem value="partnership">{tc("shopType.partnership")}</SegmentedItem>
+          <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); if (ready && !busy) void save(); }}>
+            <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="s-name">{t("name")}</FieldLabel>
+                <Input id="s-name" value={form.name} onChange={(e) => set({ name: e.target.value })} required />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="s-code">{t("code")}</FieldLabel>
+                <Input id="s-code" value={form.code} autoCapitalize="none" autoComplete="off" maxLength={20} aria-invalid={codeShort || undefined}
+                  onChange={(e) => set({ code: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "") })} required />
+                {codeShort ? <p role="alert" className="text-sm text-danger-text">{t("codeShort")}</p> : <FieldDescription>{t("codeHint")}</FieldDescription>}
+              </Field>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="font-display text-sm font-medium">{t("workWith")}</span>
+              <Segmented type="single" value={form.type} onValueChange={(v) => v && set({ type: v as NewShop["type"] })} aria-label={t("type")} className="w-full">
+                <SegmentedItem value="own_business" className="flex-1">{tc("shopType.own_business")}</SegmentedItem>
+                <SegmentedItem value="partnership" className="flex-1">{tc("shopType.partnership")}</SegmentedItem>
               </Segmented>
-              <FieldDescription>{t("typeHint")}</FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="s-name">{t("name")}</FieldLabel>
-              <Input id="s-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="s-code">{t("code")}</FieldLabel>
-              <Input id="s-code" value={form.code} autoCapitalize="none" className="font-mono" onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "") }))} required />
-              <FieldDescription>{t("codeHint")}</FieldDescription>
-            </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
+              <p className="text-sm text-muted-foreground">{t("typeHint")}</p>
+            </div>
+            <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2">
+              {own && (
+                <>
+                  <Field>
+                    <FieldLabel htmlFor="s-plan">{t("subscription")}</FieldLabel>
+                    <NativeSelect id="s-plan" value={form.plan} onChange={(e) => set({ plan: e.target.value as NewShop["plan"] })}>
+                      <NativeSelectOption value="monthly">{t("plans.monthly")}</NativeSelectOption>
+                      <NativeSelectOption value="yearly">{t("plans.yearly")}</NativeSelectOption>
+                    </NativeSelect>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="s-starts">{t("startsOn")}</FieldLabel>
+                    <DateInput id="s-starts" value={form.starts} required onChange={(e) => set({ starts: e.target.value })} />
+                  </Field>
+                </>
+              )}
               <Field>
                 <FieldLabel htmlFor="s-phone">{t("phone")}</FieldLabel>
-                <Input id="s-phone" type="tel" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
+                <Input id="s-phone" type="tel" value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
               </Field>
-              {form.type === "own_business" && (
-                <Field>
-                  <FieldLabel htmlFor="s-exp">{t("expiresOn")}</FieldLabel>
-                  <Input id="s-exp" type="date" value={form.expires} min={todayDhaka()} onChange={(e) => setForm((f) => ({ ...f, expires: e.target.value }))} />
-                </Field>
-              )}
+              <Field>
+                <FieldLabel htmlFor="s-address">{t("address")}</FieldLabel>
+                <Input id="s-address" value={form.address} onChange={(e) => set({ address: e.target.value })} />
+              </Field>
             </div>
-            <Field>
-              <FieldLabel htmlFor="s-address">{t("address")}</FieldLabel>
-              <Input id="s-address" value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))} />
-            </Field>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-              <Button type="submit" disabled={!valid}>{tc("save")}</Button>
+              <SaveButton type="submit" ready={ready} disabled={busy}>{busy ? tc("saving") : t("saveShop")}</SaveButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -111,7 +135,7 @@ export function EditShopButton({ shop }: { shop: Shop }) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>{t("edit")}</DialogTitle></DialogHeader>
           <div className="flex flex-col gap-4">
-            <Field><FieldLabel htmlFor="e-name">{t("name")}</FieldLabel><Input id="e-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></Field>
+            <Field><FieldLabel htmlFor="e-name">{t("name")}</FieldLabel><Input id="e-name" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} /></Field>
             <Field><FieldLabel htmlFor="e-phone">{t("phone")}</FieldLabel><Input id="e-phone" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} /></Field>
             <Field><FieldLabel htmlFor="e-address">{t("address")}</FieldLabel><Input id="e-address" value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))} /></Field>
             {shop.type !== "depot" && (
@@ -125,10 +149,10 @@ export function EditShopButton({ shop }: { shop: Shop }) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button disabled={!form.name.trim()} onClick={async () => {
+            <SaveButton ready={Boolean(form.name.trim())} onClick={async () => {
               const { error } = await run("update_shop", { p_shop_id: shop.id, p_name: form.name, p_address: form.address || null, p_phone: form.phone || null, p_is_active: form.active }, { success: t("updated") });
               if (!error) setOpen(false);
-            }}>{tc("save")}</Button>
+            }}>{tc("save")}</SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -141,12 +165,14 @@ const METHODS: ShopPaymentMethod[] = ["cash", "bkash", "nagad", "rocket", "bank"
 /** PY1: depot records a payment from a shop. */
 type OpenCharge = { id: string; due_date: string; note: string | null; outstanding_paisa: number; days_overdue: number };
 
-export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Trigger) {
+export function RecordPaymentButton({ shop, due, variant, size }: { shop: Pick<Shop, "id" | "name">; due: number } & Trigger) {
   const t = useTranslations("ledger");
+  const { formatDate } = useDates();
   const td = useTranslations("dues");
   const tc = useTranslations("common");
   const { run } = useRpc();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [method, setMethod] = useState<ShopPaymentMethod>("cash");
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
@@ -181,24 +207,45 @@ export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Tr
     return items;
   }
 
+  /** What is owed, or what is paid ahead once a payment passes it. */
+  const balanceLine = (v: number, label: string) => (v < 0 ? { label: tc("advance"), value: formatBDT(-v) } : { label, value: formatBDT(v) });
+
   return (
     <>
       <Button variant={variant} size={size} onClick={() => setOpen(true)}><Wallet /> {t("recordPayment")}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>{t("paymentTitle", { shop: shop.name })}</DialogTitle></DialogHeader>
-          <div className="flex flex-col gap-4">
+          <DialogHeader>
+            <DialogTitle>{t("paymentTitle")}</DialogTitle>
+            <DialogDescription>{shop.name}</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-5">
+            <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="pay-amount">{t("amountReceived")}</FieldLabel>
+                <MoneyInput id="pay-amount" value={amount} required onChange={(e) => setAmount(e.target.value)} aria-invalid={(amount !== "" && !(paisa && paisa > 0)) || undefined} autoFocus />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="pay-method">{t("receivedIn")}</FieldLabel>
+                <NativeSelect id="pay-method" value={method} onChange={(e) => setMethod(e.target.value as ShopPaymentMethod)}>
+                  {METHODS.map((m) => <NativeSelectOption key={m} value={m}>{tc(`paymentMethod.${m}`)}</NativeSelectOption>)}
+                </NativeSelect>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="pay-date">{tc("date")}</FieldLabel>
+                <DateInput id="pay-date" value={date} required max={todayDhaka()} onChange={(e) => setDate(e.target.value)} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="pay-ref">{tc("reference")}</FieldLabel>
+                <Input id="pay-ref" value={reference} onChange={(e) => setReference(e.target.value)} autoComplete="off" />
+              </Field>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Sums items={[balanceLine(due, t("owesNow")), { ...balanceLine(due - (paisa ?? 0), t("leftAfter")), strong: true }]} />
+              {(paisa ?? 0) > Math.max(0, due) && <p role="status" className="text-sm text-warning-text">{t("advanceHint")}</p>}
+            </div>
             <Field>
-              <FieldLabel>{tc("method")}</FieldLabel>
-              <ChoiceChips type="single" value={method} onValueChange={(v) => v && setMethod(v as ShopPaymentMethod)}>
-                {METHODS.map((m) => <ChoiceChip key={m} value={m}>{tc(`paymentMethod.${m}`)}</ChoiceChip>)}
-              </ChoiceChips>
-            </Field>
-            <Field><FieldLabel htmlFor="pay-amount">{tc("amount")}</FieldLabel><MoneyInput id="pay-amount" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus /></Field>
-            <Field><FieldLabel htmlFor="pay-ref">{tc("reference")}</FieldLabel><Input id="pay-ref" value={reference} onChange={(e) => setReference(e.target.value)} className="font-mono" /></Field>
-            <Field><FieldLabel htmlFor="pay-date">{t("receivedAt")}</FieldLabel><Input id="pay-date" type="date" value={date} max={todayDhaka()} onChange={(e) => setDate(e.target.value)} className="w-44" /></Field>
-            <Field>
-              <FieldLabel>{td("allocate")}</FieldLabel>
+              <FieldLabel className="font-display text-sm font-medium">{td("allocate")}</FieldLabel>
               <Segmented type="single" value={manual ? "manual" : "auto"}
                 onValueChange={(v) => { if (v === "manual") void loadCharges(); else if (v) setManual(false); }}>
                 <SegmentedItem value="auto">{td("allocateAuto")}</SegmentedItem>
@@ -213,7 +260,7 @@ export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Tr
                       <Checkbox id={`alloc-${c.id}`} checked={!!picked[c.id]}
                         onCheckedChange={(v) => setPicked((p) => ({ ...p, [c.id]: v === true }))} />
                       <label htmlFor={`alloc-${c.id}`} className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-sm wrap-break-word">{c.note ?? t("type.invoice")}</span>
+                        <span className="text-sm wrap-break-word">{c.note ? docNote(c.note) : t("type.invoice")}</span>
                         <span className="text-xs text-muted-foreground">
                           {Number(c.days_overdue) > 0
                             ? td("overdueBy", { days: Number(c.days_overdue) })
@@ -226,10 +273,12 @@ export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Tr
                 </ul>
               )}
             </Field>
+            <p className="text-sm text-muted-foreground">{t("paymentNote")}</p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button disabled={!paisa || paisa <= 0} onClick={async () => {
+            <SaveButton ready={Boolean(paisa && paisa > 0 && date)} disabled={busy} onClick={async () => {
+              setBusy(true);
               const receivedAt = date === todayDhaka() ? null : new Date(`${date}T12:00:00+06:00`).toISOString();
               const { data } = await run<{ id: string; due_paisa: number }>("record_shop_payment", {
                 p_shop_id: shop.id, p_method: method, p_amount_paisa: paisa, p_reference: reference || null, p_received_at: receivedAt, p_note: null,
@@ -247,7 +296,8 @@ export function RecordPaymentButton({ shop, variant, size }: { shop: Shop } & Tr
                 setCharges(null);
                 toast.success(t("paymentSaved", { amount: formatBDT(data.due_paisa) }));
               }
-            }}>{tc("save")}</Button>
+              setBusy(false);
+            }}>{busy ? tc("saving") : t("recordPayment")}</SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -275,18 +325,18 @@ export function OpeningBalanceButton({ shop }: { shop: Shop }) {
             <DialogDescription>{t("openingBody")}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
-            <Field><FieldLabel htmlFor="ob-amount">{tc("amount")}</FieldLabel><MoneyInput id="ob-amount" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus /></Field>
-            <Field><FieldLabel htmlFor="ob-date">{t("asOf")}</FieldLabel><Input id="ob-date" type="date" value={asOf} max={todayDhaka()} onChange={(e) => setAsOf(e.target.value)} className="w-44" /></Field>
+            <Field><FieldLabel htmlFor="ob-amount">{tc("amount")}</FieldLabel><MoneyInput id="ob-amount" required value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus /></Field>
+            <Field><FieldLabel htmlFor="ob-date">{t("asOf")}</FieldLabel><DateInput id="ob-date" required value={asOf} max={todayDhaka()} onChange={(e) => setAsOf(e.target.value)} /></Field>
             <Field><FieldLabel htmlFor="ob-note">{tc("note")}</FieldLabel><Input id="ob-note" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button disabled={!paisa || paisa <= 0} onClick={async () => {
+            <SaveButton ready={Boolean(paisa && paisa > 0 && asOf)} onClick={async () => {
               const { error } = await run("record_opening_balance", {
                 p_shop_id: shop.id, p_amount_paisa: paisa, p_as_of: asOf, p_note: note || null,
               }, { success: t("openingSaved") });
               if (!error) { setOpen(false); setAmount(""); setNote(""); }
-            }}>{tc("save")}</Button>
+            }}>{tc("save")}</SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -312,15 +362,15 @@ export function AdjustmentButton({ shop }: { shop: Shop }) {
             <DialogDescription>{t("adjustHint")}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4">
-            <Field><FieldLabel htmlFor="adj-amount">{tc("amount")}</FieldLabel><MoneyInput id="adj-amount" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="-500" /></Field>
-            <Field><FieldLabel htmlFor="adj-note">{t("reason")}</FieldLabel><Input id="adj-note" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+            <Field><FieldLabel htmlFor="adj-amount">{tc("amount")}</FieldLabel><MoneyInput id="adj-amount" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="-500" /></Field>
+            <Field><FieldLabel htmlFor="adj-note">{t("reason")}</FieldLabel><Input id="adj-note" required value={note} onChange={(e) => setNote(e.target.value)} /></Field>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button disabled={!paisa || !note.trim()} onClick={async () => {
+            <SaveButton ready={Boolean(paisa && note.trim())} onClick={async () => {
               const { error } = await run("record_ledger_adjustment", { p_shop_id: shop.id, p_amount_paisa: paisa, p_note: note }, { success: t("adjustSaved") });
               if (!error) { setOpen(false); setAmount(""); setNote(""); }
-            }}>{tc("save")}</Button>
+            }}>{tc("save")}</SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -328,166 +378,6 @@ export function AdjustmentButton({ shop }: { shop: Shop }) {
   );
 }
 
-
-/**
- * Pausing a shop used to be the bare "Active" switch in the edit dialog: one
- * tap, no confirmation, every user of that shop signed out mid-shift, and the
- * shop then told "your subscription expired", which was not what had happened.
- *
- * It is its own control now, in the subscription tab where the subscription
- * lives, and the confirmation says what is true now and what will be true
- * after — the only form of confirmation that actually prevents the mistake,
- * because "are you sure?" never told anyone what they were sure about.
- */
-export function PauseSubscription({ shop, pausedSince }: { shop: Shop; pausedSince: string | null }) {
-  const t = useTranslations("shops");
-  const tc = useTranslations("common");
-  const { run } = useRpc();
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const credited = pausedSince ? Math.max(0, daysBetween(businessDate(new Date(pausedSince)), todayDhaka())) : 0;
-  const newExpiry = shop.expires_at ? addDaysToDate(businessDate(new Date(shop.expires_at)), credited) : null;
-
-  if (pausedSince) {
-    return (
-      <div className="flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning-soft p-4">
-        <div className="flex items-start gap-2.5">
-          <PauseCircle className="mt-0.5 size-4 shrink-0 text-warning-text" aria-hidden />
-          <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-[13px] leading-5 font-semibold text-warning-text">
-              {t("pausedSince", { date: formatDate(pausedSince) })}
-            </span>
-            <span className="text-[13px] leading-5 text-warning-text/90">
-              {t("pausedCredit", { days: credited })}
-            </span>
-          </div>
-        </div>
-        <AlertDialog open={open} onOpenChange={setOpen}>
-          <AlertDialogTrigger asChild>
-            <Button variant="outline" size="sm" className="self-start"><Play /> {t("resume")}</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("resumeTitle", { shop: shop.name })}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {newExpiry
-                  ? t("resumeBody", { days: credited, date: formatDate(newExpiry) })
-                  : t("resumeBodyNoExpiry", { days: credited })}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={async () => {
-                  const { data } = await run<{ days_credited: number; expires_at: string | null }>(
-                    "resume_subscription",
-                    { p_shop_id: shop.id },
-                  );
-                  if (data) {
-                    setOpen(false);
-                    toast.success(
-                      data.expires_at
-                        ? t("resumed", { days: data.days_credited, date: formatDate(data.expires_at) })
-                        : t("resumedNoExpiry", { days: data.days_credited }),
-                    );
-                  }
-                }}
-              >
-                {t("resume")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-2 border-t pt-4">
-      <span className="text-card-title">{t("pauseTitle")}</span>
-      <p className="text-[13px] leading-5 text-muted-foreground">{t("pauseBody")}</p>
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger asChild>
-          <Button variant="outline" size="sm" className="mt-1 self-start"><PauseCircle /> {t("pause")}</Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("pauseConfirmTitle", { shop: shop.name })}</AlertDialogTitle>
-            <AlertDialogDescription>{t("pauseConfirmBody")}</AlertDialogDescription>
-          </AlertDialogHeader>
-          {/* What is true now, and what will be true after. */}
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border bg-surface p-3 text-[13px]">
-            <dt className="meta-label col-span-1">{t("pauseNow")}</dt>
-            <dt className="meta-label col-span-1">{t("pauseAfter")}</dt>
-            <dd className="text-muted-foreground">{t("pauseNowAccess")}</dd>
-            <dd className="font-medium text-warning-text">{t("pauseAfterAccess")}</dd>
-            <dd className="text-muted-foreground">
-              {shop.expires_at ? t("pauseNowExpiry", { date: formatDate(shop.expires_at) }) : t("pauseNowNoExpiry")}
-            </dd>
-            <dd className="font-medium">{t("pauseAfterExpiry")}</dd>
-          </dl>
-          <Field>
-            <FieldLabel htmlFor="pause-reason">{t("pauseReason")}</FieldLabel>
-            <Input id="pause-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
-            <FieldDescription>{t("pauseReasonHint")}</FieldDescription>
-          </Field>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={async () => {
-                const { error } = await run(
-                  "pause_subscription",
-                  { p_shop_id: shop.id, p_reason: reason.trim() || null },
-                  { success: t("paused") },
-                );
-                if (!error) {
-                  setOpen(false);
-                  setReason("");
-                }
-              }}
-            >
-              {t("pause")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
-  );
-}
-
-/** AC2: renew an own-business subscription; the plan price is entered by hand (D3). */
-export function RenewForm({ shop }: { shop: Shop }) {
-  const t = useTranslations("shops");
-  const { run } = useRpc();
-  const [plan, setPlan] = useState<"monthly" | "yearly">("monthly");
-  const [amount, setAmount] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const paisa = tryTaka(amount);
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Segmented type="single" value={plan} onValueChange={(v) => v && setPlan(v as typeof plan)} aria-label={t("plan")}>
-          <SegmentedItem value="monthly">{t("plans.monthly")}</SegmentedItem>
-          <SegmentedItem value="yearly">{t("plans.yearly")}</SegmentedItem>
-        </Segmented>
-        <Field><FieldLabel htmlFor="renew-amount">{t("renewAmount")}</FieldLabel><MoneyInput id="renew-amount" value={amount} onChange={(e) => setAmount(e.target.value)} className="max-w-48" /></Field>
-        <Button className="self-start" disabled={paisa === null || paisa < 0} onClick={async () => {
-          const { data } = await run<{ expires_at: string }>("renew_subscription", { p_shop_id: shop.id, p_plan: plan, p_amount_paisa: paisa, p_note: null });
-          if (data) {
-            setAmount("");
-            toast.success(t("renewed", { date: formatDate(data.expires_at) }));
-          }
-        }}><RefreshCw /> {t("renew")}</Button>
-      </div>
-      <div className="flex flex-wrap items-end gap-3 border-t pt-4">
-        <Field className="w-auto"><FieldLabel htmlFor="set-exp">{t("setExpiry")}</FieldLabel><Input id="set-exp" type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="w-44" /></Field>
-        <Button variant="outline" disabled={!expiry} onClick={() => run("set_shop_expiry", { p_shop_id: shop.id, p_expires_on: expiry }, { success: t("setExpiryDone") })}>
-          <CalendarClock /> {t("setExpiry")}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 type RuleDef = { key: string; kind: "number" | "choice"; options?: string[] };
 

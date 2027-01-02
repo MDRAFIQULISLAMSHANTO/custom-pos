@@ -26,7 +26,7 @@ test("the dues ageing report buckets every shop's balance and offers a tap-to-ca
 // G6: the paper khata carries over, aged from the date it is really as of.
 test("an opening balance carries over from the paper khata and ages from its own date", async ({ page }) => {
   await signIn(page, "depot");
-  await page.goto(`/shops/${KABIRHAT}`);
+  await page.goto(`/shops/${KABIRHAT}?tab=ledger`);
 
   await page.getByRole("button", { name: "Opening balance" }).click();
   await expect(page.getByText("The balance from the paper khata")).toBeVisible();
@@ -49,7 +49,7 @@ test("an opening balance carries over from the paper khata and ages from its own
 // G2: a payment can be aimed at named charges rather than swallowing the oldest.
 test("a payment can be applied to the invoices the shop names", async ({ page }) => {
   await signIn(page, "depot");
-  await page.goto(`/shops/${KABIRHAT}`);
+  await page.goto(`/shops/${KABIRHAT}?tab=ledger`);
 
   // This test raises its own charge, dated before anything else on the books,
   // so it does not depend on what earlier runs left outstanding.
@@ -70,12 +70,12 @@ test("a payment can be applied to the invoices the shop names", async ({ page })
   const charge = page.locator("li").filter({ hasText: note }).getByRole("checkbox");
   await expect(charge).toBeVisible();
   await charge.check();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByText(/Payment saved\. Due now ৳/)).toBeVisible();
 
   // ৳300 of its ৳1,000 is cleared, and the rest still stands against that charge.
   await page.goto(`/shops/${KABIRHAT}?tab=ledger`);
   const row = page.locator("li, tr").filter({ hasText: note }).filter({ visible: true }).first();
   await expect(row).toContainText("Partly paid");
-  await expect(row).toContainText("৳700.00");
+  await expect(row).toContainText("৳700");
 });

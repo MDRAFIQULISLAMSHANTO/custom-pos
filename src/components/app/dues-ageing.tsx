@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Phone } from "@/components/icons";
 import { getTranslations } from "next-intl/server";
+import type { RawParams } from "@/lib/list-view";
 import { formatBDT } from "@/lib/money";
 import { Breakdown } from "./breakdown";
 import { DataList } from "./data-list";
@@ -26,7 +27,12 @@ const n = (v: unknown) => Number(v ?? 0);
  * G1/G13: who owes what, by age, largest first -- and a tap-to-call link,
  * because collection happens on the phone.
  */
-export async function DuesAgeing({ rows }: { rows: AgeingRow[] }) {
+export async function DuesAgeing({ rows, advance = 0, sp }: {
+  rows: AgeingRow[];
+  /** What shops have paid ahead. It is not taken off what the others owe. */
+  advance?: number;
+  sp?: RawParams;
+}) {
   const t = await getTranslations("dues");
   const tc = await getTranslations("common");
   const total = (k: keyof AgeingRow) => rows.reduce((a, r) => a + n(r[k]), 0);
@@ -60,10 +66,12 @@ export async function DuesAgeing({ rows }: { rows: AgeingRow[] }) {
           // Age is the whole point of the table, so only the old money is red.
           tone: b.tone && b.amount > 0 ? b.tone : undefined,
         }))}
+        footer={advance > 0 ? <><span>{t("advance")}</span><span className="money font-semibold">{formatBDT(advance)}</span></> : undefined}
         chip={overSixty > 0 ? { label: t("overSixty", { amount: formatBDT(overSixty) }), tone: "danger" } : undefined}
       />
 
       <DataList
+        sp={sp}
         rows={rows}
         rowKey={(r) => r.shop_id}
         href={(r) => `/shops/${r.shop_id}?tab=ledger`}
@@ -81,20 +89,22 @@ export async function DuesAgeing({ rows }: { rows: AgeingRow[] }) {
             // for -- off the right edge.
             key: "shop",
             header: tc("shop"),
+            sort: (r) => r.shop_name,
             cell: (r) => r.shop_name,
             below: (r) => r.shop_phone && <span className="flex pb-1.5"><CallLink phone={r.shop_phone} label={t("call", { name: r.shop_name })} /></span>,
           },
-          { key: "nd", header: t("notDue"), align: "right", cell: (r) => <Money paisa={n(r.not_due_paisa)} /> },
-          { key: "a", header: t("d1_30"), align: "right", cell: (r) => <Money paisa={n(r.d1_30_paisa)} /> },
-          { key: "b", header: t("d31_60"), align: "right", cell: (r) => <Money paisa={n(r.d31_60_paisa)} /> },
-          { key: "c", header: t("d61_90"), align: "right", cell: (r) => <Money paisa={n(r.d61_90_paisa)} /> },
+          { key: "nd", header: t("notDue"), align: "right", sort: (r) => n(r.not_due_paisa), cell: (r) => <Money paisa={n(r.not_due_paisa)} /> },
+          { key: "a", header: t("d1_30"), align: "right", sort: (r) => n(r.d1_30_paisa), cell: (r) => <Money paisa={n(r.d1_30_paisa)} /> },
+          { key: "b", header: t("d31_60"), align: "right", sort: (r) => n(r.d31_60_paisa), cell: (r) => <Money paisa={n(r.d31_60_paisa)} /> },
+          { key: "c", header: t("d61_90"), align: "right", sort: (r) => n(r.d61_90_paisa), cell: (r) => <Money paisa={n(r.d61_90_paisa)} /> },
           {
             key: "d",
             header: t("over_90"),
             align: "right",
+            sort: (r) => n(r.over_90_paisa),
             cell: (r) => <Money paisa={n(r.over_90_paisa)} className={n(r.over_90_paisa) > 0 ? "text-danger-text" : undefined} />,
           },
-          { key: "t", header: t("outstanding"), align: "right", cell: (r) => <Money paisa={n(r.outstanding_paisa)} className="font-semibold" /> },
+          { key: "t", header: t("outstanding"), align: "right", sort: (r) => n(r.outstanding_paisa), cell: (r) => <Money paisa={n(r.outstanding_paisa)} className="font-semibold" /> },
         ]}
       />
     </div>

@@ -22,7 +22,7 @@ describe("Phase 10: reports, monitoring, stock counts", () => {
     });
     const staff = await ok<{ user_id: string }[]>(s.admin.rpc("stock_count_staff", { p_count_id: count }));
     expect(Array.isArray(staff)).toBe(true);
-    await ok(s.admin.rpc("decide_stock_count", { p_count_id: count, p_approve: true, p_note: null }));
+    await ok(s.admin.rpc("decide_stock_count", { p_count_id: count, p_approve: true, p_note: "Counted again, same number" }));
     expect(await qty(s.shopId, p)).toBe(12);
   });
 

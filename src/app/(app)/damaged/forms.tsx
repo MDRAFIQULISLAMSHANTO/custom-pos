@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useRpc } from "@/hooks/use-rpc";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SaveButton } from "@/components/app/save-button";
 import { ItemsEditor, linesValid, type EditorLine } from "@/components/app/items-editor";
 
 export function MarkDamagedForm({ shopId, owners }: { shopId: string; owners: string[] }) {
@@ -23,7 +23,7 @@ export function MarkDamagedForm({ shopId, owners }: { shopId: string; owners: st
       <ItemsEditor key={shopId} lines={lines} onChange={setLines} owners={owners} stockShopId={shopId} limitToStock addLabel={tc("product")} />
       <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={tc("notePlaceholder")} aria-label={tc("note")} />
       <div className="flex justify-end">
-        <Button disabled={!valid || busy} onClick={async () => {
+        <SaveButton ready={valid} reason={lines.length ? t("checkUnits") : t("addFirst")} disabled={busy} onClick={async () => {
           setBusy(true);
           let failed = false;
           for (const l of lines) {
@@ -37,7 +37,7 @@ export function MarkDamagedForm({ shopId, owners }: { shopId: string; owners: st
             setNote("");
           }
           router.refresh();
-        }}>{busy ? tc("saving") : t("mark")}</Button>
+        }}>{busy ? tc("saving") : t("mark")}</SaveButton>
       </div>
     </div>
   );
@@ -56,7 +56,7 @@ export function CompanyReturnForm({ depotId }: { depotId: string }) {
       <Input value={supplier} onChange={(e) => setSupplier(e.target.value)} placeholder={t("supplier")} aria-label={t("supplier")} className="max-w-sm" />
       <ItemsEditor lines={lines} onChange={setLines} owners={[depotId]} stockShopId={depotId} bucket="damaged" limitToStock addLabel={tc("product")} />
       <div className="flex justify-end">
-        <Button disabled={!valid || busy} onClick={async () => {
+        <SaveButton ready={valid} reason={lines.length ? t("checkUnits") : t("addFirst")} disabled={busy} onClick={async () => {
           setBusy(true);
           const { data } = await run<{ return_no: number }>("create_company_return", {
             p_supplier_name: supplier,
@@ -68,7 +68,7 @@ export function CompanyReturnForm({ depotId }: { depotId: string }) {
             toast.success(t("sentToCompany", { no: data.return_no }));
             setLines([]);
           }
-        }}>{busy ? tc("saving") : t("send")}</Button>
+        }}>{busy ? tc("saving") : t("send")}</SaveButton>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_PASSWORD, loginAdmin, loginStaff, noHorizontalScroll, openDialog, shown, signIn } from "./helpers";
+import { ADMIN_PASSWORD, expectNotReady, loginAdmin, loginStaff, noHorizontalScroll, openDialog, shown, signIn } from "./helpers";
 import { newShop } from "./new-shop";
 
 /** Opens one checklist line and enters the old figure, `by` away from what Faiyaz has. */
@@ -10,7 +10,7 @@ async function compare(page: Page, item: string, by = 0, reason?: string) {
   const text = await dialog.getByText("In Faiyaz").locator("xpath=following-sibling::span").innerText();
   await old.fill(String(Number(text.replace(/[^\d.]/g, "")) + by));
   if (reason) {
-    await expect(dialog.getByRole("button", { name: "Save check" })).toBeDisabled();
+    await expectNotReady(page, dialog.getByRole("button", { name: "Save check" }));
     await page.getByLabel("Why is it different?").fill(reason);
   }
   await dialog.getByRole("button", { name: "Save check" }).click();
@@ -28,7 +28,6 @@ test("a new shop signs off its figures, then sells in a counted shift", async ({
   await expect(page.getByText("The counter is not open yet")).toBeVisible();
   await page.getByRole("link", { name: "Opening checklist" }).last().click();
   await page.waitForURL(/\/opening$/);
-  await expect(page.getByRole("button", { name: "Sign off" })).toBeDisabled();
   await noHorizontalScroll(page);
 
   await compare(page, "Products in stock");
@@ -64,7 +63,7 @@ test("a new shop signs off its figures, then sells in a counted shift", async ({
   await page.waitForLoadState("networkidle");
   await scan.fill(shop.barcode);
   await scan.press("Enter");
-  await page.getByRole("button", { name: /Charge ৳100\.00/ }).first().click();
+  await page.getByRole("button", { name: /Charge ৳100$/ }).first().click();
   await page.getByLabel("Cash received").fill("100");
   await page.getByRole("button", { name: "Complete sale" }).click();
   await expect(page.getByText(/Bill #\d+ saved/)).toBeVisible();
@@ -82,8 +81,8 @@ test("a new shop signs off its figures, then sells in a counted shift", async ({
   await loginAdmin(page, shop.adminEmail, ADMIN_PASSWORD);
   await page.waitForURL(/\/dashboard$/);
   await page.goto("/cash?tab=report");
-  await expect(shown(page, "৳600.00")).toBeVisible();
-  await expect(shown(page, /[-−]৳10\.00/)).toBeVisible();
+  await expect(shown(page, "৳600")).toBeVisible();
+  await expect(shown(page, /[-−]৳10/)).toBeVisible();
   await noHorizontalScroll(page);
 
   // The depot closes the piece that never arrived; what the shop owes stays.
@@ -92,7 +91,7 @@ test("a new shop signs off its figures, then sells in a counted shift", async ({
   await page.waitForLoadState("networkidle");
   await openDialog(page, "Settle", page.getByLabel("What happened to the missing pieces?"));
   await page.getByLabel("What happened to the missing pieces?").selectOption({ label: "Lost" });
-  await expect(page.getByRole("button", { name: "Close as lost" })).toBeDisabled();
+  await expectNotReady(page, page.getByRole("button", { name: "Close as lost" }));
   await page.getByLabel("Reason").selectOption({ label: "Lost on the way" });
   await page.getByRole("button", { name: "Close as lost" }).click();
   await expect(shown(page, "Written off")).toBeVisible();

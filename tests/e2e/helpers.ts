@@ -51,7 +51,7 @@ async function remember(page: Page, id: string) {
 }
 
 async function staffForm(page: Page, shopCode: string, username: string, pin: string) {
-  await page.goto("/login");
+  await page.goto("/login?as=staff");
   await page.getByLabel("Shop code").fill(shopCode);
   await page.getByLabel("Username").fill(username);
   await page.locator("#pin").click();
@@ -86,8 +86,8 @@ export async function loginAdmin(page: Page, email: string, password: string) {
 }
 
 async function adminForm(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByRole("tab", { name: "Admin" }).click();
+  // The form opens on the tab used last, so ask for this one.
+  await page.goto("/login?as=admin");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -150,7 +150,6 @@ export async function signIn(page: Page, who: keyof typeof SHOP_ADMIN) {
   await page.waitForLoadState("networkidle");
 }
 
-/** Adds a product to an items editor through the picker dialog. */
 /**
  * A button clicked before React has attached its handler swallows the click,
  * and Playwright cannot see hydration — all it sees is an enabled button. Under
@@ -171,12 +170,17 @@ export async function openDialog(page: Page, button: string, field: Locator) {
   }).toPass({ timeout: 20_000 });
 }
 
+/** Adds a product to an items editor by typing its name. */
 export async function addItem(page: Page, productName: string, qty?: number) {
-  // cmdk renders its input as a combobox whose only name is the placeholder.
-  const search = page.getByPlaceholder("Search…");
-  await openDialog(page, "Add product", search);
-  await search.fill(productName);
-  await page.getByRole("option").filter({ hasText: productName }).first().click();
+  // Typing before React has attached is lost, so type again until the match is listed.
+  const search = page.getByRole("combobox", { name: /^Add (a )?product/ });
+  const option = page.getByRole("option").filter({ hasText: productName }).first();
+  await expect(async () => {
+    await search.fill("");
+    await search.fill(productName);
+    await expect(option).toBeVisible({ timeout: 4_000 });
+  }).toPass({ timeout: 20_000 });
+  await option.click();
   if (qty !== undefined) {
     await page.getByRole("textbox", { name: "Quantity" }).last().fill(String(qty));
   }
@@ -194,4 +198,10 @@ export function unique(prefix = ""): string {
  */
 export function shown(page: Page, text: string | RegExp) {
   return page.getByText(text).filter({ visible: true }).first();
+}
+
+/** Presses a save button on a form that is not ready: it says so and saves nothing. */
+export async function expectNotReady(page: Page, button: Locator) {
+  await button.click();
+  await expect(page.locator("[data-attempted]").first()).toBeAttached();
 }

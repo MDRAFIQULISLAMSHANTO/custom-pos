@@ -4,7 +4,7 @@ import { Printer } from "@/components/icons";
 import Link from "next/link";
 import { requireRole } from "@/lib/session";
 import { db, getProfilesMap, getRule } from "@/lib/data";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { formatBDT } from "@/lib/money";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
@@ -22,6 +22,7 @@ type Ret = { id: string; return_no: number; status: string; refund_total_paisa: 
 export default async function SalePage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireRole("shop_admin", "staff");
   const t = await getTranslations("sales");
+  const { formatDateTime } = await getDates();
   const tc = await getTranslations("common");
   const { id } = await params;
   const supabase = await db();

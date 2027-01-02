@@ -85,25 +85,7 @@ export default async function StockPage({ searchParams }: { searchParams: Search
 
   return (
     <>
-      <PageHeader title={t("title")} description={`${shop?.name ?? ctx.shop.name} · ${t("description")}`} actions={<PrintExportMenu filename={`stock-${shop?.code ?? ctx.shop.code}-${todayDhaka()}.csv`} rows={csv} />} />
-      {companies.length > 0 && !filtered && (
-        <RankBars
-          id="stock-by-company"
-          title={t("byCompany")}
-          description={t("byCompanyHint", { total: formatBDT(byCompany.reduce((a, c) => a + Number(c.value_paisa), 0)) })}
-          empty={t("empty")}
-          limit={20}
-          className="mb-4"
-          rows={byCompany.map((c) => ({
-            key: c.company_id ?? "none",
-            label: c.company_name ?? t("noCompany"),
-            sub: `${t("productCount", { count: Number(c.products) })} · ${tc("pieces", { count: Number(c.saleable_qty) })}`,
-            value: Number(c.value_paisa),
-            amount: formatBDT(Number(c.value_paisa)),
-            href: companyHref(c.company_id),
-          }))}
-        />
-      )}
+      <PageHeader title={t("title")} description={t("description")} actions={<PrintExportMenu filename={`stock-${shop?.code ?? ctx.shop.code}-${todayDhaka()}.csv`} rows={csv} />} />
       <FilterBar
         search={t("searchPlaceholder")}
         pinned={ctx.role === "depot_admin" ? <ShopFilter shops={shops} value={shopId} allowAll={false} /> : undefined}
@@ -122,6 +104,8 @@ export default async function StockPage({ searchParams }: { searchParams: Search
           options={[{ value: "low", label: t("lowOnly") }, { value: "out", label: ts("out") }]} />
       </FilterBar>
       <DataList
+        sp={sp}
+        printAll
         rows={rows}
         rowKey={(r) => r.p.id}
         href={(r) => `/stock/${r.p.id}?shop=${shopId}`}
@@ -134,15 +118,34 @@ export default async function StockPage({ searchParams }: { searchParams: Search
           rightSub: <Money paisa={r.value} />,
         })}
         columns={[
-          { key: "name", header: tc("product"), cell: (r) => r.p.name },
-          { key: "category", header: tc("category"), cell: (r) => <span className="text-xs">{(r.p.category_id && categoryName.get(r.p.category_id)) || "—"}</span> },
-          { key: "saleable", header: t("saleable"), align: "right", cell: (r) => r.saleable },
-          { key: "returned", header: t("returned"), align: "right", cell: (r) => r.returned },
-          { key: "damaged", header: t("damaged"), align: "right", cell: (r) => r.damaged },
-          { key: "value", header: t("value"), align: "right", cell: (r) => <Money paisa={r.value} /> },
-          { key: "status", header: tc("status"), cell: (r) => (r.status ? <StatusBadge status={r.status} /> : null) },
+          { key: "name", header: tc("product"), sort: (r) => r.p.name, cell: (r) => r.p.name, below: (r) => r.p.barcode && <span className="block font-mono text-xs text-muted-foreground">{r.p.barcode}</span> },
+          { key: "category", header: tc("category"), sort: (r) => r.p.category_id && categoryName.get(r.p.category_id), cell: (r) => (r.p.category_id && categoryName.get(r.p.category_id)) || "—", className: "hidden xl:table-cell print:table-cell" },
+          { key: "unit", header: t("unit"), sort: (r) => r.p.unit, cell: (r) => r.p.unit },
+          { key: "saleable", header: t("saleable"), align: "right", sort: (r) => r.saleable, cell: (r) => r.saleable },
+          { key: "returned", header: t("returned"), align: "right", sort: (r) => r.returned, cell: (r) => r.returned },
+          { key: "damaged", header: t("damaged"), align: "right", sort: (r) => r.damaged, cell: (r) => r.damaged },
+          { key: "value", header: t("value"), align: "right", sort: (r) => Number(r.value), cell: (r) => <Money paisa={r.value} /> },
+          { key: "status", header: tc("status"), sort: (r) => (r.status === "out" ? 0 : r.status === "low" ? 1 : 2), cell: (r) => <StatusBadge status={r.status ?? "ok"} /> },
         ]}
       />
+      {companies.length > 0 && !filtered && (
+        <RankBars
+          id="stock-by-company"
+          title={t("byCompany")}
+          description={t("byCompanyHint", { total: formatBDT(byCompany.reduce((a, c) => a + Number(c.value_paisa), 0)) })}
+          empty={t("empty")}
+          limit={8}
+          className="mt-4"
+          rows={byCompany.map((c) => ({
+            key: c.company_id ?? "none",
+            label: c.company_name ?? t("noCompany"),
+            sub: `${t("productCount", { count: Number(c.products) })} · ${tc("pieces", { count: Number(c.saleable_qty) })}`,
+            value: Number(c.value_paisa),
+            amount: formatBDT(Number(c.value_paisa)),
+            href: companyHref(c.company_id),
+          }))}
+        />
+      )}
     </>
   );
 }

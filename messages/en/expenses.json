@@ -1,7 +1,7 @@
 {
   "title": "Expenses",
-  "description": "Shop costs. Net profit = gross profit − expenses.",
-  "add": "Add expense",
+  "description": "What the shop spends, except on stock.",
+  "add": "New expense",
   "addTitle": "New expense",
   "editTitle": "Edit expense",
   "category": "Category",
@@ -15,5 +15,12 @@
   "total": "Total expenses",
   "suggestions": "Rent,Electricity,Transport,Salary,Snacks,Internet,Maintenance",
   "searchPlaceholder": "Search in notes",
-  "allCategories": "All categories"
+  "allCategories": "All categories",
+  "save": "Save expense",
+  "what": "What was it for",
+  "fromDrawer": "Paid from the cash drawer",
+  "fromDrawerHint": "It comes off the cash expected in the open shift.",
+  "drawerCardHint": "Taken off the expected cash",
+  "drawerShort": "Drawer",
+  "paidFrom": "Paid from"
 }

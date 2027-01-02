@@ -13,5 +13,6 @@ export default getRequestConfig(async () => {
   const locale: Locale = requested === "bn" ? "bn" : "en";
   // Bangla falls back to English for any key not translated yet.
   const messages = locale === "bn" ? deepMerge(en, bn) : en;
-  return { locale, messages, timeZone: "Asia/Dhaka" };
+  // Counts inside Bangla sentences keep English digits, like every amount.
+  return { locale: (locale === "bn" ? "bn-u-nu-latn" : "en") as Locale, messages, timeZone: "Asia/Dhaka" };
 });

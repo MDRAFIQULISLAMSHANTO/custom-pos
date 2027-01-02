@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { Undo2 } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { returnRefund } from "@/lib/money";
-import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Segmented, SegmentedItem } from "@/components/app/tabs";
 import { Section } from "@/components/app/card-section";
 import { Money } from "@/components/app/money";
 import { QtyStepper } from "@/components/app/qty-stepper";
+import { SaveButton } from "@/components/app/save-button";
 import type { SaleItem } from "./page";
 
 /** D9: staff request a customer return; a shop admin approves it. */
@@ -61,7 +61,7 @@ export function ReturnRequest({ saleId, items, returned, hasCustomer }: { saleId
         </div>
         <div className="flex items-center gap-3">
           <Money paisa={refund} className="font-semibold" />
-          <Button disabled={!chosen.length || busy} onClick={async () => {
+          <SaveButton ready={chosen.length > 0} reason={t("pickReturn")} disabled={busy} onClick={async () => {
             setBusy(true);
             const { error } = await run("request_customer_return", {
               p_sale_id: saleId,
@@ -71,7 +71,7 @@ export function ReturnRequest({ saleId, items, returned, hasCustomer }: { saleId
             }, { success: t("requested") });
             setBusy(false);
             if (!error) setQty({});
-          }}><Undo2 /> {t("requestReturn")}</Button>
+          }}><Undo2 /> {t("requestReturn")}</SaveButton>
         </div>
       </div>
     </Section>

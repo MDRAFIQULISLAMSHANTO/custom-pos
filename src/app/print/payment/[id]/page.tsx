@@ -2,13 +2,14 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { A4 } from "../../a4";
 import { AutoPrint } from "../../auto-print";
 
 /** PY1: receipt for a payment the depot received from a shop. */
 export default async function PaymentReceipt({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("print");
+  const { formatDateTime } = await getDates();
   const tc = await getTranslations("common");
   const { id } = await params;
   const supabase = await db();

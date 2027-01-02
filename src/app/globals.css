@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* One theme. Without this, `dark:` follows the computer and greys half the controls. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Tokens: DESIGN.md. Light theme only. */
 
 @theme inline {
@@ -92,6 +95,7 @@
 }
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --surface: #f9f9f9;
   --band: #ebebeb;
@@ -326,3 +330,97 @@
     background: #ffffff !important;
   }
 }
+
+/* ----------------------------------------------------------------------------
+   Fields (DESIGN.md §6). The label sits on the top edge of its box. `.field-box`
+   does the same for a plain <label> around one control, such as a list filter.
+   ------------------------------------------------------------------------- */
+[data-slot="field"][data-orientation="vertical"]:has(> :is([data-slot="input"], [data-slot="input-group"], [data-slot="native-select-wrapper"], [data-slot="textarea"], [data-slot="date-input"], [data-slot="boxed"])),
+.field-box {
+  position: relative;
+  padding-top: 9px;
+  gap: 6px;
+  & > :is([data-slot="field-label"], [data-slot="label"], .box-label) {
+    position: absolute;
+    top: 1px;
+    left: 18px;
+    z-index: 1;
+    display: block;
+    width: auto;
+    max-width: calc(100% - 36px);
+    overflow: hidden;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--field-surface, var(--background));
+    font: 400 12px/16px var(--font-sans);
+    letter-spacing: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--muted-foreground);
+  }
+  &:has(> [data-slot="textarea"]) > :is([data-slot="field-label"], [data-slot="label"]) { left: 12px; }
+}
+[data-slot="field"]:has(:required) > :is([data-slot="field-label"], [data-slot="label"])::after {
+  content: " *";
+  content: " *" / ""; /* seen, not read out: `required` already says it */
+  color: var(--danger);
+}
+/* Two boxes that are both always needed, as at sign-in, carry no star. */
+.no-marks [data-slot="field"]:has(:required) > :is([data-slot="field-label"], [data-slot="label"])::after { content: none; }
+/* Said only after a save was tried; `SaveButton` marks the form. */
+[data-slot="field-missing"] { display: none; }
+[data-attempted] [data-slot="field"]:has(:required:invalid) {
+  & > [data-slot="field-missing"] { display: block; }
+  & :is([data-slot="input"]:not([data-slot="input-group-control"]), [data-slot="input-group"], [data-slot="native-select"], [data-slot="textarea"]) {
+    border-color: var(--danger);
+  }
+}
+
+/* A saved login fills the box without repainting it. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #1b2409;
+  caret-color: #1b2409;
+}
+
+/* A list and its filters are one card: the filters are its top, the rows its bottom. */
+.filter-card { margin-bottom: 16px; }
+.filter-card:has(+ .card-surface) {
+  margin-bottom: 0;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--card);
+}
+.filter-card + .card-surface { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.filter-card + .card-surface .list-table { padding-top: 0; }
+@media (min-width: 768px) {
+  .filter-card:has(+ .card-surface) { padding: 24px 24px 16px; }
+}
+@media print {
+  .filter-card + .card-surface { border: 0; }
+}
+
+/* An action inside a table row: words with a line under them, tall enough to tap. */
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.text-action:hover { color: var(--muted-foreground); }
+.text-action:disabled { opacity: .5; pointer-events: none; }
+
+/* In a table nothing is wrong with "Paid", so it does not ask for attention: a dot and plain words. */
+.list-table [data-slot="badge"] { padding-inline: 8px; font-size: 12px; }
+.list-table [data-slot="badge"][data-variant="success"] { padding-inline: 0; background: none; color: var(--muted-foreground); }
+.list-table [data-slot="badge"][data-variant="success"]::before { background: var(--success-text); }
+.list-table.keeps-badges [data-slot="badge"][data-variant="success"] { padding-inline: 8px; background: var(--success-soft); color: var(--success-text); }

@@ -2,13 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { TriangleAlert } from "@/components/icons";
-import { formatDate } from "@/lib/dates";
+import { useDates } from "@/hooks/use-dates";
 import { useApp } from "./context";
 
 /** Grace-period and expiring-soon notices for own-business shops (AC3). */
 export function ShopBanner() {
   const ctx = useApp();
   const t = useTranslations("auth");
+  const { formatDate } = useDates();
   if (ctx.shop.type !== "own_business" || !ctx.shop.expiresAt || ctx.expiresInDays === null) return null;
   const date = formatDate(ctx.shop.expiresAt);
   let text: string | null = null;

@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import JsBarcode from "jsbarcode";
 import { Printer } from "@/components/icons";
 import type { Category } from "@/lib/types";
-import { barcodeFormat, type BarcodeType } from "@/lib/barcode";
+import type { BarcodeType } from "@/lib/barcode";
 import { formatBDT } from "@/lib/money";
 import { useStored } from "@/hooks/use-stored";
 import { Button } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Section } from "@/components/app/card-section";
+import { BarcodeImage } from "@/components/app/barcode-image";
 import { EmptyState } from "@/components/app/empty-state";
 
 export type LabelProduct = { id: string; name: string; barcode: string | null; retail: number; stock: number; categoryId: string | null };
@@ -35,27 +35,6 @@ const DEFAULTS: Options = { printer: "sheet", size: "38x25", across: 1, type: "a
 const PARTS = ["name", "price", "number", "shop"] as const;
 /** Space between two labels that sit side by side on a roll. */
 const ROLL_GAP = 2;
-/** A bar this wide still scans off a 203 dpi label printer; wider only wastes label. */
-const MODULE_MM = 0.33;
-
-function Barcode({ value, type }: { value: string; type: BarcodeType }) {
-  const ref = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    const svg = ref.current;
-    if (!svg) return;
-    try {
-      JsBarcode(svg, value, { format: barcodeFormat(value, type), displayValue: false, flat: true, margin: 0, width: 1, height: 40 });
-      // One unit is one bar width, so the code keeps its natural size on a wide label.
-      svg.style.width = `min(100%, ${svg.viewBox.baseVal.width * MODULE_MM}mm)`;
-      svg.style.height = "100%";
-    } catch {
-      // Letters no barcode can carry, such as Bangla: the number is still printed.
-      svg.replaceChildren();
-    }
-  }, [value, type]);
-  return <svg ref={ref} preserveAspectRatio="none" aria-hidden />;
-}
-
 function Label({ product, options, shopName, outlined }: { product: LabelProduct; options: Options; shopName: string; outlined: boolean }) {
   const { w, h } = SIZES[options.size];
   const big = h >= 30;
@@ -69,7 +48,7 @@ function Label({ product, options, shopName, outlined }: { product: LabelProduct
         <span className={`w-full shrink-0 font-semibold wrap-break-word ${big ? "line-clamp-2 text-[10px] leading-[12px]" : "line-clamp-1 text-[9px] leading-[11px]"}`}>{product.name}</span>
       )}
       {product.barcode && (
-        <span className="flex min-h-0 w-full flex-1 justify-center py-[0.5mm]"><Barcode value={product.barcode} type={options.type} /></span>
+        <span className="flex min-h-0 w-full flex-1 justify-center py-[0.5mm]"><BarcodeImage value={product.barcode} type={options.type} /></span>
       )}
       {options.number && product.barcode && <span className="shrink-0 font-mono text-[8px] leading-[9px]">{product.barcode}</span>}
       {options.price && <span className={`shrink-0 font-bold tabular-nums ${big ? "text-[13px] leading-[15px]" : "text-[10px] leading-[12px]"}`}>{formatBDT(product.retail)}</span>}
@@ -77,14 +56,20 @@ function Label({ product, options, shopName, outlined }: { product: LabelProduct
   );
 }
 
-export function LabelSheet({ products, categories, shopName }: { products: LabelProduct[]; categories: Category[]; shopName: string }) {
+export function LabelSheet({ products, categories, shopName, start }: {
+  products: LabelProduct[];
+  categories: Category[];
+  shopName: string;
+  /** The product the labels were asked for, with one label of it to start. */
+  start?: string;
+}) {
   const t = useTranslations("products.labels");
   const tc = useTranslations("common");
-  const [copies, setCopies] = useState<Record<string, number>>({});
+  const [copies, setCopies] = useState<Record<string, number>>(start ? { [start]: 1 } : {});
   const [stored, setOptions] = useStored<Options>("label-options", DEFAULTS);
   // A size this version no longer offers would break the page.
   const options = stored.size in SIZES ? stored : { ...stored, size: DEFAULTS.size };
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(() => products.find((p) => p.id === start)?.name ?? "");
   const [category, setCategory] = useState("");
 
   const roll = options.printer === "roll";

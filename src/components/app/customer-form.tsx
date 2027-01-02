@@ -10,6 +10,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { MoneyInput } from "./money-input";
+import { SaveButton } from "./save-button";
 
 /** Add or edit a customer. Only admins see the due limit (staff can't set it). */
 export function CustomerForm({
@@ -37,7 +38,8 @@ export function CustomerForm({
   const [active, setActive] = useState(customer?.is_active ?? true);
   const [busy, setBusy] = useState(false);
   const limitPaisa = limit.trim() === "" ? null : tryTaka(limit);
-  const valid = name.trim() && /^\+?[0-9\s-]{6,18}$/.test(phone) && (limit.trim() === "" || (limitPaisa !== null && limitPaisa >= 0));
+  const badPhone = !/^\+?[0-9\s-]{6,18}$/.test(phone);
+  const valid = Boolean(name.trim()) && !badPhone && (limit.trim() === "" || (limitPaisa !== null && limitPaisa >= 0));
 
   return (
     <form
@@ -65,7 +67,7 @@ export function CustomerForm({
       </Field>
       <Field>
         <FieldLabel htmlFor="c-phone">{t("phone")}</FieldLabel>
-        <Input id="c-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+        <Input id="c-phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required aria-invalid={phone !== "" && badPhone} />
       </Field>
       <Field>
         <FieldLabel htmlFor="c-address">{t("address")}</FieldLabel>
@@ -83,7 +85,7 @@ export function CustomerForm({
       )}
       <div className="flex justify-end gap-2">
         {onCancel && <Button type="button" variant="outline" onClick={onCancel}>{tc("cancel")}</Button>}
-        <Button type="submit" disabled={!valid || busy}>{busy ? tc("saving") : tc("save")}</Button>
+        <SaveButton type="submit" ready={valid} disabled={busy}>{busy ? tc("saving") : tc("save")}</SaveButton>
       </div>
     </form>
   );

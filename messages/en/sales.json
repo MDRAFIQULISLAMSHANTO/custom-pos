@@ -23,7 +23,18 @@
   "returnsOff": "Customer returns are turned off.",
   "alreadyReturned": "{count} already returned or pending",
   "returns": "Returns on this bill",
-  "searchPlaceholder": "Bill no. or customer",
+  "searchPlaceholder": "Bill number, customer or phone",
   "promo": "Promo",
-  "lineDiscount": "{amount} promo off"
+  "lineDiscount": "{amount} promo off",
+  "pickReturn": "Choose how many of each came back.",
+  "description": "Find a bill to reprint or return.",
+  "count": "{count, plural, one {# bill} other {# bills}}",
+  "billNo": "Bill",
+  "paidBy": "Paid by",
+  "state": {
+    "completed": "Completed",
+    "pending": "Return waiting",
+    "returned": "Returned",
+    "declined": "Return declined"
+  }
 }

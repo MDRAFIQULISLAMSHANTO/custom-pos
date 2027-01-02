@@ -6,19 +6,34 @@ export async function db() {
   return supabaseServer();
 }
 
+const CHUNK = 1000;
+
+/**
+ * Every row of a list. The API hands out at most 1000 rows at a time and says nothing
+ * about the rest, so a shop's product number 1001 would simply not exist. The query
+ * needs an order that puts each row in one place.
+ */
+export async function readAll<T>(chunk: (from: number, to: number) => PromiseLike<{ data: unknown[] | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += CHUNK) {
+    const { data } = await chunk(from, from + CHUNK - 1);
+    rows.push(...((data ?? []) as T[]));
+    if ((data?.length ?? 0) < CHUNK) return rows;
+  }
+}
+
 export async function getShops(): Promise<Shop[]> {
   const supabase = await supabaseServer();
-  const { data } = await supabase.from("shops").select("*").order("type").order("name");
-  return (data ?? []) as Shop[];
+  return readAll<Shop>((a, b) => supabase.from("shops").select("*").order("type").order("name").order("id").range(a, b));
 }
 
 /** Products a shop can stock: depot catalogue plus the shop's own (RLS applies). */
 export async function getProducts(owners: string[], includeInactive = false): Promise<Product[]> {
   const supabase = await supabaseServer();
-  let q = supabase.from("products").select("*").in("owner_shop_id", owners).order("name");
-  if (!includeInactive) q = q.eq("is_active", true);
-  const { data } = await q;
-  return (data ?? []) as Product[];
+  return readAll<Product>((a, b) => {
+    const q = supabase.from("products").select("*").in("owner_shop_id", owners);
+    return (includeInactive ? q : q.eq("is_active", true)).order("name").order("id").range(a, b);
+  });
 }
 
 export async function getCompanies(): Promise<Company[]> {
@@ -42,8 +57,8 @@ export async function getUnits(): Promise<Unit[]> {
 
 export async function getBalances(shopId: string): Promise<Map<string, StockBalance>> {
   const supabase = await supabaseServer();
-  const { data } = await supabase.from("stock_balances").select("*").eq("shop_id", shopId);
-  return new Map(((data ?? []) as StockBalance[]).map((b) => [b.product_id, b]));
+  const rows = await readAll<StockBalance>((a, b) => supabase.from("stock_balances").select("*").eq("shop_id", shopId).order("product_id").range(a, b));
+  return new Map(rows.map((b) => [b.product_id, b]));
 }
 
 export async function getProfilesMap(): Promise<Map<string, string>> {

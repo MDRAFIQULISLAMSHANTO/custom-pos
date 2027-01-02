@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Lock, PauseCircle, Phone, Store } from "@/components/icons";
 import { getContext, homePath, isShutOut } from "@/lib/session";
-import { formatDate } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { cn } from "@/lib/utils";
 import { CenteredPage } from "@/components/app/centered-page";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ export default async function LockedPage() {
   if (ctx.role === "depot_admin" || !isShutOut(ctx.shop.status)) redirect(homePath(ctx));
   const kind = !ctx.shop.isActive ? "closed" : ctx.shop.status === "paused" ? "paused" : "expired";
   const t = await getTranslations();
+  const { formatDate } = await getDates();
   const { Icon, tone, title, body } = {
     closed: { Icon: Store, tone: "muted", title: t("auth.closedTitle"), body: t("auth.closedBody") },
     paused: { Icon: PauseCircle, tone: "warning", title: t("auth.pausedTitle"), body: t("auth.pausedBody") },

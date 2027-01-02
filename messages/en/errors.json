@@ -23,7 +23,7 @@
   "DUPLICATE_PHONE": "A customer with this phone already exists.",
   "INVALID_PHONE": "Enter a valid phone number.",
   "PRICE_LOCKED": "Prices of this product are locked.",
-  "ALREADY_RECEIVED": "This invoice was already received.",
+  "ALREADY_RECEIVED": "The shop has already confirmed this invoice.",
   "ALREADY_RESOLVED": "This shortage was already resolved.",
   "INVALID_RESOLUTION": "Pick restock or write off.",
   "INVALID_CONDITION": "Pick good or damaged.",
@@ -51,7 +51,7 @@
   "DEMO_PASSWORD_IN_USE": "Change your password first. The demo password is public, so the system cannot go live while it still works.",
   "INVALID_NAME": "Enter a name.",
   "DUPLICATE_NAME": "That name is already used.",
-  "INVALID_DATE": "Pick a date from today on.",
+  "INVALID_DATE": "Check the date. It is too early or too late for this.",
   "CUSTOMER_REQUIRED": "Pick a saved customer first.",
   "ACCOUNT_PAYMENT_WITH_DUE": "This bill is going on due, so old due can't be paid with it. Take the old due separately.",
   "INSUFFICIENT_CREDIT": "Not enough credit. The customer has {available}.",
@@ -78,7 +78,7 @@
   "PROMO_RETAIL_ONLY": "Promo codes work on retail bills only.",
   "PROMO_MIN_BILL": "This promo needs a bill of at least {min}.",
   "PROMO_NOT_APPLICABLE": "Nothing in this cart is part of this promo.",
-  "PROMO_CODE_TAKEN": "Another campaign already uses this code.",
+  "PROMO_CODE_TAKEN": "Another offer already uses this code.",
   "PROMO_CODE_INVALID": "A code is 3 to 20 letters or numbers, with no spaces or symbols.",
   "PROMO_NO_SHOPS": "Choose at least one shop, or all shops.",
   "SHIFT_REQUIRED": "Start a shift on the Cash page first.",
@@ -88,5 +88,8 @@
   "OPENING_REQUIRED": "This shop has not signed off its opening figures yet.",
   "OPENING_LOCKED": "The opening figures are signed off. Add new stock as a purchase, or record a correction.",
   "OPENING_NOT_READY": "Check every line first. A figure may have changed since you checked it.",
-  "REASON_REQUIRED": "Give a reason."
+  "REASON_REQUIRED": "Give a reason.",
+  "SUPPLIER_REQUIRED": "Say who the supplier is.",
+  "BILL_NO_REQUIRED": "Enter the number on the supplier's bill.",
+  "INVOICE_CANCELLED": "This invoice was cancelled."
 }

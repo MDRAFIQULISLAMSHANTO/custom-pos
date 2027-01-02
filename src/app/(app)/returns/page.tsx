@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Plus } from "@/components/icons";
 import { requireRole } from "@/lib/session";
 import { db, getProfilesMap, getShops } from "@/lib/data";
-import { formatDate, formatDateTime, spanRange } from "@/lib/dates";
+import { spanRange } from "@/lib/dates";
+import { docNo, docNumber } from "@/lib/doc-no";
+import { getDates } from "@/lib/server-dates";
 import { optionalPeriod, param, pick, searchTerm, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
@@ -15,18 +17,22 @@ import { Section } from "@/components/app/card-section";
 import { Button } from "@/components/ui/button";
 import { DecideCustomerReturn } from "./decide-customer-return";
 
-type Row = { id: string; return_no: number; status: string; credit_total_paisa: number; created_at: string; shop_id: string };
+type Row = { id: string; ref_no: number; status: string; credit_total_paisa: number; created_at: string; shop_id: string; shop_return_items: { qty: number }[] };
 type CustomerReturn = {
   id: string; return_no: number; status: string; refund_method: string; refund_total_paisa: number; created_at: string; requested_by: string;
   sales: { bill_no: number } | null; customers: { name: string; phone: string | null } | null;
   customer_return_items: { id: string; qty: number; condition: string; refund_paisa: number; products: { name: string } | null }[];
 };
 
-const LIMIT = 200;
+const LIMIT = 1000;
+/** A return waits to be inspected, then it is credited. */
+const stateOf = (status: string) => (status === "pending" ? "waiting_inspection" : "credited");
+const units = (r: Row) => r.shop_return_items.reduce((a, i) => a + i.qty, 0);
 
 export default async function ReturnsPage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("returns");
+  const { formatDateTime, formatDate } = await getDates();
   const tc = await getTranslations("common");
   const sp = await searchParams;
   const isDepot = ctx.role === "depot_admin";
@@ -40,8 +46,8 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Sear
   const statuses = tab === "customer" ? ["pending", "approved", "rejected"] : ["pending", "inspected"];
   const status = pick(sp, "status", statuses);
   const statusFilter = (
-    <SelectFilter label={tc("status")} paramName="status" value={status} allLabel={tc("all")}
-      options={statuses.map((v) => ({ value: v, label: ts(v as never) }))} />
+    <SelectFilter label={tc("show")} paramName="status" value={status} allLabel={tc("all")}
+      options={statuses.map((v) => ({ value: v, label: ts((tab === "customer" ? v : stateOf(v)) as never) }))} />
   );
   const periodFilter = <PeriodFilter from={from} to={to} optional />;
 
@@ -63,7 +69,7 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Sear
     const filtered = Boolean(needle || status || from || to);
     return (
       <>
-        <PageHeader title={t("title")} />
+        <PageHeader title={t("title")} description={t("shopHint")} />
         <TabFilter value={tab} options={[{ value: "depot", label: t("toDepot") }, { value: "customer", label: t("customerReturns") }]} />
         <FilterBar search={t("customerSearch")} keys={["status", "from", "to"]} meta={tc("rows", { count: rows.length })}
           note={all.length === LIMIT ? tc("latestOnly", { count: LIMIT }) : undefined}>
@@ -75,7 +81,7 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Sear
             {rows.map((r) => (
               <Section
                 key={r.id}
-                title={`${t("number", { no: r.return_no })} · ${t("customer.bill", { no: r.sales?.bill_no ?? 0 })}`}
+                title={`${t("customerReturn")} · ${t("customer.bill", { no: r.sales?.bill_no ?? 0 })}`}
                 actions={r.status === "pending" ? <DecideCustomerReturn returnId={r.id} /> : <StatusBadge status={r.status} />}
               >
                 <p className="mb-2 text-sm text-muted-foreground">
@@ -102,14 +108,19 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Sear
     );
   }
 
-  let q = supabase.from("shop_returns").select("id, return_no, status, credit_total_paisa, created_at, shop_id").order("status", { ascending: false }).order("created_at", { ascending: false }).limit(LIMIT);
+  let q = supabase.from("shop_returns").select("id, ref_no, status, credit_total_paisa, created_at, shop_id, shop_return_items(qty)").order("status").order("created_at", { ascending: false }).limit(LIMIT);
   if (!isDepot) q = q.eq("shop_id", ctx.shop.id);
   const shopFilter = isDepot ? (param(sp, "shop") ?? null) : null;
   if (shopFilter) q = q.eq("shop_id", shopFilter);
   if (status) q = q.eq("status", status);
   if (from) q = q.gte("created_at", spanRange(from, from).from.toISOString());
   if (to) q = q.lt("created_at", spanRange(to, to).to.toISOString());
-  if (term) q = q.eq("return_no", Number(term.replace(/\D/g, "").slice(0, 9)) || 0);
+  if (term) {
+    const no = docNumber("return", term);
+    const named = shops.filter((s) => s.name.toLowerCase().includes(term.toLowerCase())).map((s) => s.id).slice(0, 100);
+    const any = [...(no !== null ? [`ref_no.eq.${no}`] : []), ...(named.length ? [`shop_id.in.(${named.join(",")})`] : [])];
+    q = any.length ? q.or(any.join(",")) : q.eq("ref_no", 0);
+  }
   const filtered = Boolean(shopFilter || status || from || to || term);
   const { data } = await q;
   const rows = (data ?? []) as Row[];
@@ -117,31 +128,33 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Sear
 
   return (
     <>
-      <PageHeader title={isDepot ? t("fromShops") : t("title")} actions={newButton} />
+      <PageHeader title={t("title")} description={isDepot ? t("depotHint") : t("shopHint")} actions={newButton} />
       {!isDepot && <TabFilter value={tab} options={[{ value: "depot", label: t("toDepot") }, { value: "customer", label: t("customerReturns") }]} />}
-      <FilterBar search={t("searchPlaceholder")} keys={["shop", "status", "from", "to"]} meta={tc("rows", { count: rows.length })}
+      <FilterBar search={isDepot ? t("searchPlaceholder") : t("searchNumber")} keys={["shop", "status", "from", "to"]} meta={t("count", { count: rows.length })}
         note={rows.length === LIMIT ? tc("latestOnly", { count: LIMIT }) : undefined}>
         {isDepot && <ShopFilter shops={shops.filter((s) => s.type !== "depot")} value={shopFilter} />}
         {statusFilter}
         {periodFilter}
       </FilterBar>
       <DataList
+        sp={sp}
         rows={rows}
         rowKey={(r) => r.id}
         href={(r) => `/returns/${r.id}`}
         empty={filtered ? <EmptyState title={tc("noMatch")} /> : <EmptyState title={t("empty")} action={newButton} />}
         mobile={(r) => ({
-          title: `${t("number", { no: r.return_no })}${isDepot ? ` · ${shopName.get(r.shop_id) ?? ""}` : ""}`,
-          subtitle: formatDate(r.created_at),
+          title: `${docNo("return", r.ref_no)}${isDepot ? ` · ${shopName.get(r.shop_id) ?? ""}` : ""}`,
+          subtitle: `${formatDate(r.created_at)} · ${tc("pieces", { count: units(r) })}`,
           right: <Money paisa={r.credit_total_paisa} />,
-          rightSub: <StatusBadge status={r.status} />,
+          rightSub: <StatusBadge status={stateOf(r.status)} />,
         })}
         columns={[
-          { key: "no", header: "#", cell: (r) => r.return_no },
-          { key: "date", header: tc("date"), cell: (r) => formatDate(r.created_at) },
-          ...(isDepot ? [{ key: "shop", header: tc("shop"), cell: (r: Row) => shopName.get(r.shop_id) ?? "—" }] : []),
-          { key: "credit", header: t("creditTotal"), align: "right", cell: (r) => <Money paisa={r.credit_total_paisa} /> },
-          { key: "status", header: tc("status"), cell: (r) => <StatusBadge status={r.status} /> },
+          { key: "no", header: t("reference"), sort: (r) => r.ref_no, className: "whitespace-nowrap", cell: (r) => docNo("return", r.ref_no) },
+          { key: "date", header: t("sentDate"), sort: (r) => r.created_at, className: "whitespace-nowrap", cell: (r) => formatDate(r.created_at) },
+          ...(isDepot ? [{ key: "shop", header: tc("shop"), sort: (r: Row) => shopName.get(r.shop_id), cell: (r: Row) => shopName.get(r.shop_id) ?? "—" }] : []),
+          { key: "units", header: t("units"), align: "right", sort: units, cell: units },
+          { key: "credit", header: t("credit"), align: "right", sort: (r) => Number(r.credit_total_paisa), cell: (r) => <Money paisa={r.credit_total_paisa} /> },
+          { key: "status", header: tc("status"), sort: (r) => r.status, cell: (r) => <StatusBadge status={stateOf(r.status)} /> },
         ]}
       />
     </>

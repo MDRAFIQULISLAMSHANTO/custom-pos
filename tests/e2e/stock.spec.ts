@@ -18,7 +18,7 @@ test("the stock screen reports all three buckets and a total at cost", async ({ 
 
 test("a product's movement history names the movements behind its balance", async ({ page }) => {
   await signIn(page, "depot");
-  await page.goto("/stock");
+  await page.goto("/stock?q=8901000000011");
   await page.getByRole("link").filter({ hasText: "Soybean Oil 1L" }).filter({ visible: true }).first().click();
   await page.waitForURL(/\/stock\/[0-9a-f-]{36}/);
   await expect(page.getByText("Movements")).toBeVisible();

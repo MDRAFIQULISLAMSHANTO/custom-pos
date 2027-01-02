@@ -29,7 +29,7 @@ export function Section({
           {actions && <div className="ml-auto flex items-center gap-2 print:hidden">{actions}</div>}
         </header>
       )}
-      <div className={cn(!flush && "p-4 md:px-6 md:py-5", "[&>.card-surface]:rounded-none [&>.card-surface]:border-0", flush && title && "border-t", bodyClassName)}>{children}</div>
+      <div className={cn(!flush && "p-4 md:px-6 md:py-5", "[&>.card-surface]:rounded-none [&>.card-surface]:border-0 [&>.card-surface_.list-table]:pt-0", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -67,13 +67,13 @@ export type Fact = { label: ReactNode; value: ReactNode };
  * number reads as prose. Columns follow the number of facts.
  */
 export function Facts({ items, children, className }: { items: Fact[]; children?: ReactNode; className?: string }) {
-  const cols = items.length >= 4 ? "md:grid-cols-4" : items.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
+  const cols = items.length === 5 ? "md:grid-cols-5" : items.length >= 4 ? "md:grid-cols-4" : items.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2";
   return (
     <Section className={cn("mb-4", className)}>
       <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-3 text-sm", cols)}>
         {items.map((f, i) => (
           <div key={i} className="min-w-0">
-            <dt className="field-label">{f.label}</dt>
+            <dt className="text-xs text-muted-foreground">{f.label}</dt>
             <dd className="mt-0.5 font-display font-medium">{f.value}</dd>
           </div>
         ))}

@@ -41,10 +41,10 @@ export function Breakdown({
 }) {
   return (
     <section className={cn("card-surface flex flex-col p-4 md:p-5", className)}>
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex flex-col gap-3">
         <h2 className="text-section-title">{title}</h2>
         {total !== undefined && (
-          <div className="flex min-w-0 flex-col items-end text-right">
+          <div className="flex min-w-0 flex-col">
             {totalLabel && <span className="field-label">{totalLabel}</span>}
             <span className="money figure-default">
               {total}

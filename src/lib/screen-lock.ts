@@ -1,3 +1,5 @@
+import { LOCK_COOKIE } from "./lock-cookie";
+
 /**
  * The idle lock, shared by every tab of this browser and tied to the signed-in
  * session. Only the PIN or password lifts it; a new sign-in has a new session,
@@ -20,6 +22,8 @@ export const screenLock = {
   get: () => read(KEY) ?? fallback,
   set(session: string | null) {
     fallback = session;
+    // The server reads this one: a locked tab loaded again gets the lock and not the page (proxy.ts).
+    document.cookie = `${LOCK_COOKIE}=${session ?? ""}; path=/; samesite=lax${session ? "" : "; max-age=0"}`;
     try {
       if (session) window.localStorage.setItem(KEY, session);
       else window.localStorage.removeItem(KEY);

@@ -1,6 +1,6 @@
 {
   "title": "Gift vouchers",
-  "description": "{count, plural, =0 {No vouchers ready to use} one {# voucher ready to use} other {# vouchers ready to use}} · worth {amount}. Each code works once, at Sell.",
+  "description": "Your shop gives these away. The counter can take them, but not make them.",
   "issue": "Issue voucher",
   "issueTitle": "New gift voucher",
   "issueBody": "The customer pays with the code at Sell. It works once; whatever part of it is not used is lost.",
@@ -29,5 +29,11 @@
   "slipTitle": "Gift voucher",
   "slipRules": "Show this code at the counter. It can be used once, for one bill. No cash back.",
   "issuedOnDate": "Issued {date}",
-  "searchPlaceholder": "Code or note"
+  "searchPlaceholder": "Code or note",
+  "count": "{count, plural, one {# voucher} other {# vouchers}}",
+  "usedMonth": "Used this month",
+  "usedHint": "Taken off profit when used",
+  "issuedMonth": "Issued this month",
+  "issuedHint": "Before they are used, they change no balance",
+  "rule": "A voucher works once, in this shop, for one bill. Any part not used is lost."
 }

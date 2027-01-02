@@ -12,7 +12,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/app/date-input";
 import { MoneyInput } from "@/components/app/money-input";
+import { SaveButton } from "@/components/app/save-button";
 import { ChoiceChip, ChoiceChips, Segmented, SegmentedItem } from "@/components/app/tabs";
 
 export type Campaign = {
@@ -148,11 +150,11 @@ export function PromoFormButton({
           <form id="promo-form" className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
             <Field>
               <FieldLabel htmlFor="promo-name">{t("name")}</FieldLabel>
-              <Input id="promo-name" value={f.name} onChange={(e) => set({ name: e.target.value })} maxLength={80} placeholder={t("namePlaceholder")} autoFocus />
+              <Input id="promo-name" value={f.name} onChange={(e) => set({ name: e.target.value })} maxLength={80} required placeholder={t("namePlaceholder")} autoFocus />
             </Field>
             <Field>
               <FieldLabel htmlFor="promo-code">{t("code")}</FieldLabel>
-              <Input id="promo-code" value={f.code} onChange={(e) => set({ code: e.target.value })} maxLength={24}
+              <Input id="promo-code" value={f.code} onChange={(e) => set({ code: e.target.value })} maxLength={24} required
                 className="font-mono uppercase tracking-wider" autoCapitalize="characters" autoComplete="off"
                 aria-invalid={f.code !== "" && bad.code} placeholder={t("codePlaceholder")} />
               <FieldDescription>{t("codeHint")}</FieldDescription>
@@ -168,7 +170,7 @@ export function PromoFormButton({
               <div className="grid grid-cols-2 gap-3">
                 <Field>
                   <FieldLabel htmlFor="promo-percent">{t("percent")}</FieldLabel>
-                  <Input id="promo-percent" inputMode="numeric" value={f.percent} onChange={(e) => set({ percent: e.target.value })}
+                  <Input id="promo-percent" inputMode="numeric" value={f.percent} onChange={(e) => set({ percent: e.target.value })} required
                     aria-invalid={f.percent !== "" && bad.percent} placeholder="10" />
                 </Field>
                 <Field>
@@ -180,7 +182,7 @@ export function PromoFormButton({
             ) : (
               <Field>
                 <FieldLabel htmlFor="promo-amount">{t("amountOff")}</FieldLabel>
-                <MoneyInput id="promo-amount" value={f.amount} onChange={(e) => set({ amount: e.target.value })} aria-invalid={f.amount !== "" && bad.amount} />
+                <MoneyInput id="promo-amount" value={f.amount} onChange={(e) => set({ amount: e.target.value })} required aria-invalid={f.amount !== "" && bad.amount} />
               </Field>
             )}
             <Field>
@@ -210,11 +212,11 @@ export function PromoFormButton({
             <div className="grid grid-cols-2 gap-3">
               <Field>
                 <FieldLabel htmlFor="promo-starts">{t("starts")}</FieldLabel>
-                <Input id="promo-starts" type="date" value={f.starts} onChange={(e) => set({ starts: e.target.value })} />
+                <DateInput id="promo-starts" value={f.starts} onChange={(e) => set({ starts: e.target.value })} required />
               </Field>
               <Field>
                 <FieldLabel htmlFor="promo-ends">{t("ends")}</FieldLabel>
-                <Input id="promo-ends" type="date" value={f.ends} min={f.starts} onChange={(e) => set({ ends: e.target.value })} aria-invalid={bad.ends} />
+                <DateInput id="promo-ends" value={f.ends} min={f.starts} onChange={(e) => set({ ends: e.target.value })} aria-invalid={bad.ends} />
               </Field>
               <FieldDescription className="col-span-2">{t("endsHint")}</FieldDescription>
             </div>
@@ -233,7 +235,7 @@ export function PromoFormButton({
           </form>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button type="submit" form="promo-form" disabled={!valid || busy}>{campaign ? tc("save") : t("create")}</Button>
+            <SaveButton type="submit" form="promo-form" ready={valid} reason={bad.shops ? t("pickShop") : bad.categories ? t("pickCategory") : undefined} disabled={busy}>{campaign ? tc("save") : t("create")}</SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

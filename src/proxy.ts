@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { LOCK_COOKIE, SESSION_COOKIE } from "@/lib/lock-cookie";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 const PUBLIC_PATHS = ["/login"];
@@ -37,6 +38,19 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/login";
     url.search = "";
     return NextResponse.redirect(url);
+  }
+
+  // A locked screen that is loaded again gets the lock in place of the page, so what
+  // was on it is not in the source either. Only whole page loads: the open page's own
+  // requests go on, because its work is kept behind the lock.
+  const lockedFor = request.cookies.get(LOCK_COOKIE)?.value;
+  if (!isPublic && lockedFor && lockedFor === request.cookies.get(SESSION_COOKIE)?.value && request.headers.get("sec-fetch-dest") === "document") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/lock";
+    url.search = "";
+    const lock = NextResponse.rewrite(url, { request });
+    for (const cookie of response.cookies.getAll()) lock.cookies.set(cookie);
+    return lock;
   }
   return response;
 }

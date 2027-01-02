@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/session";
 import { db, getProfilesMap } from "@/lib/data";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { param, pick, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
@@ -19,6 +19,7 @@ const LIMIT = 300;
 export default async function ProductMovementsPage({ params, searchParams }: { params: Promise<{ productId: string }>; searchParams: SearchParams }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("stock");
+  const { formatDateTime } = await getDates();
   const tc = await getTranslations("common");
   const { productId } = await params;
   const sp = await searchParams;
@@ -65,6 +66,7 @@ export default async function ProductMovementsPage({ params, searchParams }: { p
           options={BUCKETS.map((v) => ({ value: v, label: tc(`bucket.${v}` as never) }))} />
       </FilterBar>
       <DataList
+        sp={sp}
         rows={rows}
         rowKey={(m) => m.id}
         empty={<EmptyState title={all.length ? tc("noMatch") : t("historyEmpty")} />}
@@ -75,10 +77,10 @@ export default async function ProductMovementsPage({ params, searchParams }: { p
           rightSub: <Money paisa={m.unit_cost_paisa} />,
         })}
         columns={[
-          { key: "time", header: tc("time"), cell: (m) => formatDateTime(m.created_at) },
+          { key: "time", header: tc("time"), className: "whitespace-nowrap", sort: (m) => m.created_at, cell: (m) => formatDateTime(m.created_at) },
           { key: "type", header: tc("details"), cell: (m) => t(`movementType.${m.type}` as never) },
           { key: "bucket", header: tc("status"), cell: (m) => tc(`bucket.${m.bucket}` as never) },
-          { key: "qty", header: tc("qty"), align: "right", cell: (m) => (m.qty > 0 ? `+${m.qty}` : m.qty) },
+          { key: "qty", header: tc("qty"), align: "right", sort: (m) => m.qty, cell: (m) => (m.qty > 0 ? `+${m.qty}` : m.qty) },
           { key: "cost", header: tc("cost"), align: "right", cell: (m) => <Money paisa={m.unit_cost_paisa} /> },
           { key: "by", header: tc("by"), cell: (m) => (m.created_by ? (people.get(m.created_by) ?? "—") : "—") },
         ]}

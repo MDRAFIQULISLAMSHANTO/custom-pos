@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/session";
 import { db } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import type { Customer } from "@/lib/types";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
@@ -19,6 +19,7 @@ type Bill = { id: string; bill_no: number; total_paisa: number; created_at: stri
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireRole("shop_admin", "staff");
   const t = await getTranslations("customers");
+  const { formatDateTime } = await getDates();
   const tc = await getTranslations("common");
   const { id } = await params;
   const supabase = await db();

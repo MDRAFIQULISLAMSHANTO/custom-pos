@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Ban, Plus, Printer, Ticket } from "@/components/icons";
 import { formatBDT, tryTaka } from "@/lib/money";
-import { formatDate, todayDhaka } from "@/lib/dates";
+import { todayDhaka } from "@/lib/dates";
+import { useDates } from "@/hooks/use-dates";
 import { useRpc } from "@/hooks/use-rpc";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -14,7 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/app/date-input";
 import { MoneyInput } from "@/components/app/money-input";
+import { SaveButton } from "@/components/app/save-button";
 
 type Issued = { id: string; code: string; amount_paisa: number; expires_on: string | null };
 
@@ -23,6 +26,7 @@ const printVoucher = (id: string) => window.open(`/print/voucher/${id}`, "_blank
 /** Feedback 11: a gift voucher worth a fixed amount, for one bill only. */
 export function IssueVoucherButton({ shopId }: { shopId: string }) {
   const t = useTranslations("vouchers");
+  const { formatDate } = useDates();
   const tc = useTranslations("common");
   const { run } = useRpc();
   const [open, setOpen] = useState(false);
@@ -77,11 +81,11 @@ export function IssueVoucherButton({ shopId }: { shopId: string }) {
               <form id="voucher-form" className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void issue(); }}>
                 <Field>
                   <FieldLabel htmlFor="v-amount">{t("amount")}</FieldLabel>
-                  <MoneyInput id="v-amount" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus aria-invalid={amount !== "" && (paisa === null || paisa <= 0)} />
+                  <MoneyInput id="v-amount" value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus aria-invalid={amount !== "" && (paisa === null || paisa <= 0)} />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="v-expires">{t("expires")}</FieldLabel>
-                  <Input id="v-expires" type="date" value={expires} min={todayDhaka()} onChange={(e) => setExpires(e.target.value)} className="w-44" />
+                  <DateInput id="v-expires" value={expires} min={todayDhaka()} onChange={(e) => setExpires(e.target.value)} className="w-44" />
                   <FieldDescription>{t("expiresHint")}</FieldDescription>
                 </Field>
                 <Field>
@@ -91,7 +95,7 @@ export function IssueVoucherButton({ shopId }: { shopId: string }) {
               </form>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-                <Button type="submit" form="voucher-form" disabled={!paisa || paisa <= 0 || busy}>{t("issue")}</Button>
+                <SaveButton type="submit" form="voucher-form" ready={Boolean(paisa && paisa > 0)} disabled={busy}>{t("issue")}</SaveButton>
               </DialogFooter>
             </>
           )}

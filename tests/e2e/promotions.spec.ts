@@ -18,8 +18,8 @@ test("the depot creates a 10% campaign, at most ৳20, for Sonapur", async ({ pa
   await expect(page.getByRole("heading", { name: "Promotions" })).toBeVisible();
   await noHorizontalScroll(page);
 
-  const name = page.getByLabel("Campaign name");
-  await openDialog(page, "New campaign", name);
+  const name = page.getByLabel("Offer name");
+  await openDialog(page, "New offer", name);
   await name.fill(`E2E offer ${code}`);
   await page.getByLabel("Code", { exact: true }).fill(code.toLowerCase());
   await page.getByLabel("Percent (%)").fill("10");
@@ -27,17 +27,17 @@ test("the depot creates a 10% campaign, at most ৳20, for Sonapur", async ({ pa
   await page.getByRole("radio", { name: "Chosen shops" }).click();
   await page.getByRole("checkbox", { name: "Sonapur Store" }).click();
   await noHorizontalScroll(page);
-  await page.getByRole("button", { name: "Create campaign" }).click();
+  await page.getByRole("button", { name: "Create offer" }).click();
 
-  await expect(page.getByText("Campaign created")).toBeVisible();
+  await expect(page.getByText("Offer created")).toBeVisible();
   await expect(shown(page, code)).toBeVisible();
-  await expect(shown(page, "10% off · up to ৳20.00")).toBeVisible();
+  await expect(shown(page, "10% off · up to ৳20")).toBeVisible();
 });
 
 test("the campaign form ends at its buttons, however long the shop list is", async ({ page }) => {
   await signIn(page, "depot");
   await page.goto("/promotions");
-  await openDialog(page, "New campaign", page.getByLabel("Campaign name"));
+  await openDialog(page, "New offer", page.getByLabel("Offer name"));
   await page.getByRole("radio", { name: "Chosen shops" }).click();
   await expect(page.getByRole("checkbox", { name: "Sonapur Store" })).toBeVisible();
   // The checkboxes' hidden form inputs must stay inside the shop list's own scroll
@@ -58,7 +58,7 @@ test("Sonapur's cashier applies the code at Sell and the bill is ৳20 less", as
   await scan.press("Enter");
   await scan.fill(TEA_400G);
   await scan.press("Enter");
-  await page.getByRole("button", { name: /Charge ৳440\.00/ }).first().click();
+  await page.getByRole("button", { name: /Charge ৳440$/ }).first().click();
 
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("button", { name: "Add promo code" }).click();
@@ -66,14 +66,14 @@ test("Sonapur's cashier applies the code at Sell and the bill is ৳20 less", as
   await sheet.getByRole("button", { name: "Apply" }).click();
   const applied = page.getByTestId("promo-applied");
   await expect(applied.getByText(code, { exact: true })).toBeVisible();
-  await expect(applied.getByText("−৳20.00")).toBeVisible();
-  await expect(sheet.getByText("৳420.00").first()).toBeVisible();
+  await expect(applied.getByText("−৳20")).toBeVisible();
+  await expect(sheet.getByText("৳420").first()).toBeVisible();
   await noHorizontalScroll(page);
 
   await sheet.getByLabel("Cash received").fill("500");
   await page.getByRole("button", { name: "Complete sale" }).click();
   await expect(page.getByText(/Bill #\d+ saved/)).toBeVisible();
-  await expect(page.getByText("Change to give: ৳80.00")).toBeVisible();
+  await expect(page.getByText("Change to give: ৳80")).toBeVisible();
 });
 
 test("a code that does not run at this shop is refused at Sell", async ({ page }) => {
@@ -81,11 +81,11 @@ test("a code that does not run at this shop is refused at Sell", async ({ page }
   const scan = page.getByLabel("Barcode");
   await scan.fill(TEA_400G);
   await scan.press("Enter");
-  await page.getByRole("button", { name: /Charge ৳220\.00/ }).first().click();
+  await page.getByRole("button", { name: /Charge ৳220$/ }).first().click();
   const sheet = page.getByRole("dialog");
   await sheet.getByRole("button", { name: "Add promo code" }).click();
   await sheet.getByRole("textbox", { name: "Promo code" }).fill("NOSUCHCODE");
   await sheet.getByRole("button", { name: "Apply" }).click();
   await expect(sheet.getByRole("alert")).toHaveText("No promo code like this runs at this shop.");
-  await expect(sheet.getByText("৳220.00").first()).toBeVisible();
+  await expect(sheet.getByText("৳220").first()).toBeVisible();
 });

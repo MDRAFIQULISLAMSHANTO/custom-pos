@@ -57,6 +57,7 @@ The client hasn't answered these yet. Store each one in `business_rules` (global
 | `depot_visibility_own_business` | D11: what the depot sees of own-business shops | `depot_products_only` |
 | `cash_shift_required` | Staff count the opening cash and start a shift before the first sale | `false` (per-shop override) |
 | `cash_drawers` | How many cash drawers a shop has; one seller per drawer | `1` (per-shop override) |
+| `expenses_from_drawer` | A cash expense can be paid from the open drawer and lowers the cash the shift should hold (client, 1 Jan 2027). Needs `cash_shift_required` | `false` (per-shop override) |
 | `opening_signoff_required` | A new shop signs off its opening figures before it can sell | `true`; applies to shops added from now on |
 
 ### 2.1 Rules answered by the client (5 Dec 2026)
@@ -70,7 +71,7 @@ The client hasn't answered these yet. Store each one in `business_rules` (global
 | R5 | **Retail ↔ wholesale switch at the counter needs an admin PIN.** Each shop admin and depot admin sets a 6-digit approval PIN; the switch is logged with the staff member and the approving admin. |
 | R6 | **Due limit:** `due_limit_paisa = null` means no limit; `0` means no due allowed. |
 | R7 | **Partnership profit share** lives only in `business_rules` (`partnership_profit_share_pct`, per-shop override). There is no `shops.profit_share_pct` column. |
-| R8 | **Money display:** `formatBDT()` shows two decimals (`৳1,00,000.00`). |
+| R8 | **Money display:** `formatBDT()` shows paisa only when there are any (`৳1,00,000`, `৳99.50`), as in the Figma file. |
 | R9 | **Hardware:** standard Android tablet (Chrome) + standard 80mm thermal printer, USB keyboard-wedge barcode scanner. |
 
 Still open (defaults used): D1–D11 above; cash close is per staff member (each staff member closes their own takings).
@@ -170,7 +171,7 @@ At sale time, compute the **weighted average cost** for that shop and product, a
 
 - Every write RPC first calls `assert_can_write(shop_id)`. It fails if the shop is expired past grace (read-only during grace), inactive, or the user is revoked.
 - Every RPC that removes saleable stock locks the balance rows (`SELECT … FOR UPDATE` on a per-shop-product lock row) and fails with `INSUFFICIENT_STOCK: available=<n>` if the quantity isn't there.
-- Error codes are stable strings (`INSUFFICIENT_STOCK`, `SHOP_EXPIRED`, `DUE_LIMIT_EXCEEDED`, `NOT_PERMITTED`, `FLYING_CUSTOMER_NO_DUE`). The UI maps them to i18n messages.
+- Error codes are stable strings (`INSUFFICIENT_STOCK`, `SHOP_EXPIRED`, `DUE_LIMIT_EXCEEDED`, `NOT_PERMITTED`, `FLYING_CUSTOMER_NO_DUE`, `SUPPLIER_REQUIRED`, `BILL_NO_REQUIRED`, `INVOICE_CANCELLED`). The UI maps them to i18n messages.
 
 ### 3.5 Hardware and printing
 
@@ -442,6 +443,7 @@ Tick each line when its phase is done (tests green, committed).
 - [ ] Phase 10: Reports and stock counts (MN1–MN5, CL3)
 - [ ] Phase 11: Offline (only if D10)
 - [x] Promo campaigns (client request, 19 Dec 2026)
+- [x] QA report of Dec 2026: cancel an invoice, pay with a purchase, accept part of a return, leave products off a count, expenses from the drawer, profit and loss over all shops
 
 Decisions answered (update §2 when each comes back): D1 ☐ D2 ☑ D3 ☐ D4 ☐ D5 ☐ D6 ☐ D7 ☐ D8 ☐ D9 ☐ D10 ☐ D11 ☐
 

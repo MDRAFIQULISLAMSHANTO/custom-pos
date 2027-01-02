@@ -42,5 +42,5 @@ test("the day book lists today's cash sale", async ({ page, browser }) => {
 test("staff have no accounting app", async ({ page }) => {
   await openCounter(page, "sonapur", "rahim", "123456");
   await page.goto("/accounting");
-  await expect(page).not.toHaveURL(/\/accounting/);
+  await expect(page).toHaveURL(/\/not-allowed$/);
 });

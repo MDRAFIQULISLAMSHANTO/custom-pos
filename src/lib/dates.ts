@@ -89,40 +89,43 @@ export function addMonthsToDate(date: string, months: number): string {
   return fmt(ny, nm, Math.min(d, lastDay));
 }
 
-const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: DHAKA_TZ,
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: true,
-});
+const MONTHS: Record<string, string[]> = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  bn: ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"],
+};
 
-const shortDateFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: DHAKA_TZ,
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
+const clockFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: DHAKA_TZ, hour: "numeric", minute: "2-digit", hour12: true });
 
-export function formatDateTime(value: string | Date): string {
-  return dateTimeFormatter.format(typeof value === "string" ? new Date(value) : value);
+/**
+ * Dates as people read them: "1 Jan 2027", or "1 জানুয়ারি 2027" in Bangla. Digits stay
+ * English in both, like every amount in the app.
+ */
+export function datesFor(locale: string) {
+  const months = (locale.startsWith("bn") ? MONTHS.bn : MONTHS.en) ?? [];
+  const dateOf = (value: string | Date) =>
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : businessDate(typeof value === "string" ? new Date(value) : value);
+  const formatDate = (value: string | Date) => {
+    const [y, m, d] = parts(dateOf(value));
+    return `${d} ${months[m - 1]} ${y}`;
+  };
+  return {
+    formatDate,
+    /** For a list or a chart, where the year is plain from the rest: "25 Dec". The year shows when it is not this one. */
+    formatDay: (value: string | Date) => {
+      const [y, m, d] = parts(dateOf(value));
+      return String(y) === todayDhaka().slice(0, 4) ? `${d} ${months[m - 1]}` : `${d} ${months[m - 1]} ${y}`;
+    },
+    formatDateTime: (value: string | Date) => `${formatDate(value)}, ${clockFormatter.format(typeof value === "string" ? new Date(value) : value)}`,
+    formatTime: (value: string | Date) => clockFormatter.format(typeof value === "string" ? new Date(value) : value),
+    /** A `YYYY-MM` month key, e.g. "Dec 2026". */
+    formatMonth: (month: string) => {
+      const [y, m] = parts(`${month}-01`);
+      return `${months[m - 1]} ${y}`;
+    },
+  };
 }
 
-export function formatDate(value: string | Date): string {
-  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return shortDateFormatter.format(startOf(value));
-  }
-  return shortDateFormatter.format(typeof value === "string" ? new Date(value) : value);
-}
-
-const monthFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: DHAKA_TZ, month: "short", year: "numeric" });
-
-/** A `YYYY-MM` month key, e.g. "Dec 2026". */
-export function formatMonth(month: string): string {
-  return monthFormatter.format(startOf(`${month}-01`));
-}
+export const { formatDate, formatDateTime, formatMonth } = datesFor("en");
 
 const hourFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: DHAKA_TZ,

@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { DatabaseZap, RotateCcw, Rocket, Trash2 } from "@/components/icons";
+import { DatabaseZap, RotateCcw, Trash2 } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
 import { logout } from "@/app/actions/auth";
 import {
@@ -13,15 +13,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { Badge } from "@/components/ui/badge";
+import { Notice } from "@/components/app/notice";
 
 export type DemoStatus = { demo_mode: boolean; shops: number; products: number; sales: number };
 
 type Action = "demo_load" | "demo_reset" | "demo_remove" | "go_live";
 
 /** A destructive step that only runs once the exact word is typed. */
-function TypedConfirm({ action, word, label, title, body, icon, variant, onRun, busy }: {
-  action: Action; word: string; label: string; title: string; body: ReactNode; icon: ReactNode;
+function TypedConfirm({ action, word, label, title, body, variant, onRun, busy }: {
+  action: Action; word: string; label: string; title: string; body: ReactNode;
   variant: "default" | "outline" | "destructive"; onRun: (action: Action) => void; busy: boolean;
 }) {
   const t = useTranslations("settings.demo");
@@ -31,7 +31,7 @@ function TypedConfirm({ action, word, label, title, body, icon, variant, onRun, 
   return (
     <AlertDialog onOpenChange={(open) => !open && setTyped("")}>
       <AlertDialogTrigger asChild>
-        <Button variant={variant} disabled={busy}>{icon} {label}</Button>
+        <Button variant={variant} disabled={busy}>{label}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -57,68 +57,79 @@ function TypedConfirm({ action, word, label, title, body, icon, variant, onRun, 
   );
 }
 
-export function DemoData({ status }: { status: DemoStatus }) {
+/** Runs one of the steps and says so while it works: a reload of a month of sales takes seconds. */
+function useDemoAction() {
   const t = useTranslations("settings.demo");
   const { run, refreshing } = useRpc();
-  const [busy, setBusy] = useState<Action | null>(null);
-  const empty = status.shops === 0 && status.products === 0;
-
+  const [busy, setBusy] = useState(false);
   const onRun = async (action: Action) => {
-    setBusy(action);
+    setBusy(true);
     const live = action === "go_live";
     const { error } = await run(action, {}, { success: t(`done.${action}`), refresh: !live });
-    setBusy(null);
+    setBusy(false);
     // Go-live ends every depot admin session, this one included. The app's
     // own logout clears the cookies and redirects on the server, so no
     // signed-in screen survives in the client router cache.
     if (live && !error) await logout("signed_out");
   };
+  return { onRun, working: busy || refreshing };
+}
 
-  if (!status.demo_mode) {
-    return (
-      <div className="flex flex-wrap items-center gap-3">
-        <Badge variant="success">{t("live")}</Badge>
-        <p className="text-sm text-muted-foreground">{t("statusOff")}</p>
+function Working() {
+  const t = useTranslations("settings.demo");
+  return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner /> {t("working")}</p>;
+}
+
+function Row({ icon, title, body, action }: { icon: ReactNode; title: string; body: string; action: ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-center gap-3 py-4 first:pt-0 last:pb-0">
+      <span className="text-muted-foreground [&>svg]:size-5" aria-hidden>{icon}</span>
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="font-display text-sm font-medium">{title}</p>
+        <p className="text-sm text-muted-foreground">{body}</p>
       </div>
-    );
-  }
+      {action}
+    </li>
+  );
+}
 
-  const working = busy !== null || refreshing;
+/** Sample data: load it, load it again or clear it away. */
+export function PracticeActions({ empty }: { empty: boolean }) {
+  const t = useTranslations("settings.demo");
+  const { onRun, working } = useDemoAction();
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="warning">{t("demo")}</Badge>
-          <p className="text-sm">{t("statusOn")}</p>
-        </div>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {t("counts", { shops: status.shops, products: status.products, sales: status.sales })}
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
+      <ul className="divide-y">
         {empty ? (
-          <TypedConfirm action="demo_load" word="LOAD" label={t("load")} title={t("loadTitle")} body={t("loadBody")}
-            icon={<DatabaseZap />} variant="default" onRun={onRun} busy={working} />
+          <Row icon={<DatabaseZap />} title={t("load")} body={t("loadBody")} action={
+            <TypedConfirm action="demo_load" word="LOAD" label={t("load")} title={t("loadTitle")} body={t("loadBody")} variant="default" onRun={onRun} busy={working} />} />
         ) : (
           <>
-            <TypedConfirm action="demo_reset" word="RESET" label={t("reset")} title={t("resetTitle")} body={t("resetBody")}
-              icon={<RotateCcw />} variant="outline" onRun={onRun} busy={working} />
-            <TypedConfirm action="demo_remove" word="REMOVE" label={t("remove")} title={t("removeTitle")} body={t("removeBody")}
-              icon={<Trash2 />} variant="destructive" onRun={onRun} busy={working} />
+            <Row icon={<RotateCcw />} title={t("reset")} body={t("resetBody")} action={
+              <TypedConfirm action="demo_reset" word="RESET" label={t("reset")} title={t("resetTitle")} body={t("resetBody")} variant="outline" onRun={onRun} busy={working} />} />
+            <Row icon={<Trash2 />} title={t("remove")} body={t("removeBody")} action={
+              <TypedConfirm action="demo_remove" word="REMOVE" label={t("remove")} title={t("removeTitle")} body={t("removeBody")} variant="destructive" onRun={onRun} busy={working} />} />
           </>
         )}
-        <TypedConfirm action="go_live" word="GO LIVE" label={t("goLive")} title={t("goLiveTitle")}
-          body={<>{t("goLiveBody")} {t("goLivePassword")}</>}
-          icon={<Rocket />} variant="default" onRun={onRun} busy={working} />
-      </div>
+      </ul>
+      {working && <Working />}
+    </div>
+  );
+}
 
-      {working && (
-        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner /> {t("working")}
-        </p>
-      )}
-      <p className="text-xs text-muted-foreground">{t("goLiveHint")}</p>
+/** The step from practice to real records. It cannot be taken back, so the word is typed. */
+export function GoLive() {
+  const t = useTranslations("settings.demo");
+  const tl = useTranslations("settings.live");
+  const { onRun, working } = useDemoAction();
+  return (
+    <div className="flex flex-col gap-4">
+      <Notice tone="warning">{tl("permanent")}</Notice>
+      <div className="self-end">
+        <TypedConfirm action="go_live" word="GO LIVE" label={t("goLive")} title={t("goLiveTitle")}
+          body={<>{t("goLiveBody")} {t("goLivePassword")}</>} variant="default" onRun={onRun} busy={working} />
+      </div>
+      {working && <Working />}
     </div>
   );
 }

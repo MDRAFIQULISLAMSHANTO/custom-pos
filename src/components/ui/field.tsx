@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
+import { useTranslations } from "next-intl"
 
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
@@ -72,8 +73,14 @@ const fieldVariants = cva(
 function Field({
   className,
   orientation = "vertical",
+  missing,
+  children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
+}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants> & {
+  /** Said under a required control that is still empty when a save is tried. */
+  missing?: string
+}) {
+  const t = useTranslations("common")
   return (
     <div
       role="group"
@@ -81,7 +88,10 @@ function Field({
       data-orientation={orientation}
       className={cn(fieldVariants({ orientation }), className)}
       {...props}
-    />
+    >
+      {children}
+      <p data-slot="field-missing" role="alert" className="text-sm text-danger-text">{missing ?? t("fillThis")}</p>
+    </div>
   )
 }
 

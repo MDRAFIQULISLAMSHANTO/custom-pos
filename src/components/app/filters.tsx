@@ -7,6 +7,7 @@ import { Search, SlidersHorizontal, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/app/date-input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Segmented, SegmentedItem, TabBar } from "@/components/app/tabs";
 import { presetRange } from "@/lib/params";
@@ -24,6 +25,8 @@ function useParamSetter() {
       if (v === null || v === "") next.delete(k);
       else next.set(k, v);
     }
+    // Another filter means another list: start it from its first page.
+    if (!("page" in values)) next.delete("page");
     start(() => router.replace(`${pathname}?${next.toString()}`));
   };
   return { set, pending, params };
@@ -31,9 +34,11 @@ function useParamSetter() {
 
 const PRESETS = ["today", "yesterday", "last30", "thisMonth", "lastMonth", "thisYear"] as const;
 
-export function PeriodFilter({ from, to, optional }: {
+export function PeriodFilter({ from, to, optional, plain }: {
   from: string | null;
   to: string | null;
+  /** In a title row: no label on the box, its choice says it. */
+  plain?: boolean;
   /** The list shows every date until one is chosen. */
   optional?: boolean;
 }) {
@@ -43,45 +48,47 @@ export function PeriodFilter({ from, to, optional }: {
   // The preset is where almost every visit starts, so it leads, and it shows
   // the period actually in force. A select stuck on "Period…" never told the
   // reader which range the figures below it were for.
-  const current = any ? "any" : PRESETS.find((p) => {
+  const preset = PRESETS.find((p) => {
     const r = presetRange(p);
     return r.from === from && r.to === to;
   });
+  // The two dates show only for a range of one's own; a preset says it in one word.
+  const [choosing, setChoosing] = useState(false);
+  const current = choosing ? "custom" : any ? "any" : (preset ?? "custom");
   return (
-    // max-w-full: as an item of a wrapping filter strip this row otherwise keeps
-    // its one-line width (345px at 360) and pushes the page sideways instead
-    // of letting the dates wrap under the period.
-    <div className="flex max-w-full flex-wrap items-end gap-2" aria-busy={pending}>
-      <label className="flex min-w-0 flex-col gap-1">
-        <span className="meta-label">{t("period")}</span>
+    <div className={cn("flex w-full max-w-full flex-wrap items-end gap-3 md:w-auto", current === "custom" && "md:flex-nowrap")} aria-busy={pending}>
+      <label className="field-box flex w-full min-w-0 flex-col md:w-44">
+        <span className={plain ? "sr-only" : "box-label"}>{t("period")}</span>
         <NativeSelect
-          className="w-40"
-          value={current ?? ""}
+          className="w-full"
+          value={current}
           onChange={(e) => {
-            const p = e.target.value as (typeof PRESETS)[number] | "any" | "";
+            const p = e.target.value as (typeof PRESETS)[number] | "any" | "custom";
+            setChoosing(p === "custom");
             if (p === "any") set({ from: null, to: null });
-            else if (p) set(presetRange(p));
+            else if (p !== "custom") set(presetRange(p));
           }}
         >
           {optional && <NativeSelectOption value="any">{t("anyTime")}</NativeSelectOption>}
-          {!current && <NativeSelectOption value="">{t("custom")}</NativeSelectOption>}
           {PRESETS.map((p) => (
             <NativeSelectOption key={p} value={p}>{t(p)}</NativeSelectOption>
           ))}
+          <NativeSelectOption value="custom">{t("custom")}</NativeSelectOption>
         </NativeSelect>
       </label>
-      {/* Two dates side by side even at 360px: they are one range, and stacking
-          them read as two unrelated questions. */}
-      <div className="flex min-w-0 flex-1 basis-full gap-2 sm:flex-initial sm:basis-auto">
-        <label className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-initial">
-          <span className="meta-label">{t("from")}</span>
-          <Input type="date" value={from ?? ""} max={to ?? undefined} onChange={(e) => set({ from: e.target.value })} className="min-w-0 sm:w-40" />
-        </label>
-        <label className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-initial">
-          <span className="meta-label">{t("to")}</span>
-          <Input type="date" value={to ?? ""} min={from ?? undefined} onChange={(e) => set({ to: e.target.value })} className="min-w-0 sm:w-40" />
-        </label>
-      </div>
+      {current === "custom" && (
+        // Side by side even at 360px: they are one range.
+        <div className="flex min-w-0 flex-1 basis-full gap-2 md:flex-initial md:basis-auto">
+          <label className="field-box flex min-w-0 flex-1 flex-col md:w-40 md:flex-initial">
+            <span className="box-label">{t("from")}</span>
+            <DateInput value={from ?? ""} max={to ?? undefined} onChange={(e) => set({ from: e.target.value })} />
+          </label>
+          <label className="field-box flex min-w-0 flex-1 flex-col md:w-40 md:flex-initial">
+            <span className="box-label">{t("to")}</span>
+            <DateInput value={to ?? ""} min={from ?? undefined} onChange={(e) => set({ to: e.target.value })} />
+          </label>
+        </div>
+      )}
     </div>
   );
 }
@@ -91,18 +98,21 @@ export function ShopFilter({
   value,
   allowAll = true,
   paramName = "shop",
+  plain,
 }: {
   shops: { id: string; name: string }[];
   value: string | null;
   allowAll?: boolean;
   paramName?: string;
+  /** In a title row: no label on the box, its choice says it. */
+  plain?: boolean;
 }) {
   const t = useTranslations("common");
   const { set, pending } = useParamSetter();
   return (
-    <label className="flex w-full flex-col gap-1 md:w-auto" aria-busy={pending}>
-      <span className="meta-label">{t("shop")}</span>
-      <NativeSelect className="w-full md:w-52" value={value ?? ""} onChange={(e) => set({ [paramName]: e.target.value || null })}>
+    <label className={cn("field-box flex w-full flex-col md:w-48", plain && "md:w-44")} aria-busy={pending}>
+      <span className={plain ? "sr-only" : "box-label"}>{t("shop")}</span>
+      <NativeSelect className="w-full" value={value ?? ""} onChange={(e) => set({ [paramName]: e.target.value || null })}>
         {allowAll && <NativeSelectOption value="">{t("allShops")}</NativeSelectOption>}
         {shops.map((s) => (
           <NativeSelectOption key={s.id} value={s.id}>{s.name}</NativeSelectOption>
@@ -128,9 +138,9 @@ export function SelectFilter({
 }) {
   const { set, pending } = useParamSetter();
   return (
-    <label className="flex w-full flex-col gap-1 md:w-auto" aria-busy={pending}>
-      <span className="meta-label">{label}</span>
-      <NativeSelect className="w-full md:w-52" value={value ?? ""} onChange={(e) => set({ [paramName]: e.target.value || null })}>
+    <label className="field-box flex w-full flex-col md:w-44" aria-busy={pending}>
+      <span className="box-label">{label}</span>
+      <NativeSelect className="w-full" value={value ?? ""} onChange={(e) => set({ [paramName]: e.target.value || null })}>
         <NativeSelectOption value="">{allLabel}</NativeSelectOption>
         {options.map((o) => (
           <NativeSelectOption key={o.value} value={o.value}>{o.label}</NativeSelectOption>
@@ -159,38 +169,41 @@ export function SearchFilter({ placeholder, paramName = "q" }: { placeholder: st
     if (v.trim() !== applied) set({ [paramName]: v.trim() || null });
   };
   return (
-    <form role="search" className="relative min-w-0 flex-1 md:w-72 md:flex-none" aria-busy={pending} onSubmit={(e) => { e.preventDefault(); apply(value); }}>
-      <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-subtle-foreground" aria-hidden />
-      <Input
-        value={value}
-        onChange={(e) => {
-          const v = e.target.value;
-          setValue(v);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => apply(v), 350);
-        }}
-        placeholder={placeholder}
-        aria-label={t("search")}
-        enterKeyHint="search"
-        className="pr-11 pl-11"
-      />
-      {value && (
-        <button
-          type="button"
-          onClick={() => { setValue(""); apply(""); }}
-          aria-label={t("clearSearch")}
-          className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-subtle-foreground hover:text-foreground"
-        >
-          <X className="size-4" aria-hidden />
-        </button>
-      )}
+    <form role="search" className="field-box min-w-0 flex-1" aria-busy={pending} onSubmit={(e) => { e.preventDefault(); apply(value); }}>
+      <span className="box-label" aria-hidden>{t("search")}</span>
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-subtle-foreground" aria-hidden />
+        <Input
+          value={value}
+          onChange={(e) => {
+            const v = e.target.value;
+            setValue(v);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => apply(v), 350);
+          }}
+          placeholder={placeholder}
+          aria-label={t("search")}
+          enterKeyHint="search"
+          className="pr-11 pl-12"
+        />
+        {value && (
+          <button
+            type="button"
+            onClick={() => { setValue(""); apply(""); }}
+            aria-label={t("clearSearch")}
+            className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-subtle-foreground hover:text-foreground"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        )}
+      </div>
     </form>
   );
 }
 
 /**
- * The strip a list's filters live in: search first, then the drop-downs, then how
- * many rows are left. On a phone the drop-downs wait behind one button that says how
+ * The top of a list's card: a long search box, then the drop-downs, then how many rows
+ * are left. Put the `DataList` right after it and the two join into one card (globals.css). On a phone the drop-downs wait behind one button that says how
  * many are on, so the list itself starts on the first screen.
  */
 export function FilterBar({
@@ -218,31 +231,51 @@ export function FilterBar({
   const on = keys.filter((k) => params.get(k)).length;
   const clearable = on > 0 || Boolean(search && params.get("q"));
   return (
-    <div className="mb-4 flex flex-col gap-2 print:hidden">
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:gap-x-4">
+    <div className="filter-card flex flex-col gap-3 print:hidden">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+        {search && <div className="flex md:min-w-60 md:flex-1"><SearchFilter placeholder={search} /></div>}
         {pinned}
-        {search && <div className="flex"><SearchFilter placeholder={search} /></div>}
         {children && (
-          <div className={cn("flex-col gap-3 md:flex md:flex-row md:flex-wrap md:items-end md:gap-x-4", open ? "flex" : "hidden")}>{children}</div>
-        )}
-        {(clearable || meta || children) && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:ml-auto md:min-h-9 md:justify-end">
-            {children && (
-              <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="md:hidden">
-                <SlidersHorizontal /> {on > 0 ? t("filtersOn", { count: on }) : t("filters")}
-              </Button>
-            )}
-            <span className="ml-auto text-sm text-muted-foreground tabular-nums md:order-2 md:ml-0">{meta}</span>
-            {clearable && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => set(Object.fromEntries([...keys, "q"].map((k) => [k, null])))}>
-                <X /> {t("clearFilters")}
-              </Button>
-            )}
-          </div>
+          <div className={cn("flex-col gap-3 md:contents", open ? "flex" : "hidden")}>{children}</div>
         )}
       </div>
-      {note && <p role="status" className="px-1 text-sm text-muted-foreground">{note}</p>}
+      {(clearable || meta || children) && (
+        <div className={cn("flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1", !clearable && !meta && "md:hidden")}>
+          <span className="text-sm text-muted-foreground tabular-nums">{meta}</span>
+          {clearable && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => set(Object.fromEntries([...keys, "q"].map((k) => [k, null])))}>
+              <X /> {t("clearFilters")}
+            </Button>
+          )}
+          {children && (
+            <Button type="button" variant="outline" size="sm" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="ml-auto md:hidden">
+              <SlidersHorizontal /> {on > 0 ? t("filtersOn", { count: on }) : t("filters")}
+            </Button>
+          )}
+        </div>
+      )}
+      {note && <p role="status" className="text-sm text-muted-foreground">{note}</p>}
     </div>
+  );
+}
+
+/** Takes the date filter off a list that has nothing in the chosen dates. */
+export function ShowAllDates() {
+  const t = useTranslations("common");
+  const { set } = useParamSetter();
+  return <Button type="button" variant="outline" onClick={() => set({ from: null, to: null, type: null })}>{t("showAllDates")}</Button>;
+}
+
+/** The last 1, 7 or 30 days, as one switch. */
+export function DaysFilter({ value }: { value: number }) {
+  const t = useTranslations("common");
+  const { set } = useParamSetter();
+  return (
+    <Segmented type="single" value={String(value)} onValueChange={(v) => v && set({ days: v === "7" ? null : v })} aria-label={t("period")}>
+      <SegmentedItem value="1">{t("days1")}</SegmentedItem>
+      <SegmentedItem value="7">{t("days7")}</SegmentedItem>
+      <SegmentedItem value="30">{t("days30")}</SegmentedItem>
+    </Segmented>
   );
 }
 
@@ -260,61 +293,21 @@ export function GroupFilter({ value }: { value: "day" | "month" | "year" }) {
 
 /**
  * The view switch at the top of a screen. It is a tab bar, not a filter: it
- * changes what you are looking at, so it reads as a bar above the filter
- * strip rather than as another control inside it.
+ * changes what you are looking at, so it sits above the list card.
  */
 export function TabFilter({
   value,
   options,
   paramName = "tab",
   label,
+  className,
 }: {
   value: string;
   options: { value: string; label: string; count?: number }[];
   paramName?: string;
   label?: string;
+  className?: string;
 }) {
   const { set } = useParamSetter();
-  return <TabBar aria-label={label} value={value} options={options} onChange={(v) => set({ [paramName]: v })} />;
-}
-
-/**
- * Ten report names in one wrapping row of pills was the densest thing on the
- * screen and told you nothing about where you were. On a wide screen they
- * become a rail you read down, the way the reports are grouped in the menu;
- * on a phone they stay a single scrolling strip.
- */
-export function SectionNav({
-  value,
-  options,
-  paramName = "tab",
-}: {
-  value: string;
-  options: { value: string; label: string }[];
-  paramName?: string;
-}) {
-  const { set } = useParamSetter();
-  return (
-    <>
-      <div className="md:hidden">
-        <TabBar value={value} options={options} onChange={(v) => set({ [paramName]: v })} />
-      </div>
-      <nav className="hidden md:sticky md:top-20 md:flex md:flex-col md:gap-0.5 md:self-start print:hidden">
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            aria-current={o.value === value ? "page" : undefined}
-            onClick={() => set({ [paramName]: o.value })}
-            className={cn(
-              "flex h-9 items-center rounded-lg px-3 text-left text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground",
-              o.value === value && "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground",
-            )}
-          >
-            <span className="truncate">{o.label}</span>
-          </button>
-        ))}
-      </nav>
-    </>
-  );
+  return <TabBar className={className} aria-label={label} value={value} options={options} onChange={(v) => set({ [paramName]: v })} />;
 }

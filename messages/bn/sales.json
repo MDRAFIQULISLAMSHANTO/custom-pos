@@ -23,7 +23,18 @@
   "returnsOff": "ক্রেতার ফেরত বন্ধ আছে।",
   "alreadyReturned": "{count}টি আগেই ফেরত বা অপেক্ষমাণ",
   "returns": "এই বিলের ফেরত",
-  "searchPlaceholder": "বিল নং বা ক্রেতা",
+  "searchPlaceholder": "বিল নম্বর, ক্রেতা বা ফোন",
   "promo": "প্রোমো",
-  "lineDiscount": "{amount} প্রোমো ছাড়"
+  "lineDiscount": "{amount} প্রোমো ছাড়",
+  "pickReturn": "কোনটি কয়টি ফেরত এল তা দিন।",
+  "description": "আবার প্রিন্ট বা ফেরতের জন্য বিল খুঁজুন।",
+  "count": "{count}টি বিল",
+  "billNo": "বিল",
+  "paidBy": "পেমেন্ট",
+  "state": {
+    "completed": "সম্পন্ন",
+    "pending": "ফেরত অপেক্ষায়",
+    "returned": "ফেরত হয়েছে",
+    "declined": "ফেরত নেওয়া হয়নি"
+  }
 }

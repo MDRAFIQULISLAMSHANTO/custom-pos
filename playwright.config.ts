@@ -21,6 +21,8 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: base,
+    // A missing button fails here, not at the end of a long journey.
+    actionTimeout: 20_000,
     trace: "retain-on-failure",
   },
   projects: [

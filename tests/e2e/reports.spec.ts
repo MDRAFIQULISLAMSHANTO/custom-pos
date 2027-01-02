@@ -18,30 +18,30 @@ test("the depot overview reports purchases, invoices, dues and stock value", asy
 // when the share has not been set. Feni is seeded at 40%; Companiganj is not set.
 test("a partnership P&L splits the profit when the share is set", async ({ page }) => {
   await signIn(page, "depot");
-  await page.goto(`/reports?tab=pnl&shop=${FENI}`);
-  await expect(page.getByText("Gross profit")).toBeVisible();
-  await expect(page.getByText("Depot's share (40%)")).toBeVisible();
-  await expect(page.getByText("Partner's share")).toBeVisible();
+  await page.goto(`/reports?tab=share&shop=${FENI}`);
+  await expect(shown(page, "Gross profit")).toBeVisible();
+  await expect(shown(page, "40%")).toBeVisible();
+  await expect(shown(page, "Profit to share")).toBeVisible();
   await noHorizontalScroll(page);
 });
 
 test("a partnership with no share set says so instead of guessing a split", async ({ page }) => {
   await signIn(page, "depot");
-  await page.goto(`/reports?tab=pnl&shop=${COMPANIGANJ}`);
+  await page.goto(`/reports?tab=share&shop=${COMPANIGANJ}`);
   await expect(page.getByText(/Share not set/)).toBeVisible();
-  await expect(page.getByText(/Depot's share \(/)).toHaveCount(0);
+  await expect(page.getByText(/^\d+%$/)).toHaveCount(0);
 });
 
 test("the partner sees exactly the report the depot sees", async ({ page }) => {
   await signIn(page, "feni");
-  await page.goto("/reports?tab=pnl");
-  await expect(page.getByText("Depot's share (40%)")).toBeVisible();
+  await page.goto("/reports?tab=share");
+  await expect(shown(page, "40%")).toBeVisible();
   await expect(page.getByText(/The depot and the partner see exactly this report/)).toBeVisible();
 });
 
 test("staff sales and hours are reported per person", async ({ page }) => {
   await signIn(page, "sonapur");
   await page.goto("/reports?tab=staff");
-  await expect(page.getByText("Sales by staff")).toBeVisible();
+  await expect(page.getByText("By seller")).toBeVisible();
   await expect(shown(page, "Rahim")).toBeVisible();
 });

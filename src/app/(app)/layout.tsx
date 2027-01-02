@@ -13,8 +13,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const sessionId = await getSessionId();
   return (
     <AppProvider value={ctx}>
-      <AppShell>{children}</AppShell>
-      <SessionGuard sessionId={sessionId} />
+      <SessionGuard sessionId={sessionId}>
+        <AppShell>{children}</AppShell>
+      </SessionGuard>
     </AppProvider>
   );
 }

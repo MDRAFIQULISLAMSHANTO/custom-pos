@@ -20,7 +20,7 @@ export function assertPaisa(value: unknown): asserts value is Paisa {
   }
 }
 
-/** `10000000` → `৳1,00,000.00`; negatives as `−৳300.00`. */
+/** `10000000` → `৳1,00,000`, `1250` → `৳12.50`; negatives as `−৳300`. Paisa show only when there are any. */
 export function formatBDT(paisa: Paisa, options: { signed?: boolean } = {}): string {
   assertPaisa(paisa);
   const negative = paisa < 0;
@@ -28,17 +28,7 @@ export function formatBDT(paisa: Paisa, options: { signed?: boolean } = {}): str
   const whole = Math.trunc(abs / 100);
   const fraction = String(abs % 100).padStart(2, "0");
   const sign = negative ? MINUS : options.signed && paisa > 0 ? "+" : "";
-  return `${sign}৳${groupFormatter.format(whole)}.${fraction}`;
-}
-
-/**
- * Stat-card form (DESIGN.md §8): drops `.00` on whole taka so six- and
- * seven-figure amounts fit a two-up card grid at 360px. Keeps paisa when there
- * are any, and keeps the sign rules of `formatBDT`.
- */
-export function formatBDTCompact(paisa: Paisa, options: { signed?: boolean } = {}): string {
-  const full = formatBDT(paisa, options);
-  return paisa % 100 === 0 ? full.slice(0, -3) : full;
+  return `${sign}৳${groupFormatter.format(whole)}${abs % 100 === 0 ? "" : `.${fraction}`}`;
 }
 
 /** Parses a typed taka amount (`"12.50"`, `"1,00,000"`, `"৳ 400"`) into paisa. */

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/data";
 import { getContext } from "@/lib/session";
 import { formatBDT } from "@/lib/money";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { getPaper } from "@/lib/paper";
 import { AutoPrint } from "../../auto-print";
 import { Roll } from "../../roll";
@@ -29,6 +29,7 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await getContext();
   const t = await getTranslations("print");
+  const { formatDateTime } = await getDates();
   const tc = await getTranslations("common");
   const { id } = await params;
   const supabase = await db();

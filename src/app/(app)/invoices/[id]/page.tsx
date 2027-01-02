@@ -3,13 +3,17 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/session";
 import { db, getProfilesMap } from "@/lib/data";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
 import { Money } from "@/components/app/money";
 import { Facts, Section } from "@/components/app/card-section";
 import { StatusBadge } from "@/components/app/status-badge";
 import { PrintButton } from "@/components/app/print-button";
+import { Notice } from "@/components/app/notice";
+import { docNo } from "@/lib/doc-no";
+import { InvoiceStatus } from "../invoice-status";
+import { CancelInvoiceButton, ChallanButton } from "./invoice-actions";
 import { ConfirmReceipt } from "./confirm-receipt";
 import { SettleShortage } from "@/components/app/settle-shortage";
 
@@ -22,6 +26,7 @@ type Shortage = { id: string; invoice_item_id: string; qty: number; resolution: 
 export default async function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("invoices");
+  const { formatDate, formatDateTime } = await getDates();
   const tc = await getTranslations("common");
   const ts = await getTranslations("shortage");
   const { id } = await params;
@@ -38,18 +43,41 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
   const canConfirm = ctx.role === "shop_admin" && inv.shop_id === ctx.shop.id && inv.status === "sent";
   const shop = inv.shops as unknown as { name: string; type: string } | null;
 
+  const depotUser = ctx.role === "depot_admin";
+  const units = rows.reduce((a, r) => a + r.qty, 0);
+  const missing = shortageRows.reduce((a, s) => a + s.qty, 0);
+  const { data: due } = canConfirm
+    ? await supabase.rpc("shop_dues").eq("shop_id", inv.shop_id).maybeSingle<{ due_paisa: number }>()
+    : { data: null };
+  const reason = ["wrongShop", "wrongGoods", "shopAsked"].includes(inv.cancel_reason) ? t(`reasons.${inv.cancel_reason}` as never) : inv.cancel_reason;
+
   return (
     <>
       <PageHeader
-        title={t("number", { no: inv.invoice_no })}
-        description={`${shop?.name ?? ""} · ${formatDateTime(inv.created_at)}`}
+        title={docNo("invoice", inv.invoice_no)}
+        description={depotUser ? t("toShopOn", { shop: shop?.name ?? "", date: formatDateTime(inv.created_at) }) : t("fromDepotOn", { date: formatDateTime(inv.created_at) })}
         backHref="/invoices"
         backLabel={t("title")}
-        actions={<PrintButton href={`/print/invoice/${inv.id}`} label={t("printInvoice")} />}
+        actions={
+          <>
+            {depotUser && inv.status === "sent" && <CancelInvoiceButton id={inv.id} no={inv.invoice_no} shop={shop?.name ?? ""} units={units} />}
+            <ChallanButton
+              id={inv.id} no={inv.invoice_no} shop={shop?.name ?? ""} date={formatDate(inv.created_at)}
+              items={rows.map((r) => ({ id: r.id, name: r.products?.name ?? "—", qty: r.qty, unitPaisa: r.unit_price_paisa, totalPaisa: r.line_total_paisa }))}
+            />
+            <PrintButton href={`/print/invoice/${inv.id}`} label={t("printInvoice")} />
+          </>
+        }
       />
+      {inv.status === "cancelled" && (
+        <Notice tone="warning" className="mb-4">
+          {t("cancelledOn", { date: formatDateTime(inv.cancelled_at), name: people.get(inv.cancelled_by) ?? "—", reason: reason ?? "—" })} {t("goodsWere", { place: inv.cancel_goods_at ?? "depot" })}
+        </Notice>
+      )}
+      {depotUser && inv.status === "sent" && inv.billing_mode === "on_arrival" && <Notice className="mb-4">{t("reservedNote")}</Notice>}
       <Facts
         items={[
-          { label: tc("status"), value: <StatusBadge status={inv.status} /> },
+          { label: tc("status"), value: <InvoiceStatus status={inv.status} missing={missing} forShop={!depotUser} /> },
           { label: t("billingMode"), value: t(`billing.${inv.billing_mode}` as never) },
           { label: t("ordered"), value: <Money paisa={inv.total_paisa} /> },
           { label: t("receivedTotal"), value: <Money paisa={inv.received_total_paisa} /> },
@@ -65,7 +93,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       </Facts>
 
       {canConfirm ? (
-        <ConfirmReceipt invoiceId={inv.id} items={rows} />
+        <ConfirmReceipt invoiceId={inv.id} items={rows} owes={Number(due?.due_paisa ?? 0)} billed={inv.billing_mode === "on_arrival"} />
       ) : (
         <DataList
           rows={rows}
@@ -78,7 +106,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           columns={[
             { key: "name", header: tc("product"), cell: (r) => r.products?.name ?? "—" },
             { key: "qty", header: t("ordered"), align: "right", cell: (r) => r.qty },
-            { key: "recv", header: t("received"), align: "right", cell: (r) => r.received_qty ?? "—" },
+            { key: "recv", header: t("accepted"), align: "right", cell: (r) => r.received_qty ?? "—" },
             { key: "price", header: t("unitPrice"), align: "right", cell: (r) => <Money paisa={r.unit_price_paisa} /> },
             { key: "total", header: tc("total"), align: "right", cell: (r) => <Money paisa={r.line_total_paisa} /> },
           ]}

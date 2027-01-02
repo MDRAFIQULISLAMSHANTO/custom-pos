@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
 import { db, rpc } from "@/lib/data";
 import { param, searchTerm, type SearchParams } from "@/lib/params";
-import { formatDate, todayDhaka } from "@/lib/dates";
+import { todayDhaka } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { formatBDT } from "@/lib/money";
 import { PageHeader } from "@/components/app/page-header";
 import { DataList } from "@/components/app/data-list";
@@ -32,6 +33,7 @@ type State = "running" | "scheduled" | "paused" | "ended" | "used_up";
 export default async function PromotionsPage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("promotions");
+  const { formatDate } = await getDates();
   const tc = await getTranslations("common");
   const sp = await searchParams;
   const view = param(sp, "view") === "stopped" ? "stopped" : param(sp, "view") === "all" ? "all" : "live";
@@ -117,6 +119,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: S
       />
       <FilterBar search={t("searchPlaceholder")} meta={tc("rows", { count: rows.length })} />
       <DataList
+        sp={sp}
         rows={rows}
         rowKey={(c) => c.id}
         empty={q ? <EmptyState title={tc("noMatch")} /> : <EmptyState title={view === "live" ? t("emptyLive") : t("empty")} action={newButton} />}
@@ -127,13 +130,13 @@ export default async function PromotionsPage({ searchParams }: { searchParams: S
           rightSub: actions(c),
         })}
         columns={[
-          { key: "code", header: t("code"), cell: (c) => <span className="flex flex-col"><span className="font-mono tracking-wider">{c.code}</span><span className="text-xs text-muted-foreground">{c.name}</span></span> },
+          { key: "code", header: t("offer"), sort: (c) => c.name, cell: (c) => <span className="flex flex-col"><span className="font-display font-medium">{c.name}</span><span className="font-mono text-xs tracking-wider text-muted-foreground">{c.code}</span></span> },
           { key: "discount", header: t("discount"), cell: (c) => <span className="flex flex-col"><span>{discount(c)}</span><span className="text-xs text-muted-foreground">{rules(c)}</span></span> },
           { key: "where", header: t("shops"), cell: (c) => <span className="text-sm">{where(c)}</span> },
-          { key: "dates", header: t("dates"), cell: dates },
-          { key: "uses", header: t("usesCol"), align: "right", cell: uses },
-          { key: "given", header: t("given"), align: "right", cell: (c) => <Money paisa={c.given} /> },
-          { key: "status", header: tc("status"), cell: (c) => <StatusBadge status={`promo_${c.state}`} /> },
+          { key: "dates", header: t("dates"), sort: (c) => c.starts_on, cell: dates },
+          { key: "uses", header: t("usesCol"), align: "right", sort: (c) => c.uses, cell: uses },
+          { key: "given", header: t("given"), align: "right", sort: (c) => c.given, className: "hidden xl:table-cell", cell: (c) => <Money paisa={c.given} /> },
+          { key: "status", header: tc("status"), sort: (c) => c.state, cell: (c) => <StatusBadge status={`promo_${c.state}`} /> },
           { key: "actions", header: "", align: "right", cell: actions },
         ]}
       />

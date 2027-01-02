@@ -6,10 +6,9 @@ import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { staffEmail } from "@/lib/staff-email";
+import { LOCK_COOKIE, SESSION_COOKIE } from "@/lib/lock-cookie";
 
 export type LoginState = { error?: "failed" | "locked" | "inactive" } | undefined;
-
-const SESSION_COOKIE = "pos_session";
 
 const staffSchema = z.object({
   shopCode: z.string().trim().regex(/^[a-zA-Z0-9]{2,20}$/),
@@ -55,6 +54,7 @@ export async function loginStaff(_: LoginState, form: FormData): Promise<LoginSt
   if (!parsed.success) return { error: "failed" };
   const result = await signIn(staffEmail(parsed.data.shopCode, parsed.data.username), parsed.data.pin);
   if (result?.error) return result;
+  await rememberTab("staff");
   redirect("/");
 }
 
@@ -63,7 +63,13 @@ export async function loginAdmin(_: LoginState, form: FormData): Promise<LoginSt
   if (!parsed.success) return { error: "failed" };
   const result = await signIn(parsed.data.email.toLowerCase(), parsed.data.password);
   if (result?.error) return result;
+  await rememberTab("admin");
   redirect("/");
+}
+
+/** A counter's phone opens on the counter form next time, an office computer on the admin one. */
+async function rememberTab(tab: "admin" | "staff") {
+  (await cookies()).set("login_as", tab, { path: "/login", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: true });
 }
 
 export async function logout(reason?: string) {
@@ -75,6 +81,7 @@ export async function logout(reason?: string) {
   // because the same user signed in elsewhere would end that new sign-in too.
   await supabase.auth.signOut({ scope: "local" });
   store.delete(SESSION_COOKIE);
+  store.delete(LOCK_COOKIE);
   redirect(reason ? `/login?reason=${encodeURIComponent(reason)}` : "/login");
 }
 
@@ -83,18 +90,45 @@ export async function getSessionId() {
   return store.get(SESSION_COOKIE)?.value ?? null;
 }
 
-/** Idle-lock unlock: re-checks the PIN (staff) or password (admins). */
-export async function verifyUnlock(secret: string): Promise<boolean> {
-  const supabase = await supabaseServer();
+export type SecretResult = { error?: "wrong" | "locked" | "weak" | "failed" };
+
+/** Is this the signed-in person's own PIN or password? Wrong tries count like sign-in tries. */
+async function checkSecret(supabase: Awaited<ReturnType<typeof supabaseServer>>, secret: string): Promise<SecretResult> {
   const { data } = await supabase.auth.getUser();
   const email = data.user?.email;
-  if (!email || !secret) return false;
+  if (!email || !secret) return { error: "wrong" };
   const admin = supabaseAdmin();
   const { data: locked } = await admin.rpc("svc_login_locked", { p_login: email });
-  if (locked) return false;
+  if (locked) return { error: "locked" };
   const { error } = await supabase.auth.signInWithPassword({ email, password: secret });
   await admin.rpc("svc_record_login", { p_login: email, p_succeeded: !error });
-  return !error;
+  return error ? { error: "wrong" } : {};
+}
+
+/** Idle-lock unlock: re-checks the PIN (staff) or password (admins). */
+export async function verifyUnlock(secret: string): Promise<SecretResult> {
+  return checkSecret(await supabaseServer(), secret);
+}
+
+/** An admin's own password. The current one is asked, so an open computer is not enough to take the account. */
+export async function changePassword(current: string, next: string): Promise<SecretResult> {
+  if (next.length < 8) return { error: "weak" };
+  const supabase = await supabaseServer();
+  const check = await checkSecret(supabase, current);
+  if (check.error) return check;
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) return { error: "weak" };
+  // Anyone signed in elsewhere with the old password is signed out.
+  await supabase.auth.signOut({ scope: "others" });
+  return {};
+}
+
+export async function changeApprovalPin(current: string, pin: string): Promise<SecretResult> {
+  const supabase = await supabaseServer();
+  const check = await checkSecret(supabase, current);
+  if (check.error) return check;
+  const { error } = await supabase.rpc("set_approval_pin", { p_pin: pin });
+  return error ? { error: "failed" } : {};
 }
 
 export async function setLocale(locale: "en" | "bn") {

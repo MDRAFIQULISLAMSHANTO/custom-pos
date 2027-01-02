@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { formatDateTime } from "@/lib/dates";
+import { useDates } from "@/hooks/use-dates";
 import { formatBDT, tryTaka } from "@/lib/money";
 import { parseError } from "@/lib/errors";
 import type { CashDrawers, Drawer } from "@/lib/types";
@@ -12,7 +12,6 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -21,6 +20,7 @@ import { useIsAdmin } from "@/components/app/context";
 import { Money } from "@/components/app/money";
 import { MoneyInput } from "@/components/app/money-input";
 import { PinField } from "@/components/app/pin-field";
+import { SaveButton } from "@/components/app/save-button";
 
 /** Start a shift, take over a drawer, or count and close your own. */
 export function ShiftPanel({ shopId, state }: { shopId: string; state: CashDrawers }) {
@@ -76,16 +76,17 @@ function StartShift({ shopId, drawer }: { shopId: string; drawer: Drawer }) {
       <p className="text-sm text-muted-foreground">{t("startBody")}</p>
       <Field>
         <FieldLabel htmlFor="opening-cash">{t("openingCash")}</FieldLabel>
-        <MoneyInput id="opening-cash" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 max-w-64 text-lg" />
+        <MoneyInput id="opening-cash" value={amount} onChange={(e) => setAmount(e.target.value)} required aria-invalid={amount !== "" && (paisa === null || paisa < 0)} className="h-12 max-w-64 text-lg" />
         <FieldDescription>{t("zeroHint")}</FieldDescription>
       </Field>
-      <Button type="submit" size="lg" className="self-start" disabled={!valid || busy || refreshing}>{t("start")}</Button>
+      <SaveButton type="submit" size="lg" className="self-start" ready={valid} disabled={busy || refreshing}>{t("start")}</SaveButton>
     </form>
   );
 }
 
 function TakeOver({ drawer }: { drawer: Drawer }) {
   const t = useTranslations("cash");
+  const { formatDateTime } = useDates();
   const message = useErrorMessage();
   const isAdmin = useIsAdmin();
   const { run, refreshing } = useRpc();
@@ -113,7 +114,7 @@ function TakeOver({ drawer }: { drawer: Drawer }) {
       </p>
       <Field>
         <FieldLabel htmlFor="handover-cash">{t("countedTogether")}</FieldLabel>
-        <MoneyInput id="handover-cash" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 max-w-64 text-lg" />
+        <MoneyInput id="handover-cash" value={amount} onChange={(e) => setAmount(e.target.value)} required aria-invalid={amount !== "" && (paisa === null || paisa < 0)} className="h-12 max-w-64 text-lg" />
         <FieldDescription>{t("zeroHint")}</FieldDescription>
       </Field>
       <label className="flex items-start gap-3 text-sm">
@@ -127,13 +128,15 @@ function TakeOver({ drawer }: { drawer: Drawer }) {
         </Field>
       )}
       {error && <p role="alert" className="text-sm text-danger-text">{error}</p>}
-      <Button type="submit" size="lg" className="h-auto min-h-11 self-start whitespace-normal" disabled={!valid || busy || refreshing}>{t("take")}</Button>
+      <SaveButton type="submit" size="lg" className="h-auto min-h-11 self-start whitespace-normal" ready={valid}
+        reason={paisa === null || paisa < 0 ? undefined : !agreed ? t("agreeFirst") : t("pinFirst")} disabled={busy || refreshing}>{t("take")}</SaveButton>
     </form>
   );
 }
 
 function CloseShift({ drawer }: { drawer: Drawer }) {
   const t = useTranslations("cash");
+  const { formatDateTime } = useDates();
   const tc = useTranslations("common");
   const { run, refreshing } = useRpc();
   const [amount, setAmount] = useState("");
@@ -149,10 +152,10 @@ function CloseShift({ drawer }: { drawer: Drawer }) {
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (valid) setConfirm(true); }}>
         <Field>
           <FieldLabel htmlFor="closing-cash">{t("counted")}</FieldLabel>
-          <MoneyInput id="closing-cash" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 max-w-64 text-lg" />
+          <MoneyInput id="closing-cash" value={amount} onChange={(e) => setAmount(e.target.value)} required aria-invalid={amount !== "" && (paisa === null || paisa < 0)} className="h-12 max-w-64 text-lg" />
           <FieldDescription>{t("shiftCountHint")}</FieldDescription>
         </Field>
-        <Button type="submit" size="lg" className="self-start" disabled={!valid || refreshing}>{t("closeShift")}</Button>
+        <SaveButton type="submit" size="lg" className="self-start" ready={valid} disabled={refreshing}>{t("closeShift")}</SaveButton>
       </form>
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>

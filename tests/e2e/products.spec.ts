@@ -7,23 +7,23 @@ test("the depot adds a product and the duplicate barcode is refused", async ({ p
   await page.goto("/products");
   const barcode = unique("99");
 
-  await openDialog(page, "Add product", page.getByLabel("Product name"));
+  await openDialog(page, "New product", page.getByLabel("Product name"));
   await page.getByLabel("Product name").fill(`Test Item ${barcode}`);
-  await page.getByLabel("Barcode").fill(barcode);
+  await page.getByLabel("Barcode", { exact: true }).fill(barcode);
   await page.getByLabel("Purchase price").fill("100");
   await page.getByLabel("Wholesale price").fill("110");
   await page.getByLabel("Retail price").fill("120");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save product" }).click();
   await expect(page.getByText("Product saved")).toBeVisible();
 
   // DP3: the same barcode again, under the same owner, must be rejected.
-  await openDialog(page, "Add product", page.getByLabel("Product name"));
+  await openDialog(page, "New product", page.getByLabel("Product name"));
   await page.getByLabel("Product name").fill("Clash");
-  await page.getByLabel("Barcode").fill(barcode);
+  await page.getByLabel("Barcode", { exact: true }).fill(barcode);
   await page.getByLabel("Purchase price").fill("100");
   await page.getByLabel("Wholesale price").fill("110");
   await page.getByLabel("Retail price").fill("120");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save product" }).click();
   await expect(page.getByText("Another product already uses this barcode.")).toBeVisible();
 });
 

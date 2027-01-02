@@ -97,7 +97,7 @@ Body 14px, meta 12px, inputs 16px on phones (stops zoom). Sentence case everywhe
 
 - 4px grid. Page gutter 16px phone, 24–32px from tablet. 16px between cards.
 - Card padding 16px phone, 24px from 768px. **Rows in an edge-to-edge list use the same side padding as the card's title** (`px-4 md:px-6`), so title and rows line up.
-- Controls: 36px `sm`, 44px default, 48px `lg`, 52px+ `xl` (Charge). Nothing you tap is under 44px on a phone.
+- Controls: 36px `sm`, 44px default, 48px `lg` and every form field, 52px+ `xl` (Charge). Nothing you tap is under 44px on a phone.
 - A card is white with a 1px line and **no shadow**. Only things that float (menu, dialog, sheet, toast) take `--shadow-float`.
 - Focus: olive ring. Motion: 150ms press, 250ms sheets, none with `prefers-reduced-motion`.
 
@@ -110,7 +110,7 @@ Import from `@/components/icons`, never from `lucide-react` **(tested)**. The fi
 - **From 1024px:** a 272px sidebar on `--surface` (logo, Dashboard, Apps, the role's daily screens, user menu at the foot) and a 72px top bar (shop, its type, language). The open item is white with an olive bar at the window's edge. A screen that is not a daily one shows under Apps while it is open.
 - **Below 1024px:** 56px top bar (menu, shop, language, avatar) and a bottom bar of four role tabs plus More. The menu opens the full grouped list.
 - `src/lib/nav.ts` decides what each role sees: groups, `DAILY`, `sidebarFor`, `mobileTabsFor`. Never gate a menu item inline.
-- **A page:** back link if it has a parent, title and one-line description, actions on the right (under the title on phones), tabs, filters, content. One olive button per area.
+- **A page:** round back button if it has a parent, title and one-line description, actions on the right (under the title on phones), tabs, filters, content. One olive button per area.
 - Full-screen moments (locked shop, error) use `CenteredPage`. The idle lock covers everything and is lifted only by the PIN or password: not by a refresh, a new tab or `/login` (`src/lib/screen-lock.ts`).
 - **Sign in:** form left, olive panel with the reversed logo right; phones show the form alone. A refused sign-in clears only the PIN or password.
 
@@ -130,18 +130,29 @@ Import from `@/components/icons`, never from `lucide-react` **(tested)**. The fi
 | Figure | `StatCard`: icon box, label, figure, change against the last period. A long amount steps down to fit; it is never cut |
 | Parts of one total | `Breakdown` or `SplitBar`, not a row of cards |
 | Facts of a document | `Facts` |
-| List | `DataList`: rows on phones, a table from 768px that fits 1280px without scrolling sideways |
-| Filters | `Toolbar` and `filters.tsx`: a plain row of pill fields, row count at the right; behind a Filters button on phones |
-| Which **view** | `TabBar`: underlined, above the filters |
+| List | `DataList`: rows on phones, a table from 768px that fits 1280px without scrolling sideways. Give it `sp` for sort arrows in the header and pages of 25; `printAll` prints every row |
+| A record beside its list | A side sheet opened by the address (`?product=id`), so Back closes it |
+| Save in a form | `SaveButton`: never grey. Pressed too early it marks each empty required field and says what is missing |
+| A date | `DateInput`: shows `2 Jan 2027`, whatever the device's own format |
+| A message that stays | `Notice`: neutral, info, warning or danger, with at most one action |
+| What the entries add up to | `Sums` |
+| What a change does | `BeforeAfter`: now, then after |
+| Add products to a document | `ItemsEditor` with `ProductSearch`: scan or type in one field, matches right below |
+| Filters | `FilterBar` and `filters.tsx`: pill fields inside the top of the list's own card, with the row count under them; behind a Filters button on phones. It sits directly before its `DataList` |
+| Which **view** | `TabFilter`: segmented tabs, above the filters |
 | Which **value**, 2–3 fixed options | `Segmented`: white pill in a grey track |
 | Which value, many options | `ChoiceChips` |
 | Nothing to show | `EmptyState`: icon, one sentence, one action |
 | What is wrong, ranked | `NeedsAttention` |
-| Over time | `SalesChart`, `TrendBars`, `HeroTrend`; ranked: `RankBars` |
+| Over time | `SalesChart`; ranked: `RankBars` |
 
 Charts: one series, one axis from zero, every day drawn including empty ones, readout above the plot, a hidden table for screen readers. Fewer than three periods draws nothing. Dashboard cards are not tinted; `NeedsAttention` carries the urgency.
 
-**Dialogs.** Title, one line of what it does, fields, then Cancel (outline) and the action (olive) at the right; stacked full width on phones with the action first. Two short fields may share a row; **a date never shares one on a phone.** Alert dialogs name the thing ("Clear this bill?"). When an action changes what others can do, show a Now / After table (`PauseSubscription`).
+**Fields.** The label sits on the edge of the box. A required field has a red star in its label; the star is not read out. An error is a sentence under the field.
+
+**Words as actions.** A quiet action beside a title or in a row ("See all", "Open ledger") is `text-action`: underlined text, no box.
+
+**Dialogs.** Title, one line of what it does, fields, then Cancel (outline) and the action (olive) at the right; stacked full width on phones with the action first. Two short fields may share a row; **a date never shares one on a phone.** Alert dialogs name the thing ("Clear this bill?"). When an action changes what others can do, show it with `BeforeAfter`.
 
 **Toasts** are Night with white text, at the top.
 
@@ -159,9 +170,11 @@ Soft fill, state text, a dot before the word.
 
 ## 8. Money
 
-- `formatBDT()`: `৳1,00,000.00`. Cards may use `formatBDTCompact()`, which drops `.00` on whole taka.
-- Negative: `−৳300.00` in `danger-text`. A zero in a table is dimmed.
+- `formatBDT()`: `৳1,00,000`, and `৳99.50` when there are paisa. Never `.00`.
+- Negative: `−৳300` in `danger-text`. A balance paid ahead is the word "Advance" and the amount, not a minus. A zero in a table is dimmed.
 - Quantities are whole pieces.
+
+Records have one name everywhere (`docNo`): `INV-0044`, `PUR-0318`, `RT-0063`. Bills keep `#`.
 
 ## 9. Print
 

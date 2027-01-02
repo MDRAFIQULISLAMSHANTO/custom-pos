@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${allo.variable} ${urbanist.variable} ${taka.variable} ${bengali.variable} h-full antialiased`}>
+    <html lang={locale.startsWith("bn") ? "bn" : "en"} className={`${allo.variable} ${urbanist.variable} ${taka.variable} ${bengali.variable} h-full antialiased`}>
       <body className="min-h-full">
         <NextIntlClientProvider>
           <TooltipProvider>

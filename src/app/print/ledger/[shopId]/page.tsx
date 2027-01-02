@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { formatDate, spanRange } from "@/lib/dates";
+import { spanRange } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { param, type SearchParams } from "@/lib/params";
 import { A4, A4Table } from "../../a4";
 import { AutoPrint } from "../../auto-print";
@@ -10,6 +11,7 @@ import type { LedgerRow } from "@/components/app/ledger-view";
 
 export default async function LedgerPrint({ params, searchParams }: { params: Promise<{ shopId: string }>; searchParams: SearchParams }) {
   const t = await getTranslations("print");
+  const { formatDate } = await getDates();
   const tl = await getTranslations("ledger");
   const tc = await getTranslations("common");
   const { shopId } = await params;

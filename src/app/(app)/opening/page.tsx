@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { ClipboardCheck } from "@/components/icons";
 import { requireRole } from "@/lib/session";
 import { db, rpc } from "@/lib/data";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import type { OpeningStatus, Shop } from "@/lib/types";
 import { PageHeader } from "@/components/app/page-header";
 import { Section } from "@/components/app/card-section";
@@ -15,16 +15,25 @@ export async function generateMetadata() {
   return { title: t("title") };
 }
 
+type Balance = { due_paisa: number };
+
 export default async function OpeningPage() {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("opening");
+  const { formatDateTime } = await getDates();
   const tc = await getTranslations("common");
   const depot = ctx.role === "depot_admin";
   const supabase = await db();
-  const [status, shopRows] = await Promise.all([
+  const [status, shopRows, suppliers, shopDues] = await Promise.all([
     rpc<OpeningStatus>("opening_status", { p_shop_id: ctx.shop.id }),
     depot ? supabase.from("shops").select("*").neq("type", "depot").eq("needs_opening", true).order("name") : null,
+    ctx.shop.type === "partnership" ? null : rpc<Balance[]>("suppliers_list", { p_shop_id: ctx.shop.id }),
+    depot ? rpc<Balance[]>("shop_dues") : null,
   ]);
+  const parts = (rows: Balance[] | null) => rows ? {
+    owed: rows.reduce((a, r) => a + Math.max(0, Number(r.due_paisa)), 0),
+    advance: rows.reduce((a, r) => a + Math.max(0, -Number(r.due_paisa)), 0),
+  } : undefined;
   const shops = (shopRows?.data ?? []) as Shop[];
   const signed = Boolean(status?.signed_at);
   return (
@@ -41,7 +50,7 @@ export default async function OpeningPage() {
                 <p className="mt-1 text-sm text-muted-foreground">{t("signedBody")}</p>
               </Section>
             )}
-            <OpeningChecklist shopId={ctx.shop.id} status={status} readOnly={signed || ctx.shop.status !== "active"} />
+            <OpeningChecklist shopId={ctx.shop.id} status={status} split={signed ? {} : { supplier_due: parts(suppliers), shops_due: parts(shopDues) }} readOnly={signed || ctx.shop.status !== "active"} />
           </>
         )}
         {depot && (

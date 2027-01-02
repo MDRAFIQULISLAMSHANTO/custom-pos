@@ -56,7 +56,16 @@ export async function newShop(sent: number) {
   const [line] = await ok<{ id: string }[]>(depot.from("depot_invoice_items").select("id").eq("invoice_id", invoice.id));
   await ok(admin.rpc("confirm_invoice_receipt", { p_invoice_id: invoice.id, p_items: [{ item_id: line!.id, received_qty: sent - 1 }] }));
   return {
-    name, code, product, barcode, adminEmail, invoiceId: invoice.id, seller: { username: "seller", pin: PIN },
+    id, name, code, product, barcode, adminEmail, invoiceId: invoice.id, seller: { username: "seller", pin: PIN },
+    /** Says every opening figure matches, so the counter opens. */
+    signOff: async () => {
+      const { items } = await ok<{ items: { item: string; value: number | null }[] }>(admin.rpc("opening_status", { p_shop_id: id }));
+      for (const i of items) {
+        await ok(admin.rpc("save_opening_check", { p_shop_id: id, p_item: i.item, p_old_value: i.value ?? 0, p_counted: i.item === "cash" ? 0 : null, p_reason: null }));
+      }
+      await ok(admin.rpc("sign_off_opening", { p_shop_id: id }));
+    },
+    drawerExpenses: () => ok(depot.rpc("set_business_rule", { p_key: "expenses_from_drawer", p_shop_id: id, p_value: true })),
     requireShifts: () => ok(depot.rpc("set_business_rule", { p_key: "cash_shift_required", p_shop_id: id, p_value: true })),
   };
 }

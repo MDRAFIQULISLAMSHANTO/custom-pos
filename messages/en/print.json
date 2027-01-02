@@ -1,7 +1,5 @@
 {
-  "receipt": "Receipt",
   "bill": "Bill #{no}",
-  "cashier": "Served by {name}",
   "customer": "Customer: {name}",
   "walkIn": "Walk-in",
   "gift": "Free gift",

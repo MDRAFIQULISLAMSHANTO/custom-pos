@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { formatDate } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { getPaper } from "@/lib/paper";
 import { AutoPrint } from "../../auto-print";
 import { Roll } from "../../roll";
@@ -10,6 +10,7 @@ import { Roll } from "../../roll";
 /** Feedback 11: a gift voucher slip to hand to the customer, on the receipt printer. */
 export default async function VoucherPrintPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("vouchers");
+  const { formatDate } = await getDates();
   const { id } = await params;
   const supabase = await db();
   const paper = await getPaper();

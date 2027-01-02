@@ -21,7 +21,7 @@ export default async function DayBookPage({ searchParams }: { searchParams: Sear
   const tc = await getTranslations("common");
   const format = await getFormatter();
   const sp = await searchParams;
-  const { from, to } = periodFromParams(sp, "today");
+  const { from, to } = periodFromParams(sp);
   const shopId = (ctx.role === "depot_admin" && param(sp, "shop")) || ctx.shop.id;
   const supabase = await db();
   const isDepot = ctx.role === "depot_admin";
@@ -64,15 +64,16 @@ export default async function DayBookPage({ searchParams }: { searchParams: Sear
           options={[{ value: "in", label: t("moneyIn") }, { value: "out", label: t("moneyOut") }]} />
       </FilterBar>
       <DataList
+        sp={sp}
         rows={rows}
         rowKey={(r) => `${r.kind}-${r.ref}-${r.happened_at}-${r.amount_paisa}`}
         empty={<EmptyState title={all.length ? tc("noMatch") : t("dayBookEmpty")} />}
         footer={<span className="flex justify-between"><span>{t("leftOver")}</span><Money paisa={net} signed /></span>}
         columns={[
-          { key: "time", header: t("columns.time"), cell: when },
-          { key: "what", header: t("columns.what"), cell: what },
-          { key: "journal", header: t("columns.journal"), cell: (r) => t(`journal.${r.journal as Journal}`) },
-          { key: "amount", header: t("columns.amount"), cell: amount, align: "right" },
+          { key: "time", header: t("columns.time"), sort: (r) => r.happened_at, className: "whitespace-nowrap", cell: when },
+          { key: "what", header: t("columns.what"), sort: what, cell: what },
+          { key: "journal", header: t("columns.journal"), sort: (r) => r.journal, cell: (r) => t(`journal.${r.journal as Journal}`) },
+          { key: "amount", header: t("columns.amount"), sort: (r) => (r.direction === "in" ? r.amount_paisa : -r.amount_paisa), cell: amount, align: "right" },
         ]}
         mobile={(r) => ({ title: what(r), subtitle: `${when(r)} · ${t(`journal.${r.journal as Journal}`)}`, right: amount(r) })}
       />

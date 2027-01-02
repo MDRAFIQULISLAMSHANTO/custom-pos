@@ -21,12 +21,12 @@ test("scan twice → one line of 2; cash ৳1,000 → change; bill saved", async
   await expect(page.locator(`input[aria-label="Quantity"]`).first()).toHaveValue("2");
   await noHorizontalScroll(page);
 
-  await page.getByRole("button", { name: /Charge ৳440\.00/ }).first().click();
+  await page.getByRole("button", { name: /Charge ৳440$/ }).first().click();
   await page.getByLabel("Cash received").fill("1000");
-  await expect(page.getByText("৳560.00")).toBeVisible();
+  await expect(page.getByText("৳560")).toBeVisible();
   await page.getByRole("button", { name: "Complete sale" }).click();
   await expect(page.getByText(/Bill #\d+ saved/)).toBeVisible();
-  await expect(page.getByText("Change to give: ৳560.00")).toBeVisible();
+  await expect(page.getByText("Change to give: ৳560")).toBeVisible();
   await page.getByRole("button", { name: "New sale" }).click();
   await expect(page.getByText("Scan a product to start a bill.")).toBeVisible();
 });
@@ -52,7 +52,7 @@ test("after a wrong wholesale PIN the right one can be typed straight away", asy
   await page.keyboard.type("987654");
   await expect(page.getByText("Wrong PIN.")).toBeVisible();
   await page.keyboard.type("222222");
-  await expect(page.getByRole("button", { name: /Charge ৳50\.00/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /Charge ৳50$/ }).first()).toBeVisible();
 });
 
 test("a whole bill can be cleared in one go, after a confirmation", async ({ page }) => {
@@ -145,16 +145,16 @@ test("a retry after a lost answer never makes a second bill and says what was le
       await route.abort("connectionreset");
     } else await route.continue();
   });
-  await page.getByRole("button", { name: /Charge ৳55\.00/ }).first().click();
+  await page.getByRole("button", { name: /Charge ৳55$/ }).first().click();
   await page.getByRole("button", { name: "Complete sale" }).click();
   await expect(page.getByText("No connection. Check the internet and try again.")).toBeVisible();
   await page.keyboard.press("Escape");
   await scan.fill(TEA_400G);
   await scan.press("Enter");
-  await page.getByRole("button", { name: /Charge ৳275\.00/ }).first().click();
+  await page.getByRole("button", { name: /Charge ৳275$/ }).first().click();
   await page.getByRole("button", { name: "Complete sale" }).click();
   await expect(page.getByText(/The first try was already saved as bill #\d+/)).toBeVisible();
-  await expect(page.getByRole("dialog").getByText("৳55.00")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("৳55")).toBeVisible();
 });
 
 test("the six PIN boxes for wholesale all sit inside the dialog", async ({ page }) => {

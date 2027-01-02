@@ -294,7 +294,6 @@ function Counter({
         else setPickerOpen(o);
         if (!o) focusScan();
       }}
-      hideTrigger
       onPick={(p) => {
         const local = byId.get(p.id);
         if (local) addProduct(local, gift);

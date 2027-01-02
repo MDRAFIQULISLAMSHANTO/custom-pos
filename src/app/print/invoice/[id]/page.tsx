@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { formatDateTime } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { A4, A4Table } from "../../a4";
 import { AutoPrint } from "../../auto-print";
 
@@ -10,6 +10,7 @@ type Item = { id: string; qty: number; received_qty: number | null; unit_price_p
 
 export default async function InvoicePrint({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("print");
+  const { formatDateTime } = await getDates();
   const ti = await getTranslations("invoices");
   const tc = await getTranslations("common");
   const { id } = await params;

@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { requireRole, isAdmin } from "@/lib/session";
 import { rpc } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { formatDate, formatDateTime, todayDhaka } from "@/lib/dates";
+import { todayDhaka } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { param, type SearchParams } from "@/lib/params";
 import { PageHeader } from "@/components/app/page-header";
 import { Section, Toolbar } from "@/components/app/card-section";
@@ -20,13 +21,14 @@ type ReportRow = { staff_id: string; staff_name: string; closed: boolean; counte
 type MyShift = { id: string; drawer_no: number; opened_at: string; closed_at: string; opening_cash_paisa: number; counted_cash_paisa: number };
 type ShiftRow = {
   id: string; drawer_no: number; staff_name: string | null; opened_at: string; closed_at: string | null;
-  opening_cash_paisa: number; counted_cash_paisa: number | null; expected_cash_paisa: number; difference_paisa: number | null;
+  opening_cash_paisa: number; counted_cash_paisa: number | null; expected_cash_paisa: number; difference_paisa: number | null; expenses_paisa: number;
 };
 type StmtRow = { method: string; app_total_paisa: number; statement_total_paisa: number | null; difference_paisa: number | null };
 
 export default async function CashPage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireRole("shop_admin", "staff");
   const t = await getTranslations("cash");
+  const { formatDateTime, formatDate } = await getDates();
   const tc = await getTranslations("common");
   const sp = await searchParams;
   const admin = isAdmin(ctx);
@@ -45,6 +47,7 @@ export default async function CashPage({ searchParams }: { searchParams: SearchP
     const shifts = shiftRows ?? [];
     // With shifts, a close per person says nothing more, unless someone closed the day that way.
     const usesShifts = shifts.length > 0;
+    const paidOut = shifts.some((r) => Number(r.expenses_paisa) > 0);
     const rows = (closes ?? []).filter((r) => !usesShifts || r.closed);
     return (
       <>
@@ -62,7 +65,7 @@ export default async function CashPage({ searchParams }: { searchParams: SearchP
               title: `${r.staff_name ?? "—"} · ${t("drawer", { no: r.drawer_no })}`,
               subtitle: `${t("openingShort")} ${formatBDT(r.opening_cash_paisa)}${r.closed_at ? ` · ${t("counted")} ${formatBDT(r.counted_cash_paisa ?? 0)}` : ""}`,
               right: r.closed_at ? <Money paisa={r.difference_paisa} signed /> : <Badge variant="info">{t("shiftOpen")}</Badge>,
-              rightSub: <span>{t("expected")} <Money paisa={r.expected_cash_paisa} /></span>,
+              rightSub: <span>{Number(r.expenses_paisa) > 0 && <>{t("expenses")} <Money paisa={r.expenses_paisa} /> · </>}{t("expected")} <Money paisa={r.expected_cash_paisa} /></span>,
             })}
             columns={[
               { key: "staff", header: t("staff"), cell: (r) => r.staff_name ?? "—" },
@@ -70,12 +73,14 @@ export default async function CashPage({ searchParams }: { searchParams: SearchP
               { key: "from", header: t("startedAt"), cell: (r) => formatDateTime(r.opened_at) },
               { key: "to", header: t("closedAt"), cell: (r) => (r.closed_at ? formatDateTime(r.closed_at) : <Badge variant="info">{t("shiftOpen")}</Badge>) },
               { key: "opening", header: t("openingShort"), align: "right", cell: (r) => <Money paisa={r.opening_cash_paisa} /> },
+              ...(paidOut ? [{ key: "expenses", header: t("expenses"), align: "right" as const, cell: (r: ShiftRow) => <Money paisa={r.expenses_paisa} /> }] : []),
               { key: "expected", header: t("expected"), align: "right", cell: (r) => <Money paisa={r.expected_cash_paisa} /> },
               { key: "counted", header: t("counted"), align: "right", cell: (r) => <Money paisa={r.counted_cash_paisa} /> },
               { key: "diff", header: t("difference"), align: "right", cell: (r) => (r.closed_at ? <Money paisa={r.difference_paisa} signed className="font-semibold" /> : "—") },
             ]}
           />
         )}
+        {paidOut && <p className="mt-2 px-1 text-sm text-muted-foreground">{t("expensesHint")}</p>}
         {usesShifts && rows.length > 0 && <h2 className="mt-6 mb-3 text-section-title">{t("reportTitle")}</h2>}
         {(!usesShifts || rows.length > 0) && <DataList
           rows={rows}

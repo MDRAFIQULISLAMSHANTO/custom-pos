@@ -1,29 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { parseError } from "@/lib/errors";
 import { screenLock } from "@/lib/screen-lock";
-import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { logout, verifyUnlock } from "@/app/actions/auth";
+import { logout, verifyUnlock, type SecretResult } from "@/app/actions/auth";
 import { useApp } from "./context";
+import { Notice } from "./notice";
+import { SaveButton } from "./save-button";
 import { Avatar, LanguageToggle } from "./user-menu";
 
 const HEARTBEAT_MS = 2 * 60 * 1000;
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 /** Keeps the staff session row alive, signs out revoked users, and locks the screen when idle (ST1/ST4). */
-export function SessionGuard({ sessionId }: { sessionId: string | null }) {
+export function SessionGuard({ sessionId, startLocked, children }: {
+  sessionId: string | null;
+  /** The server already knows the screen is locked and sent no page (src/app/lock). */
+  startLocked?: boolean;
+  children?: ReactNode;
+}) {
   const ctx = useApp();
   const t = useTranslations("auth");
   const session = sessionId ?? "unknown";
   const lockedSession = useSyncExternalStore(screenLock.subscribe, screenLock.get, () => null);
   const locked = lockedSession !== null && (!sessionId || lockedSession === session);
   const [secret, setSecret] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<SecretResult["error"]>();
   const [pending, start] = useTransition();
   const lastActivity = useRef(0);
   const isStaff = ctx.role === "staff";
@@ -43,7 +50,9 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
       const { error } = await supabaseBrowser().rpc("heartbeat", { p_session_id: sessionId });
       if (error) {
         const code = parseError(error).code;
-        if (code === "NOT_PERMITTED" || code === "SESSION_CLOSED") await logout("revoked");
+        if (code === "NOT_PERMITTED") await logout("revoked");
+        // Signed in somewhere else, or silent for too long: still welcome, so it says so.
+        if (code === "SESSION_CLOSED") await logout("closed");
       }
     };
     void beat();
@@ -75,14 +84,14 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
   const unlock = useCallback(
     (value: string) => {
       start(async () => {
-        const ok = await verifyUnlock(value);
-        if (ok) {
+        const { error } = await verifyUnlock(value);
+        if (!error) {
           screenLock.set(null);
-          setFailed(false);
+          setFailed(undefined);
           setSecret("");
           lastActivity.current = Date.now();
         } else {
-          setFailed(true);
+          setFailed(error);
           setSecret("");
         }
       });
@@ -90,52 +99,98 @@ export function SessionGuard({ sessionId }: { sessionId: string | null }) {
     [],
   );
 
-  if (!locked) return null;
+  const shown = locked || Boolean(startLocked);
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const lock = useRef<HTMLDivElement>(null);
 
+  // While locked the page is taken out of the document, not only covered: nothing of it
+  // can be read or scrolled. React still holds it, so what was typed is there again after.
+  useLayoutEffect(() => {
+    const home = outer.current;
+    const page = inner.current;
+    if (!shown || !home || !page) return;
+    const scroll = window.scrollY;
+    page.remove();
+    // An open window sits beside the page, in the body. So does this lock, which stays, as do the messages.
+    const windows = [...document.body.children].filter(
+      (el): el is HTMLElement => el instanceof HTMLElement && !el.contains(home) && el !== lock.current && !el.matches("script, style, next-route-announcer, section[aria-live]"),
+    );
+    const before = windows.map((el) => el.style.display);
+    windows.forEach((el) => el.style.setProperty("display", "none", "important"));
+    return () => {
+      home.append(page);
+      windows.forEach((el, n) => { el.style.display = before[n] ?? ""; });
+      window.scrollTo(0, scroll);
+    };
+  }, [shown]);
+
+  // The lock that came in place of a page: once it is lifted, here or in another tab, load that page.
+  useEffect(() => {
+    if (!startLocked) return;
+    if (screenLock.get() === null) screenLock.set(session);
+    return screenLock.subscribe(() => {
+      if (screenLock.get() === null) window.location.reload();
+    });
+  }, [startLocked, session]);
+
+  const secretLabel = isStaff ? t("sixPin") : t("yourPassword");
+  const ready = isStaff ? secret.length === 6 : secret !== "";
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="idle-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-surface p-4">
-      <LanguageToggle className="absolute top-4 right-4 sm:top-6 sm:right-8" />
-      <form
-        className="card-surface flex w-full max-w-[440px] flex-col items-center gap-5 p-6 text-center md:p-8"
-        onSubmit={(e) => {
-          e.preventDefault();
-          unlock(secret);
-        }}
-      >
-        <Avatar name={ctx.displayName} className="size-14 text-xl font-semibold" />
-        <div className="flex flex-col gap-1">
-          <h2 id="idle-title" className="text-page-title">{t("idleTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("idleBody")}</p>
-        </div>
-        <p className="font-display text-base font-medium">{ctx.displayName}</p>
-        <label className="sr-only" htmlFor="unlock-secret">{isStaff ? t("unlockPin") : t("unlockPassword")}</label>
-        {isStaff ? (
-          <InputOTP
-            id="unlock-secret"
-            maxLength={6}
-            containerClassName="w-full justify-center"
-            inputMode="numeric"
-            pattern="^[0-9]*$"
-            value={secret}
-            onChange={(v) => {
-              setSecret(v);
-              if (v.length === 6) unlock(v);
+    <>
+      <div ref={outer} className="contents">
+        <div ref={inner} className="contents">{children}</div>
+      </div>
+      {shown && (
+        <div ref={lock} role="dialog" aria-modal="true" aria-label={t("lockedLabel")} className="pointer-events-auto fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-background p-4">
+          <LanguageToggle className="absolute top-4 right-4 sm:top-6 sm:right-8" />
+          <form
+            className="card-surface no-marks flex w-full max-w-[440px] flex-col gap-5 p-6 md:p-8"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ready && !pending) unlock(secret);
             }}
-            autoFocus
           >
-            <InputOTPGroup className="w-full max-w-80">
-              {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="flex-1" />)}
-            </InputOTPGroup>
-          </InputOTP>
-        ) : (
-          <Input id="unlock-secret" type="password" autoFocus value={secret} onChange={(e) => setSecret(e.target.value)} placeholder={t("unlockPassword")} />
-        )}
-        {failed && <p role="alert" className="text-sm text-danger-text">{t("unlockFailed")}</p>}
-        <div className="flex w-full flex-col gap-2">
-          {!isStaff && <Button type="submit" size="lg" disabled={pending || !secret}>{t("unlock")}</Button>}
-          <Button type="button" variant="ghost" onClick={() => start(() => logout())}>{t("switchUser")}</Button>
+            <div className="flex flex-col items-center gap-3 text-center">
+              <Avatar name={ctx.displayName} className="size-14 text-xl font-semibold" />
+              <div className="flex flex-col gap-1">
+                <h2 className="text-page-title">{ctx.displayName}</h2>
+                <p className="text-sm text-muted-foreground">{t("idleBody")}</p>
+              </div>
+            </div>
+            {failed && <Notice tone="danger">{failed === "locked" ? t("locked") : isStaff ? t("wrongPin") : t("wrongPassword")}</Notice>}
+            {isStaff ? (
+              <div className="flex flex-col gap-2">
+                <label className="field-label" htmlFor="unlock-secret">{secretLabel}</label>
+                <InputOTP
+                  id="unlock-secret"
+                  maxLength={6}
+                  containerClassName="w-full"
+                  inputMode="numeric"
+                  pattern="^[0-9]*$"
+                  value={secret}
+                  onChange={(v) => {
+                    setSecret(v);
+                    if (v.length === 6) unlock(v);
+                  }}
+                  autoFocus
+                >
+                  <InputOTPGroup className="w-full">
+                    {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="flex-1" />)}
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+            ) : (
+              <Field missing={t("passwordEmpty")}>
+                <FieldLabel htmlFor="unlock-secret">{secretLabel}</FieldLabel>
+                <Input id="unlock-secret" type="password" autoComplete="current-password" autoFocus required value={secret} onChange={(e) => setSecret(e.target.value)} />
+              </Field>
+            )}
+            <SaveButton type="submit" size="lg" ready={ready} reason={isStaff ? t("pinIncomplete") : undefined} disabled={pending}>{t("unlock")}</SaveButton>
+            <button type="button" className="text-action self-center" onClick={() => start(() => logout())}>{t("switchUser")}</button>
+          </form>
         </div>
-      </form>
-    </div>
+      )}
+    </>
   );
 }

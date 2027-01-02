@@ -11,13 +11,14 @@ test("a company purchase creates its supplier, with a dated bill on the ledger",
 
   await page.goto("/purchases/new");
   await page.getByLabel("Supplier", { exact: true }).fill(supplier);
-  await page.getByLabel("Supplier invoice no.").fill(bill);
+  await page.getByLabel("Supplier bill number").fill(bill);
   await addItem(page, "Bath Soap 100g", 4);
+  await page.getByLabel("Paid now").fill("0");
   await page.getByRole("button", { name: "Save purchase" }).click();
   await page.waitForURL(/\/purchases\/[0-9a-f-]{36}$/);
 
   // The supplier now exists, owed what the purchase came to.
-  await page.goto("/suppliers");
+  await page.goto(`/suppliers?q=${encodeURIComponent(supplier)}`);
   await expect(shown(page, supplier)).toBeVisible();
   await noHorizontalScroll(page);
 
@@ -29,7 +30,7 @@ test("a company purchase creates its supplier, with a dated bill on the ledger",
   await expect(shown(page, "Not yet due")).toBeVisible();
 
   // Paying lowers what is owed and lands on the same ledger.
-  await page.getByRole("button", { name: "Pay supplier" }).click();
+  await page.getByRole("button", { name: "Record payment" }).click();
   await page.getByLabel("Amount").fill("100");
   await page.getByLabel("Reference").fill("CH-1");
   await page.getByRole("button", { name: "Save" }).click();
@@ -48,14 +49,17 @@ test("the same bill number from the same supplier is refused", async ({ page }) 
   for (const attempt of [1, 2]) {
     await page.goto("/purchases/new");
     await page.getByLabel("Supplier", { exact: true }).fill(supplier);
-    await page.getByLabel("Supplier invoice no.").fill(bill);
+    await page.getByLabel("Supplier bill number").fill(bill);
     await addItem(page, "Bath Soap 100g", 1);
+    await page.getByLabel("Paid now").fill("0");
     await page.getByRole("button", { name: "Save purchase" }).click();
     if (attempt === 1) {
       await page.waitForURL(/\/purchases\/[0-9a-f-]{36}$/);
     } else {
       // The guard is what stops a bill being paid and stocked twice.
-      await expect(page.getByText(/already entered for this supplier/)).toBeVisible();
+      // It names the purchase already saved, and links to it.
+      await expect(page.getByText(/was saved as PUR-\d+ .*Nothing new has been saved/)).toBeVisible();
+      await expect(page.getByRole("link", { name: "Open it" })).toBeVisible();
       await expect(page).toHaveURL(/\/purchases\/new$/);
     }
   }
@@ -73,6 +77,7 @@ test("an opening balance ages the supplier's old dues, and bills due is the week
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Supplier saved")).toBeVisible();
 
+  await page.goto(`/suppliers?q=${encodeURIComponent(supplier)}`);
   await page.getByRole("link").filter({ hasText: supplier }).filter({ visible: true }).first().click();
   await page.waitForURL(/\/suppliers\/[0-9a-f-]{36}/);
   await page.getByRole("button", { name: "Opening balance" }).click();
@@ -86,14 +91,15 @@ test("an opening balance ages the supplier's old dues, and bills due is the week
   // Dated well over 90 days back, it lands in the oldest bucket.
   await page.reload();
   await expect(shown(page, "Over 90 days")).toBeVisible();
-  await expect(shown(page, "৳2,500.00")).toBeVisible();
+  await expect(shown(page, "৳2,500")).toBeVisible();
   await noHorizontalScroll(page);
 
   // With 3-day terms, a purchase from this supplier falls due inside the week.
   await page.goto("/purchases/new");
   await page.getByLabel("Supplier", { exact: true }).fill(supplier);
-  await page.getByLabel("Supplier invoice no.").fill(unique("BILL-"));
+  await page.getByLabel("Supplier bill number").fill(unique("BILL-"));
   await addItem(page, "Bath Soap 100g", 2);
+  await page.getByLabel("Paid now").fill("0");
   await page.getByRole("button", { name: "Save purchase" }).click();
   await page.waitForURL(/\/purchases\/[0-9a-f-]{36}$/);
 
@@ -107,5 +113,5 @@ test("a partnership shop has no suppliers screen", async ({ page }) => {
   await signIn(page, "feni");
   await page.goto("/suppliers");
   // It is stocked by the depot, so it never buys and keeps no supplier books.
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/not-allowed$/);
 });

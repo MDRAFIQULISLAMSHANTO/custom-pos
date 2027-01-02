@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { loginAdmin, noHorizontalScroll, shown, signIn, unique, ADMIN_PASSWORD, SHOP_ADMIN } from "./helpers";
+import { expectNotReady, loginAdmin, noHorizontalScroll, shown, signIn, unique, ADMIN_PASSWORD, SHOP_ADMIN } from "./helpers";
 
 const SONAPUR = "10000000-0000-4000-b000-000000000001";
 
@@ -14,12 +14,12 @@ test("a depot payment lowers the due and both sides see the same balance", async
   await page.getByRole("button", { name: "Record payment" }).click();
   await page.getByLabel("Amount").fill("250");
   await page.getByLabel("Reference").fill(reference);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByText(/Payment saved\. Due now ৳/)).toBeVisible();
 
   await page.reload();
   await expect(shown(page, reference)).toBeVisible();
-  const depotBalance = await page.getByText(/^৳[\d,]+\.\d\d$/).first().textContent();
+  const depotBalance = await page.getByText(/^৳[\d,]+(\.\d\d)?$/).first().textContent();
   await noHorizontalScroll(page);
 
   // PY3: the shop's own ledger screen must agree to the paisa.
@@ -33,15 +33,13 @@ test("a depot payment lowers the due and both sides see the same balance", async
 
 test("a ledger adjustment needs a reason and carries an opening balance", async ({ page }) => {
   await signIn(page, "depot");
-  // The adjustment control lives on the shop's overview tab.
-  await page.goto(`/shops/${SONAPUR}`);
+  await page.goto(`/shops/${SONAPUR}?tab=ledger`);
   await page.getByRole("button", { name: "Adjustment" }).click();
-  // The Save button stays disabled until both an amount and a reason are given.
+  // Save does nothing until both an amount and a reason are given.
   const save = page.getByRole("button", { name: "Save" });
   await page.getByLabel("Amount").fill("100");
-  await expect(save).toBeDisabled();
+  await expectNotReady(page, save);
   await page.getByLabel("Reason").fill(unique("Opening balance "));
-  await expect(save).toBeEnabled();
   await save.click();
   await expect(page.getByText("Adjustment saved")).toBeVisible();
 });

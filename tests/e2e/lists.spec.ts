@@ -24,7 +24,7 @@ test("products filter by category and search, and clear again", async ({ page })
   await expect(page.getByText("Nothing matches these filters.")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page).toHaveURL(/\/products\??$/);
-  await expect(shown(page, "Miniket Rice 5kg")).toBeVisible();
+  await expect(shown(page, /^1–25 of \d+$/)).toBeVisible();
   await noHorizontalScroll(page);
 });
 
@@ -44,7 +44,7 @@ test("a shop's export leaves out what the depot paid", async ({ page }) => {
   await signIn(page, "feni");
   await page.goto("/products?q=8901000000011");
   await page.getByRole("button", { name: "Print & export" }).click();
-  await expect(page.getByRole("menuitem", { name: "Import from Excel (CSV)" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Import", exact: true })).toHaveCount(0);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("menuitem", { name: "Export to Excel (CSV)" }).click()]);
   expect(fs.readFileSync(await download.path(), "utf8")).not.toContain("purchase_price");
 });
@@ -52,12 +52,12 @@ test("a shop's export leaves out what the depot paid", async ({ page }) => {
 test("a product without a barcode gets one at a press", async ({ page }) => {
   await signIn(page, "depot");
   await page.goto("/products");
-  await openDialog(page, "Add product", page.getByLabel("Product name"));
-  await page.getByRole("button", { name: "Make a barcode" }).click();
+  await openDialog(page, "New product", page.getByLabel("Product name"));
+  await page.getByRole("button", { name: "Create barcode" }).click();
   await expect(page.getByLabel("Barcode", { exact: true })).toHaveValue(/^20\d{11}$/);
   // Closed and opened again, the form is blank: it never carries over the last product.
   await page.getByRole("button", { name: "Cancel" }).click();
-  await openDialog(page, "Add product", page.getByLabel("Product name"));
+  await openDialog(page, "New product", page.getByLabel("Product name"));
   await expect(page.getByLabel("Barcode", { exact: true })).toHaveValue("");
 });
 
@@ -82,14 +82,13 @@ test("labels: one page per label on a label printer, at the label's size", async
 
 test("a product's unit is picked from the units list kept in Settings", async ({ page }) => {
   await signIn(page, "depot");
-  await page.goto("/settings");
-  const units = page.locator("#units");
-  await expect(units.getByRole("heading", { name: "Units of measure" })).toBeVisible();
-  await expect(units.getByText("kg", { exact: true })).toBeVisible();
+  await page.goto("/settings?list=units");
+  await expect(shown(page, "Units of measure")).toBeVisible();
+  await expect(shown(page, /^kg$/)).toBeVisible();
   await noHorizontalScroll(page);
 
   await page.goto("/products");
-  await openDialog(page, "Add product", page.getByLabel("Product name"));
+  await openDialog(page, "New product", page.getByLabel("Product name"));
   const unit = page.getByLabel("Unit", { exact: true });
   await expect(unit).toHaveValue("pcs");
   await unit.selectOption("kg");
@@ -110,20 +109,20 @@ test("the counter's shelf shows one category at a time", async ({ page }) => {
 
 test("the category report opens the products behind a category", async ({ page }) => {
   await signIn(page, "sonapur");
-  await page.goto("/reports?tab=categories");
+  await page.goto("/reports?tab=categories&from=2026-01-01&to=2030-12-31");
   await page.getByRole("link", { name: "Oil & ghee" }).filter({ visible: true }).first().click();
-  await page.waitForURL(/tab=products&category=/);
+  await page.waitForURL(/tab=products.*category=|category=.*tab=products/);
   await expect(shown(page, "Soybean Oil 1L")).toBeVisible();
   await expect(page.getByText("Miniket Rice 5kg")).toHaveCount(0);
 });
 
 test("sales are found by bill number, customer and payment method", async ({ page }) => {
   await signIn(page, "sonapur");
-  await page.goto("/sales?from=2026-01-01&to=2026-12-31&q=Rina");
+  await page.goto("/sales?from=2026-01-01&to=2030-12-31&q=Rina");
   await expect(shown(page, /Rina Akter/)).toBeVisible();
   await expect(page.getByText("Walk-in")).toHaveCount(0);
-  await page.goto("/sales?from=2026-01-01&to=2026-12-31&method=due");
-  await expect(page.getByText(/row/).first()).toBeVisible();
+  await page.goto("/sales?from=2026-01-01&to=2030-12-31&method=due");
+  await expect(page.getByText(/\d+ bills?/).first()).toBeVisible();
   await expect(page.getByText("Walk-in")).toHaveCount(0);
 });
 

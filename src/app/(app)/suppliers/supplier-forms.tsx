@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { BookOpen, Pencil, Plus, Wallet } from "@/components/icons";
 import { useRpc } from "@/hooks/use-rpc";
+import { useDates } from "@/hooks/use-dates";
 import { formatBDT, tryTaka } from "@/lib/money";
 import { todayDhaka } from "@/lib/dates";
 import type { ShopPaymentMethod } from "@/lib/types";
@@ -14,7 +14,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { ChoiceChip, ChoiceChips } from "@/components/app/tabs";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { DateInput } from "@/components/app/date-input";
+import { SaveButton } from "@/components/app/save-button";
+import { Sums } from "@/components/app/sums";
 import { MoneyInput } from "@/components/app/money-input";
 
 export type Supplier = {
@@ -27,7 +30,7 @@ export type Supplier = {
   is_active: boolean;
 };
 
-const METHODS: ShopPaymentMethod[] = ["cash", "bkash", "nagad", "bank"];
+const METHODS: ShopPaymentMethod[] = ["cash", "bkash", "nagad", "rocket", "bank"];
 
 function emptyForm() {
   return { name: "", phone: "", address: "", terms: "", note: "", active: true };
@@ -69,7 +72,7 @@ function SupplierDialog({ shopId, supplier, open, setOpen }: {
         <div className="flex flex-col gap-4">
           <Field>
             <FieldLabel htmlFor="sp-name">{t("name")}</FieldLabel>
-            <Input id="sp-name" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("namePlaceholder")} autoFocus />
+            <Input id="sp-name" required value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("namePlaceholder")} autoFocus />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
@@ -78,7 +81,7 @@ function SupplierDialog({ shopId, supplier, open, setOpen }: {
             </Field>
             <Field>
               <FieldLabel htmlFor="sp-terms">{t("terms")}</FieldLabel>
-              <Input id="sp-terms" value={form.terms} onChange={(e) => set("terms", e.target.value)} inputMode="numeric" className="money" />
+              <Input id="sp-terms" aria-invalid={(terms !== null && !(Number.isInteger(terms) && terms >= 0)) || undefined} value={form.terms} onChange={(e) => set("terms", e.target.value)} inputMode="numeric" className="money" />
               <FieldDescription>{t("termsHint")}</FieldDescription>
             </Field>
           </div>
@@ -99,8 +102,8 @@ function SupplierDialog({ shopId, supplier, open, setOpen }: {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-          <Button
-            disabled={!valid}
+          <SaveButton
+            ready={valid}
             onClick={async () => {
               const { error } = await run("save_supplier", {
                 p_shop_id: shopId,
@@ -120,7 +123,7 @@ function SupplierDialog({ shopId, supplier, open, setOpen }: {
             }}
           >
             {tc("save")}
-          </Button>
+          </SaveButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -149,63 +152,106 @@ export function EditSupplierButton({ shopId, supplier }: { shopId: string; suppl
   );
 }
 
-export function PaySupplierButton({ supplier }: { supplier: Supplier }) {
+/** A bill still open, as `supplier_bills_due` gives it. */
+export type OpenBill = { purchase_id: string; purchase_no: number; supplier_invoice_no: string | null; outstanding_paisa: number; due_date: string };
+
+export function PaySupplierButton({ supplier, due, bill }: {
+  supplier: Supplier;
+  /** What is owed now; below zero is money already paid ahead. */
+  due: number;
+  /** The bill this payment goes to first. */
+  bill: { name: string; payBy: string } | null;
+}) {
   const t = useTranslations("suppliers");
   const tc = useTranslations("common");
+  const { formatDate } = useDates();
   const { run } = useRpc();
+  const today = todayDhaka();
   const [open, setOpen] = useState(false);
-  const [method, setMethod] = useState<ShopPaymentMethod>("cash");
+  const [busy, setBusy] = useState(false);
+  const [method, setMethod] = useState<ShopPaymentMethod | "">("");
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
-  const [date, setDate] = useState(todayDhaka());
+  const [date, setDate] = useState(today);
+  const [done, setDone] = useState<{ paid: number; method: ShopPaymentMethod; left: number; bill: string | null } | null>(null);
   const paisa = tryTaka(amount);
+  const left = due - (paisa ?? 0);
+  const ready = Boolean(paisa && paisa > 0 && method && date && date <= today);
+
+  const start = () => { setDone(null); setAmount(""); setReference(""); setMethod(""); setDate(today); setOpen(true); };
+  const save = async () => {
+    if (busy || !method || !paisa) return;
+    setBusy(true);
+    const paidAt = date === today ? null : new Date(`${date}T12:00:00+06:00`).toISOString();
+    const { data } = await run<{ due_paisa: number }>("record_supplier_payment", {
+      p_supplier_id: supplier.id, p_method: method, p_amount_paisa: paisa,
+      p_reference: reference || null, p_paid_at: paidAt, p_note: null,
+    });
+    if (data) setDone({ paid: paisa, method, left: Number(data.due_paisa), bill: bill?.name ?? null });
+    setBusy(false);
+  };
+  /** What is left, or what is paid ahead when the payment is more than the balance. */
+  const rest = (v: number) => (v < 0 ? { label: tc("advance"), value: formatBDT(-v) } : null);
+
   return (
     <>
-      <Button onClick={() => setOpen(true)}><Wallet /> {t("recordPayment")}</Button>
+      <Button size="lg" className="w-full" onClick={start}><Wallet /> {t("recordPayment")}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>{t("paymentTitle", { name: supplier.name })}</DialogTitle></DialogHeader>
-          <div className="flex flex-col gap-4">
-            <Field>
-              <FieldLabel>{tc("method")}</FieldLabel>
-              <ChoiceChips type="single" value={method} onValueChange={(v) => v && setMethod(v as ShopPaymentMethod)} >
-                {METHODS.map((m) => <ChoiceChip key={m} value={m}>{tc(`paymentMethod.${m}`)}</ChoiceChip>)}
-              </ChoiceChips>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="sp-pay">{tc("amount")}</FieldLabel>
-              <MoneyInput id="sp-pay" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="sp-ref">{tc("reference")}</FieldLabel>
-              <Input id="sp-ref" value={reference} onChange={(e) => setReference(e.target.value)} className="font-mono" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="sp-paid">{t("paidAt")}</FieldLabel>
-              <Input id="sp-paid" type="date" value={date} max={todayDhaka()} onChange={(e) => setDate(e.target.value)} className="w-44" />
-            </Field>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button
-              disabled={!paisa || paisa <= 0}
-              onClick={async () => {
-                const paidAt = date === todayDhaka() ? null : new Date(`${date}T12:00:00+06:00`).toISOString();
-                const { data } = await run<{ due_paisa: number }>("record_supplier_payment", {
-                  p_supplier_id: supplier.id, p_method: method, p_amount_paisa: paisa,
-                  p_reference: reference || null, p_paid_at: paidAt, p_note: null,
-                });
-                if (data) {
-                  setOpen(false);
-                  setAmount("");
-                  setReference("");
-                  toast.success(t("paymentSaved", { amount: formatBDT(Number(data.due_paisa)) }));
-                }
-              }}
-            >
-              {tc("save")}
-            </Button>
-          </DialogFooter>
+        <DialogContent className="sm:max-w-lg">
+          {done ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>{t("paymentRecorded")}</DialogTitle>
+                <DialogDescription>{supplier.name}</DialogDescription>
+              </DialogHeader>
+              <Sums items={[
+                { label: tc("paid"), value: formatBDT(done.paid), strong: true },
+                { label: t("from"), value: tc(`paymentMethod.${done.method}`) },
+                ...(done.bill ? [{ label: t("bill"), value: done.bill }] : []),
+                rest(done.left) ?? { label: t("stillToPay"), value: formatBDT(done.left) },
+              ]} />
+              <p className="text-sm text-muted-foreground">{t("paymentWhere")}</p>
+              <DialogFooter><Button onClick={() => setOpen(false)}>{tc("done")}</Button></DialogFooter>
+            </>
+          ) : (
+            <form className="contents" onSubmit={(e) => { e.preventDefault(); if (ready) void save(); }}>
+              <DialogHeader>
+                <DialogTitle>{t("recordPayment")}</DialogTitle>
+                <DialogDescription>{supplier.name}</DialogDescription>
+              </DialogHeader>
+              <Sums items={[
+                ...(bill ? [{ label: t("bill"), value: bill.name }, { label: t("payBy"), value: formatDate(bill.payBy) }] : []),
+                rest(due) ?? { label: t("stillToPay"), value: formatBDT(due), strong: true },
+              ]} />
+              <div className="grid gap-x-3 gap-y-5 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="sp-pay">{tc("amount")}</FieldLabel>
+                  <MoneyInput id="sp-pay" value={amount} required onChange={(e) => setAmount(e.target.value)} aria-invalid={(amount !== "" && !(paisa && paisa > 0)) || undefined} autoFocus />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="sp-paid">{tc("date")}</FieldLabel>
+                  <DateInput id="sp-paid" value={date} required max={today} onChange={(e) => setDate(e.target.value)} />
+                </Field>
+                <Field missing={tc("chooseOne")}>
+                  <FieldLabel htmlFor="sp-from">{t("paidFromLabel")}</FieldLabel>
+                  <NativeSelect id="sp-from" value={method} required onChange={(e) => setMethod(e.target.value as ShopPaymentMethod)}>
+                    <NativeSelectOption value="">{tc("choose")}</NativeSelectOption>
+                    {METHODS.map((m) => <NativeSelectOption key={m} value={m}>{tc(`paymentMethod.${m}`)}</NativeSelectOption>)}
+                  </NativeSelect>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="sp-ref">{tc("reference")}</FieldLabel>
+                  <Input id="sp-ref" value={reference} onChange={(e) => setReference(e.target.value)} autoComplete="off" />
+                </Field>
+              </div>
+              <Sums items={[rest(left) ? { ...rest(left)!, strong: true } : { label: t("leftAfter"), value: formatBDT(left), strong: true }]} />
+              <p className="text-sm text-muted-foreground">{t("paymentNote")}</p>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
+                <SaveButton type="submit" ready={ready} disabled={busy}>{busy ? tc("saving") : t("recordPayment")}</SaveButton>
+              </DialogFooter>
+            </form>
+          )}
         </DialogContent>
       </Dialog>
     </>
@@ -235,21 +281,21 @@ export function SupplierAdjustmentButton({ supplier }: { supplier: Supplier }) {
           <div className="flex flex-col gap-4">
             <Field>
               <FieldLabel htmlFor="sa-amount">{tc("amount")}</FieldLabel>
-              <MoneyInput id="sa-amount" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
+              <MoneyInput id="sa-amount" required value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
             </Field>
             <Field>
               <FieldLabel htmlFor="sa-date">{td("asOf")}</FieldLabel>
-              <Input id="sa-date" type="date" value={asOf} max={todayDhaka()} onChange={(e) => setAsOf(e.target.value)} className="w-44" />
+              <DateInput id="sa-date" required value={asOf} max={todayDhaka()} onChange={(e) => setAsOf(e.target.value)} />
             </Field>
             <Field>
               <FieldLabel htmlFor="sa-note">{tc("note")}</FieldLabel>
-              <Input id="sa-note" value={note} onChange={(e) => setNote(e.target.value)} />
+              <Input id="sa-note" required value={note} onChange={(e) => setNote(e.target.value)} />
             </Field>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{tc("cancel")}</Button>
-            <Button
-              disabled={!paisa || paisa <= 0 || !note.trim()}
+            <SaveButton
+              ready={Boolean(paisa && paisa > 0 && note.trim() && asOf)}
               onClick={async () => {
                 const { error } = await run("record_supplier_adjustment", {
                   p_supplier_id: supplier.id, p_amount_paisa: paisa, p_note: note, p_as_of: asOf,
@@ -258,7 +304,7 @@ export function SupplierAdjustmentButton({ supplier }: { supplier: Supplier }) {
               }}
             >
               {tc("save")}
-            </Button>
+            </SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

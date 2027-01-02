@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "@/components/icons";
+import { cn } from "@/lib/utils";
 
 export function PageHeader({
   title,
@@ -17,19 +18,22 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-5 flex flex-col gap-3 md:mb-6 md:flex-row md:items-center md:justify-between print:mb-3">
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 items-start gap-3">
         {backHref && (
           <Link
             href={backHref}
-            className="-ml-1 inline-flex w-fit items-center gap-0.5 rounded-full py-1 pr-3 pl-1.5 font-display text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground print:hidden"
+            aria-label={typeof backLabel === "string" ? backLabel : undefined}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line-strong transition-colors hover:bg-muted print:hidden"
           >
-            <ChevronLeft className="size-4" aria-hidden /> {backLabel}
+            <ChevronLeft className="size-5" aria-hidden />
           </Link>
         )}
-        <h1 className="text-page-title">{title}</h1>
-        {description && <p className="text-page-description">{description}</p>}
+        <div className={cn("flex min-w-0 flex-col gap-1", backHref && "pt-1")}>
+          <h1 className="text-page-title wrap-anywhere">{title}</h1>
+          {description && <p className="text-page-description">{description}</p>}
+        </div>
       </div>
-      {actions && <div className="flex flex-wrap gap-2 print:hidden">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 print:hidden">{actions}</div>}
     </div>
   );
 }

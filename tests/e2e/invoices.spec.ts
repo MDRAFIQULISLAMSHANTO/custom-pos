@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addItem, loginAdmin, noHorizontalScroll, signIn, ADMIN_PASSWORD, SHOP_ADMIN } from "./helpers";
+import { addItem, loginAdmin, noHorizontalScroll, shown, signIn, ADMIN_PASSWORD, SHOP_ADMIN } from "./helpers";
 
 // SD1/SD2/R1: the depot sends, the shop confirms what arrived, the difference
 // becomes a shortage the depot resolves. Each run makes its own invoice, so the
@@ -9,14 +9,14 @@ test("depot invoices a shop; the shop confirms 3 of 4; the depot restocks the sh
   test.setTimeout(120_000);
   await signIn(page, "depot");
   await page.goto("/invoices/new");
-  await page.getByLabel("Shop", { exact: true }).selectOption({ label: "Sonapur Store · Own business" });
+  await page.getByLabel("Send to").selectOption({ label: "Sonapur Store · Own business" });
   await addItem(page, "Bath Soap 100g", 4);
   await noHorizontalScroll(page);
   await page.getByRole("button", { name: "Send invoice" }).click();
 
   await page.waitForURL(/\/invoices\/[0-9a-f-]{36}$/);
   const invoiceUrl = page.url();
-  await expect(page.getByText("৳200.00").first()).toBeVisible();
+  await expect(shown(page, "৳200")).toBeVisible();
   await expect(page.getByText("Sent", { exact: true }).first()).toBeVisible();
   // R3: own-business shops are always billed on arrival, and the mode is saved.
   await expect(page.getByText("Due on arrival")).toBeVisible();
@@ -28,8 +28,8 @@ test("depot invoices a shop; the shop confirms 3 of 4; the depot restocks the sh
   await expect(page.getByText("Confirm what arrived")).toBeVisible();
   await page.getByRole("textbox", { name: "Received" }).fill("3");
   await expect(page.getByText("1 piece missing")).toBeVisible();
-  await page.getByRole("button", { name: "Confirm received" }).click();
-  await expect(page.getByText("Shortage", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Confirm 3 units" }).click();
+  await expect(shown(page, "Short, 1 missing")).toBeVisible();
 
   // The depot resolves it back into saleable stock.
   await loginAdmin(page, SHOP_ADMIN.depot, ADMIN_PASSWORD);
@@ -46,15 +46,15 @@ test("depot invoices a shop; the shop confirms 3 of 4; the depot restocks the sh
 test("the new invoice form says what a partnership shop will owe, from D2", async ({ page }) => {
   await signIn(page, "depot");
   await page.goto("/invoices/new");
-  await page.getByLabel("Shop", { exact: true }).selectOption({ label: "Feni Traders · Partnership" });
-  await expect(page.getByText("Due on arrival: The shop owes the depot for what it receives.")).toBeVisible();
-  await expect(page.getByText(/After sale/)).toHaveCount(0);
+  await page.getByLabel("Send to").selectOption({ label: "Feni Traders · Partnership" });
+  await expect(shown(page, "After it confirms everything")).toBeVisible();
+  await expect(page.getByText(/No due is added/)).toHaveCount(0);
 });
 
 test("a shop sees only invoices addressed to it", async ({ page }) => {
   await signIn(page, "feni");
   await page.goto("/invoices");
-  await expect(page.getByRole("heading", { name: "Invoices from the depot" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Invoices/ })).toBeVisible();
   await expect(page.getByText("Sonapur Store")).toHaveCount(0);
   await noHorizontalScroll(page);
 });

@@ -8,9 +8,9 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
  * Two controls that were doing one another's job, now told apart.
  *
  * `TabBar` switches which *view* you are on — a different set of rows, a
- * different page of the same subject. It reads as a bar: one line of labels
- * over a hairline, the current one underlined. It is never a filter, so it
- * sits above the filter strip, full-bleed, and scrolls sideways on a phone.
+ * different page of the same subject. A grey track with the current view
+ * lifted out of it in white. It is never a filter, so it sits above the list
+ * card, and it scrolls sideways when a phone is too narrow for it.
  *
  * `Segmented` picks a *value* inside a form or a toolbar — retail or
  * wholesale, cash or bKash, daily or monthly. It reads as one control: a
@@ -37,14 +37,7 @@ export function TabBar({
   "aria-label"?: string;
 }) {
   return (
-    <div
-      className={cn(
-        // Full-bleed on a phone so the hairline meets both edges; inside the
-        // gutter from 768px, where it lines up with the content it heads.
-        "no-scrollbar -mx-4 mb-4 overflow-x-auto border-b px-4 md:mx-0 md:px-0 print:hidden",
-        className,
-      )}
-    >
+    <div className={cn("no-scrollbar mb-4 w-fit max-w-full overflow-x-auto rounded-full bg-band p-1 print:hidden", className)}>
       <div role="tablist" aria-label={ariaLabel} aria-orientation="horizontal" className="flex w-max min-w-full gap-1">
         {options.map((o) => {
           const active = o.value === value;
@@ -57,22 +50,13 @@ export function TabBar({
               disabled={o.disabled}
               onClick={() => onChange(o.value)}
               className={cn(
-                "relative -mb-px flex h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 font-display text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150",
+                "relative flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 font-display text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 after:absolute after:-inset-y-1 after:inset-x-0",
                 "hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
-                active && "border-primary text-foreground",
+                active && "bg-background text-foreground shadow-[0_1px_3px_rgb(51_51_51/0.16)]",
               )}
             >
               {o.label}
-              {typeof o.count === "number" && (
-                <span
-                  className={cn(
-                    "rounded-full px-1.5 py-px text-xs font-medium tabular-nums",
-                    active ? "bg-primary-soft text-foreground" : "bg-band text-muted-foreground",
-                  )}
-                >
-                  {o.count}
-                </span>
-              )}
+              {typeof o.count === "number" && <span className="text-xs text-muted-foreground tabular-nums">{o.count}</span>}
             </button>
           );
         })}

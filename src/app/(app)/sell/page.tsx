@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireRole } from "@/lib/session";
-import { db, getBalances, getCategories, getProducts, getRule, rpc } from "@/lib/data";
+import { db, getBalances, getCategories, getProducts, getRule, readAll, rpc } from "@/lib/data";
 import type { CashDrawers, Customer } from "@/lib/types";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -18,11 +18,11 @@ export async function generateMetadata() {
 export default async function SellPage() {
   const ctx = await requireRole("shop_admin", "staff");
   const supabase = await db();
-  const [products, balances, { data: customers }, { data: dues }, incentiveMode, categories, drawers, { data: opening }] = await Promise.all([
+  const [products, balances, customers, dues, incentiveMode, categories, drawers, { data: opening }] = await Promise.all([
     getProducts([ctx.depot.id, ctx.shop.id]),
     getBalances(ctx.shop.id),
-    supabase.from("customers").select("*").eq("shop_id", ctx.shop.id).eq("is_active", true).order("name"),
-    supabase.rpc("customer_dues", { p_shop_id: ctx.shop.id }),
+    readAll<Customer>((a, b) => supabase.from("customers").select("*").eq("shop_id", ctx.shop.id).eq("is_active", true).order("name").order("id").range(a, b)),
+    readAll<{ customer_id: string; due_paisa: number }>((a, b) => supabase.rpc("customer_dues", { p_shop_id: ctx.shop.id }).order("customer_id").range(a, b)),
     getRule<string>("incentive_mode", ctx.shop.id),
     getCategories(),
     rpc<CashDrawers>("cash_drawers", { p_shop_id: ctx.shop.id }),
@@ -50,7 +50,7 @@ export default async function SellPage() {
       </>
     );
   }
-  const dueMap = Object.fromEntries(((dues ?? []) as { customer_id: string; due_paisa: number }[]).map((d) => [d.customer_id, Number(d.due_paisa)]));
+  const dueMap = Object.fromEntries(dues.map((d) => [d.customer_id, Number(d.due_paisa)]));
   return (
     <Register
       shopId={ctx.shop.id}
@@ -62,7 +62,7 @@ export default async function SellPage() {
         categoryId: p.category_id,
       }))}
       categories={categories}
-      customers={((customers ?? []) as Customer[]).map((c) => ({ ...c, due: dueMap[c.id] ?? 0 }))}
+      customers={customers.map((c) => ({ ...c, due: dueMap[c.id] ?? 0 }))}
       incentivesEnabled={incentiveMode === "free_item"}
     />
   );

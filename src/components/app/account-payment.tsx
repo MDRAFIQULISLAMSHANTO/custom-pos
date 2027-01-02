@@ -12,6 +12,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ChoiceChip, ChoiceChips } from "@/components/app/tabs";
 import { MoneyInput } from "@/components/app/money-input";
+import { SaveButton } from "@/components/app/save-button";
 
 export const COLLECT_METHODS: CollectMethod[] = ["cash", "bkash", "nagad", "rocket", "card_bank"];
 
@@ -68,7 +69,7 @@ export function AccountPaymentDialog({
           <Field>
             <FieldLabel htmlFor="cp-amount">{tc("amount")}</FieldLabel>
             <div className="flex gap-2">
-              <MoneyInput id="cp-amount" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus aria-invalid={amount !== "" && (paisa === null || paisa <= 0)} />
+              <MoneyInput id="cp-amount" value={amount} onChange={(e) => setAmount(e.target.value)} required autoFocus aria-invalid={amount !== "" && (paisa === null || paisa <= 0)} />
               {due > 0 && <Button type="button" variant="secondary" onClick={() => setAmount(toTakaInput(due))}>{t("allDue")}</Button>}
             </div>
           </Field>
@@ -86,8 +87,9 @@ export function AccountPaymentDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{tc("cancel")}</Button>
-          <Button
-            disabled={!paisa || paisa <= 0 || busy}
+          <SaveButton
+            ready={Boolean(paisa && paisa > 0)}
+            disabled={busy}
             onClick={async () => {
               setBusy(true);
               const { data } = await run<{ due_paisa: number }>("record_customer_payment", {
@@ -103,7 +105,7 @@ export function AccountPaymentDialog({
             }}
           >
             {tc("save")}
-          </Button>
+          </SaveButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

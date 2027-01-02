@@ -112,22 +112,22 @@ data** until they press **Go live**.
 ## 3. Journeys to try
 
 **Depot (admin@moonstar.test)**
-0. Dashboard: key figures against the period before, sales by day (arrow keys walk the bars), sales by shop, payment methods, top products, shops at a glance with a Record payment button on each row, and what needs attention. Change the period or the shop at the top; every figure links to the screen behind it.
-1. Products: add a product, edit prices, import a CSV (Products → Import from Excel (CSV) → download the template), print barcode labels.
+0. Dashboard: key figures against the period before, sales by day (arrow keys walk the bars), payment methods, top products, what each shop owes, and what needs attention. Change the period or the shop at the top; every figure links to the screen behind it.
+1. Products: add a product, edit prices, import a CSV (Products → Import → download the template), print barcode labels.
    - Settings → Product categories: add a category, then give a product that category. Products → Filters → Category shows only its products.
    - Print & export: print the list, or export it to Excel (CSV) with the filters you set. Re-importing that file keeps each product's category and details.
    - Print barcode labels: choose Normal printer (A4 sheet) or Label printer (roll), the label size, the barcode type, and what each label shows; check the preview.
    - Every list (sales, invoices, purchases, returns, damaged, customers, expenses, ledger, stock) has Filters; a filtered list says when nothing matches.
-2. Purchases → New purchase: buy stock from the company. Stock → check saleable went up; open a product to see every movement.
-3. Invoices → New invoice: send stock to Sonapur. Try more than the depot has: it is blocked.
+2. Purchases → New purchase: buy stock from the company with its bill number, what is paid now and when the rest is due. Stock → check saleable went up; open a product to see every movement.
+3. Invoices → New invoice: send stock to Sonapur. Try more than the depot has: it is blocked. Until the shop confirms it, the invoice can be cancelled with a reason; View challan prints the delivery note.
 4. Shops → Sonapur → Overview: record a bKash payment with a reference; Ledger tab shows running balances; print it.
-5. Returns: inspect a return from a shop (restock vs damaged). Damaged → mark damaged, return to company, resolve shortages.
+5. Returns: inspect a return from a shop (good, damaged, not accepted). Damaged → mark damaged, return to company, resolve shortages.
 6. Shops → Kabirhat → Subscription: renew monthly or yearly. Begumganj, Chatkhil, Senbag and Hatiya are already seeded read-only, locked, paused and closed — sign in as each one's staff to see what they are told. Senbag → Subscription → Resume credits the paused days back.
 7. Shops → any shop → People: add a shop admin or staff, reset a PIN, revoke someone (they are signed out on their next action).
-8. Shops → Feni → Rules: change the profit share; Settings: global rules D1–D11 and your approval PIN.
-9. Reports: Depot overview, shop ranking, sales by shop, fast/slow products, partnership P&L (pick Feni).
-10. Stock count: start a count at any shop, scan items, submit, read the missing-stock report, approve.
-11. Promotions → New campaign: name, code (for example `EID10`), 10% off at most ৳20, Chosen shops → Sonapur Store. Optional: a minimum bill, some categories only, start and end dates, a total number of uses, once per saved customer. Pause and resume it from the list; Used and Discount given fill in as bills use it.
+8. Shops → Feni → Rules: other rules for one shop; its Profit share tab sets the split. Settings: global rules D1–D11 and your approval PIN.
+9. Reports: Overview compares shops; then sales, products, profit and loss, profit share (pick Feni) and staff. More reports has the rest.
+10. Stock count: start a count at any shop, scan items, review, submit, then approve with a reason or ask for a recount. A product left empty is not counted and keeps its stock.
+11. Promotions → New offer: name, code (for example `EID10`), 10% off at most ৳20, Chosen shops → Sonapur Store. Optional: a minimum bill, some categories only, start and end dates, a total number of uses, once per saved customer. Pause and resume it from the list; Used and Discount given fill in as bills use it.
 
 **Shop admin (sonapur.admin@moonstar.test)**
 1. Dashboard → invoices to receive. Kabirhat's admin has one waiting: confirm and change a quantity to report a shortage.
@@ -136,7 +136,7 @@ data** until they press **Go live**.
 4. Returns → Return to depot (good + damaged); Customer returns tab: approve a return a staff member requested.
 5. Products → Our products (own business only): add your own product and buy it under Purchases.
 6. Expenses, Ledger (same numbers as the depot sees), Staff, Cash → Cash report and Statement check, Reports → P&L (sales before discounts, then Promo discounts).
-7. Promotions: the depot's campaigns for Sonapur show as "From the depot" (read only). New campaign makes one for this shop only.
+7. Promotions: the depot's campaigns for Sonapur show as "From the depot" (read only). New offer makes one for this shop only.
 
 **New shop: opening checklist**
 1. As the depot, open a new shop and add its admin. Sign in as that admin: Sell says the counter is not open yet.
@@ -147,7 +147,8 @@ data** until they press **Go live**.
 1. As the depot, open Shops → a shop → Rules and turn on "Start a shift before selling".
 2. As staff, Sell asks for the cash in the drawer (0 is allowed) before the first bill.
 3. Sign in as a second seller: the drawer is taken. Taking over needs a count together and the shop admin's PIN.
-4. Cash: count and close the shift. Staff never see the expected amount. The shop admin sees it in Cash → Cash report: opening cash + cash sales + cash dues collected − cash refunds.
+4. Cash: count and close the shift. Staff never see the expected amount. The shop admin sees it in Cash → Cash report: opening cash + cash sales + cash dues collected − cash refunds − expenses paid from the drawer.
+5. To pay expenses from the drawer, turn on "Cash expenses can be paid from the drawer" in Settings → Rules. New expense then has a tick for it while a shift is open.
 
 **Missing pieces (depot)**
 1. Open an invoice with a shortage, or Damaged → Shortages, and press Settle.
@@ -191,9 +192,9 @@ environment variables: `NEXT_PUBLIC_SUPABASE_URL`,
 While the demo is loaded, anyone who reads this file can sign in. Before the
 client uses it for real:
 
-1. Sign in as `admin@moonstar.test` → **Settings → Your password**. Go live
+1. Sign in as `admin@moonstar.test` → **Settings → Change password**. Go live
    refuses while the demo password `Admin@1234` is still set.
-2. **Settings → Demo data → Go live** (type `GO LIVE`). This removes every demo
+2. **Settings → Go live** (type `GO LIVE`). This removes every demo
    shop, user, product and sale, signs every depot admin out, clears the
    approval PIN, and turns the demo tools off for good.
 3. Sign in again with the new password, set a new approval PIN in Settings,

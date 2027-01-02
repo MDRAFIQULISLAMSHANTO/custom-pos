@@ -1,5 +1,6 @@
+import { docNote } from "@/lib/doc-no";
 import { getTranslations } from "next-intl/server";
-import { formatDate } from "@/lib/dates";
+import { getDates } from "@/lib/server-dates";
 import { Badge } from "@/components/ui/badge";
 import { Section } from "./card-section";
 import { DataList } from "./data-list";
@@ -27,9 +28,10 @@ const n = (v: unknown) => Number(v ?? 0);
  */
 export async function OpenCharges({ rows }: { rows: OpenCharge[] }) {
   const t = await getTranslations("dues");
+  const { formatDate } = await getDates();
   const tc = await getTranslations("common");
   const tl = await getTranslations("ledger");
-  const label = (r: OpenCharge) => r.note ?? tl(`type.${r.type}` as never);
+  const label = (r: OpenCharge) => (r.note && docNote(r.note)) || tl(`type.${r.type}` as never);
   const age = (r: OpenCharge) =>
     n(r.days_overdue) > 0 ? (
       <Badge variant={n(r.days_overdue) > 60 ? "danger" : "warning"}>{t("overdueBy", { days: n(r.days_overdue) })}</Badge>

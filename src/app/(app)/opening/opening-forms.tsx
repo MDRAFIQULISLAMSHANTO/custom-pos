@@ -14,12 +14,16 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Section } from "@/components/app/card-section";
 import { MoneyInput } from "@/components/app/money-input";
+import { SaveButton } from "@/components/app/save-button";
 
 const COUNTED = new Set(["products", "stock"]);
 const show = (item: string, v: number | null) => (v === null ? "—" : COUNTED.has(item) ? v.toLocaleString("en-IN") : formatBDT(v));
 const VARIANT = { unchecked: "muted", changed: "warning", matches: "success", explained: "success" } as const;
 
-export function OpeningChecklist({ shopId, status, readOnly }: { shopId: string; status: OpeningStatus; readOnly: boolean }) {
+/** What is owed and what was paid ahead, where one figure is the two together. */
+export type OpeningSplit = Partial<Record<OpeningLine["item"], { owed: number; advance: number }>>;
+
+export function OpeningChecklist({ shopId, status, readOnly, split = {} }: { shopId: string; status: OpeningStatus; readOnly: boolean; split?: OpeningSplit }) {
   const t = useTranslations("opening");
   const [line, setLine] = useState<OpeningLine | null>(null);
   const left = status.items.filter((i) => ["unchecked", "changed"].includes(openingState(i))).length;
@@ -30,6 +34,7 @@ export function OpeningChecklist({ shopId, status, readOnly }: { shopId: string;
         {status.items.map((i) => {
           const state = openingState(i);
           const now = i.value ?? i.now_value;
+          const parts = split[i.item];
           return (
             <li key={i.item} className="flex flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6">
               <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -41,6 +46,7 @@ export function OpeningChecklist({ shopId, status, readOnly }: { shopId: string;
                   <div><dt className="text-xs text-muted-foreground">{t("old")}</dt><dd className="tabular-nums">{show(i.item, i.old_value)}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">{i.item === "cash" ? t("countedNow") : t("inFaiyaz")}</dt><dd className="tabular-nums">{show(i.item, now)}</dd></div>
                 </dl>
+                {parts && parts.advance > 0 && <p className="text-xs text-muted-foreground">{t("split", { owed: formatBDT(parts.owed), advance: formatBDT(parts.advance) })}</p>}
                 {i.reason && <p className="text-xs text-muted-foreground wrap-break-word">{t("reasonIs", { reason: i.reason })}</p>}
               </div>
               {!readOnly && (
@@ -55,7 +61,7 @@ export function OpeningChecklist({ shopId, status, readOnly }: { shopId: string;
       {!readOnly && (
         <div className="flex flex-col gap-3 border-t px-4 py-4 md:flex-row md:items-center md:justify-between md:px-6">
           <p className="text-sm text-muted-foreground" aria-live="polite">{left ? t("left", { count: left }) : t("ready")}</p>
-          <SignOff shopId={shopId} disabled={left > 0} />
+          <SignOff shopId={shopId} left={left} />
         </div>
       )}
       {line && <CompareDialog key={line.item} shopId={shopId} line={line} onClose={() => setLine(null)} />}
@@ -99,13 +105,13 @@ function CompareDialog({ shopId, line, onClose }: { shopId: string; line: Openin
           <Field>
             <FieldLabel htmlFor="opening-old">{t("old")}</FieldLabel>
             {counted
-              ? <Input id="opening-old" inputMode="numeric" value={old} onChange={(e) => setOld(e.target.value)} autoComplete="off" />
-              : <MoneyInput id="opening-old" value={old} onChange={(e) => setOld(e.target.value)} />}
+              ? <Input id="opening-old" inputMode="numeric" value={old} onChange={(e) => setOld(e.target.value)} required aria-invalid={old !== "" && oldValue === null} autoComplete="off" />
+              : <MoneyInput id="opening-old" value={old} onChange={(e) => setOld(e.target.value)} required aria-invalid={old !== "" && (oldValue === null || oldValue < 0)} />}
           </Field>
           {line.value === null ? (
             <Field>
               <FieldLabel htmlFor="opening-now">{t("countedNow")}</FieldLabel>
-              <MoneyInput id="opening-now" value={now} onChange={(e) => setNow(e.target.value)} />
+              <MoneyInput id="opening-now" value={now} onChange={(e) => setNow(e.target.value)} required aria-invalid={now !== "" && nowValue === null} />
             </Field>
           ) : (
             <p className="flex justify-between text-sm"><span className="text-muted-foreground">{t("inFaiyaz")}</span><span className="font-medium tabular-nums">{show(line.item, line.value)}</span></p>
@@ -116,21 +122,21 @@ function CompareDialog({ shopId, line, onClose }: { shopId: string; line: Openin
           {difference !== null && difference !== 0 && (
             <Field>
               <FieldLabel htmlFor="opening-reason">{t("reason")}</FieldLabel>
-              <Input id="opening-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
+              <Input id="opening-reason" value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={300} />
               <FieldDescription>{t("reasonHint")}</FieldDescription>
             </Field>
           )}
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{tc("cancel")}</Button>
-          <Button type="submit" form="opening-line" disabled={!valid || busy}>{t("save")}</Button>
+          <SaveButton type="submit" form="opening-line" ready={valid} disabled={busy}>{t("save")}</SaveButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
-function SignOff({ shopId, disabled }: { shopId: string; disabled: boolean }) {
+function SignOff({ shopId, left }: { shopId: string; left: number }) {
   const t = useTranslations("opening");
   const { run } = useRpc();
   const [open, setOpen] = useState(false);
@@ -138,7 +144,7 @@ function SignOff({ shopId, disabled }: { shopId: string; disabled: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <Button disabled={disabled} onClick={() => { setSure(false); setOpen(true); }}>{t("signOff")}</Button>
+      <SaveButton ready={left === 0} reason={t("left", { count: left })} onClick={() => { setSure(false); setOpen(true); }}>{t("signOff")}</SaveButton>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -151,12 +157,12 @@ function SignOff({ shopId, disabled }: { shopId: string; disabled: boolean }) {
           </label>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{t("notYet")}</Button>
-            <Button disabled={!sure || busy} onClick={async () => {
+            <SaveButton ready={sure} reason={t("tickFirst")} disabled={busy} onClick={async () => {
               setBusy(true);
               const { error } = await run("sign_off_opening", { p_shop_id: shopId }, { success: t("signedTitle") });
               setBusy(false);
               if (!error) setOpen(false);
-            }}>{t("signOff")}</Button>
+            }}>{t("signOff")}</SaveButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

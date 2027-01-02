@@ -38,7 +38,7 @@
     "checking": "Save"
   },
   "settled": "Missing pieces settled",
-  "sentAgain": "Sent again on invoice #{no}",
+  "sentAgain": "Sent again on {no}",
   "savedChecking": "Saved as still checking",
   "checkingLine": "{reason}. Next: {owner}",
   "sentForMissing": "Sent for pieces missing from an earlier delivery",

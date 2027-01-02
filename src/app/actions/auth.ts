@@ -116,10 +116,16 @@ export async function changePassword(current: string, next: string): Promise<Sec
   const supabase = await supabaseServer();
   const check = await checkSecret(supabase, current);
   if (check.error) return check;
-  const { error } = await supabase.auth.updateUser({ password: next });
+  // The current password goes along too, so the auth server can require it as well.
+  const { error } = await supabase.auth.updateUser({ password: next, current_password: current });
   if (error) return { error: "weak" };
-  // Anyone signed in elsewhere with the old password is signed out.
-  await supabase.auth.signOut({ scope: "others" });
+  // Anyone signed in elsewhere with the old password is signed out. The password is
+  // already changed here, so a failure is tried once more and then logged, not shown.
+  const first = await supabase.auth.signOut({ scope: "others" });
+  if (first.error) {
+    const second = await supabase.auth.signOut({ scope: "others" });
+    if (second.error) console.error("changePassword: other devices were not signed out", second.error.code);
+  }
   return {};
 }
 

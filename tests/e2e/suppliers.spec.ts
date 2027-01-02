@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { addItem, noHorizontalScroll, shown, signIn, unique } from "./helpers";
+import { addDaysToDate, formatDate, todayDhaka } from "../../src/lib/dates";
 
 // G3: the name typed on a purchase becomes a supplier with a ledger, and the
 // same bill cannot be entered twice.
@@ -32,9 +33,10 @@ test("a company purchase creates its supplier, with a dated bill on the ledger",
   // Paying lowers what is owed and lands on the same ledger.
   await page.getByRole("button", { name: "Record payment" }).click();
   await page.getByLabel("Amount").fill("100");
+  await page.getByLabel("Paid from").selectOption("Cash");
   await page.getByLabel("Reference").fill("CH-1");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText(/Payment saved\. Owed now ৳/)).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Record payment" }).click();
+  await expect(page.getByRole("dialog", { name: "Payment recorded" })).toBeVisible();
   await page.reload();
   await expect(shown(page, "Payment · Cash CH-1")).toBeVisible();
   await noHorizontalScroll(page);
@@ -65,7 +67,7 @@ test("the same bill number from the same supplier is refused", async ({ page }) 
   }
 });
 
-test("an opening balance ages the supplier's old dues, and bills due is the week's cash plan", async ({ page }) => {
+test("an opening balance ages the supplier's old dues, and the list says when the next bill is due", async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, "depot");
   const supplier = unique("Supplier ");
@@ -103,9 +105,10 @@ test("an opening balance ages the supplier's old dues, and bills due is the week
   await page.getByRole("button", { name: "Save purchase" }).click();
   await page.waitForURL(/\/purchases\/[0-9a-f-]{36}$/);
 
-  await page.goto("/suppliers?tab=bills");
+  // The list says when the next bill is to be paid: three days from today.
+  await page.goto(`/suppliers?q=${encodeURIComponent(supplier)}`);
   await expect(shown(page, supplier)).toBeVisible();
-  await expect(shown(page, "Due this week")).toBeVisible();
+  await expect(shown(page, formatDate(addDaysToDate(todayDhaka(), 3)))).toBeVisible();
   await noHorizontalScroll(page);
 });
 

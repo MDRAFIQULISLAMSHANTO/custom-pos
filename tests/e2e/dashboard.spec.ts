@@ -5,6 +5,9 @@ import { noHorizontalScroll, shown, signIn } from "./helpers";
 // the screen behind it.
 
 const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+/** A wide row has its own ledger link; on a phone the whole card opens the shop. */
+const firstBalance = (page: Page) => region(page, "Shop balances").locator('a[href^="/shops/"]').filter({ visible: true });
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 test("the depot dashboard has key figures, what needs attention and balances, all linked", async ({ page }) => {
   await signIn(page, "depot");
@@ -13,7 +16,7 @@ test("the depot dashboard has key figures, what needs attention and balances, al
   }
   await expect(region(page, "Payment methods").getByText("Cash", { exact: true })).toBeVisible();
   await expect(region(page, "Top products").getByRole("link").first()).toBeVisible();
-  await expect(region(page, "Shop balances").getByRole("link", { name: /^Open ledger/ }).filter({ visible: true }).first()).toBeVisible();
+  await expect(firstBalance(page).first()).toBeVisible();
   await noHorizontalScroll(page);
 });
 
@@ -26,7 +29,13 @@ test("the period filter drives the dashboard", async ({ page }) => {
 
 test("a shop's balance opens its ledger", async ({ page }) => {
   await signIn(page, "depot");
-  await region(page, "Shop balances").getByRole("link", { name: /^Open ledger/ }).filter({ visible: true }).first().click();
+  if (isPhone(page)) {
+    await firstBalance(page).first().click();
+    await page.waitForURL(/\/shops\/[0-9a-f-]{36}$/);
+    await page.getByRole("link", { name: "Ledger" }).or(page.getByRole("tab", { name: "Ledger" })).filter({ visible: true }).first().click();
+  } else {
+    await firstBalance(page).and(page.getByRole("link", { name: /^Open ledger/ })).first().click();
+  }
   await expect(page).toHaveURL(/\/shops\/[0-9a-f-]{36}\?tab=ledger/);
 });
 

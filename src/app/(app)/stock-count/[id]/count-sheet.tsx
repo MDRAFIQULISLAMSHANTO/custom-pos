@@ -44,7 +44,9 @@ export function CountSheet({ countId, canEdit, products, initial, owners }: {
     const known = new Set(products.map((p) => p.id));
     return [...products, ...extra.filter((p) => !known.has(p.id))];
   }, [products, extra]);
-  const listed = all.filter((p) => p.stocked || p.id in counts || p.id in typed);
+  // One added by hand stays on the sheet when its box is cleared, so it can be typed again.
+  const added = new Set(extra.map((p) => p.id));
+  const listed = all.filter((p) => p.stocked || added.has(p.id) || p.id in counts || p.id in typed);
   const counted = listed.filter((p) => p.id in counts);
   const open = listed.filter((p) => !(p.id in counts));
   // The one just scanned leads, so its number can be checked without looking for it.

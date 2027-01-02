@@ -186,5 +186,6 @@
     "useAgain": "Use again",
     "productsUsing": "Products using it",
     "visible": "Every shop can use it as soon as you save."
-  }
+  },
+  "signInBusy": "Too many sign-ins at once, or no connection. Wait a minute and try again."
 }

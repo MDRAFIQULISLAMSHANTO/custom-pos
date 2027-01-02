@@ -75,12 +75,12 @@ export function SalesChart({ id, title, note, actions, hint, points, scale, empt
         >
           <p id={`${id}-hint`} className="sr-only">{hint}</p>
           <p role="status" className="sr-only">{points[active]?.label} {points[active]?.amount}</p>
-          <div aria-hidden className="relative mt-6 mb-7 w-9 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+          <div aria-hidden className="relative mt-6 mb-7 max-sm:mb-10 w-9 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
             {scale.map((s) => (
               <span key={s.value} className="absolute right-0 -translate-y-1/2 leading-none" style={{ top: `${(1 - s.value / top) * 100}%` }}>{s.label}</span>
             ))}
           </div>
-          <div aria-hidden className="relative mt-6 mb-7 min-w-0 flex-1">
+          <div aria-hidden className="relative mt-6 mb-7 max-sm:mb-10 min-w-0 flex-1">
             {scale.map((s) => (
               <span key={s.value} className={cn("absolute inset-x-0 border-t", s.value === 0 && "border-line-strong")} style={{ top: `${(1 - s.value / top) * 100}%` }} />
             ))}
@@ -99,7 +99,10 @@ export function SalesChart({ id, title, note, actions, hint, points, scale, empt
                       <span className={cn("money absolute z-10 pb-1 font-display text-xs font-semibold", lean)} style={{ bottom: `${height}%` }}>{p.amount}</span>
                     )}
                     {ticked(i) && (
-                      <span className={cn("absolute top-full left-1/2 -translate-x-1/2 pt-2 text-xs leading-none whitespace-nowrap text-muted-foreground", points.length > 10 && i === last && "right-0 left-auto translate-x-0")}>{p.tick}</span>
+                      <span className={cn("absolute top-full left-1/2 -translate-x-1/2 pt-2 text-xs leading-none whitespace-nowrap text-muted-foreground",
+                        // On a phone the weekday stands over the day, and the label next to the last one makes room for it.
+                        points.length <= 10 ? "max-sm:w-full max-sm:text-center max-sm:whitespace-normal" : last - i === 5 && "max-sm:hidden",
+                        points.length > 10 && i === last && "right-0 left-auto translate-x-0")}>{p.tick}</span>
                     )}
                   </li>
                 );

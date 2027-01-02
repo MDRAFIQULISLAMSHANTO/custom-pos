@@ -6,9 +6,13 @@ import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { staffEmail } from "@/lib/staff-email";
+import { parseError } from "@/lib/errors";
 import { LOCK_COOKIE, SESSION_COOKIE } from "@/lib/lock-cookie";
 
-export type LoginState = { error?: "failed" | "locked" | "inactive" } | undefined;
+export type LoginState = { error?: "failed" | "locked" | "inactive" | "busy" } | undefined;
+
+/** No answer about the password: too many sign-ins at once, or the auth server was not reached. */
+const unanswered = (error: { status?: number }) => !error.status || error.status === 429 || error.status >= 500;
 
 const staffSchema = z.object({
   shopCode: z.string().trim().regex(/^[a-zA-Z0-9]{2,20}$/),
@@ -28,14 +32,17 @@ async function signIn(login: string, password: string): Promise<LoginState> {
 
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email: login, password });
+  // Not a wrong try, so it does not count towards the lockout.
+  if (error && unanswered(error)) return { error: "busy" };
   await admin.rpc("svc_record_login", { p_login: login, p_succeeded: !error });
   if (error) return { error: "failed" };
 
   // A revoked profile can still hold valid auth credentials; refuse it here.
   const { error: ctxError } = await supabase.rpc("get_my_context");
   if (ctxError) {
-    await supabase.auth.signOut();
-    return { error: "inactive" };
+    await supabase.auth.signOut({ scope: "local" });
+    // Only a refusal means the account is off. A dropped connection says so instead.
+    return { error: parseError(ctxError).code === "NOT_PERMITTED" ? "inactive" : "busy" };
   }
   const { data: sessionId } = await supabase.rpc("start_session");
   const store = await cookies();
@@ -90,7 +97,7 @@ export async function getSessionId() {
   return store.get(SESSION_COOKIE)?.value ?? null;
 }
 
-export type SecretResult = { error?: "wrong" | "locked" | "weak" | "failed" };
+export type SecretResult = { error?: "wrong" | "locked" | "weak" | "failed" | "busy" };
 
 /** Is this the signed-in person's own PIN or password? Wrong tries count like sign-in tries. */
 async function checkSecret(supabase: Awaited<ReturnType<typeof supabaseServer>>, secret: string): Promise<SecretResult> {
@@ -101,6 +108,7 @@ async function checkSecret(supabase: Awaited<ReturnType<typeof supabaseServer>>,
   const { data: locked } = await admin.rpc("svc_login_locked", { p_login: email });
   if (locked) return { error: "locked" };
   const { error } = await supabase.auth.signInWithPassword({ email, password: secret });
+  if (error && unanswered(error)) return { error: "busy" };
   await admin.rpc("svc_record_login", { p_login: email, p_succeeded: !error });
   return error ? { error: "wrong" } : {};
 }

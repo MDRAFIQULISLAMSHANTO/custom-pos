@@ -41,7 +41,7 @@ const n = (v: unknown) => Number(v ?? 0);
 export default async function ReportsPage({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireRole("depot_admin", "shop_admin");
   const t = await getTranslations("reports");
-  const { formatDateTime, formatDate, formatMonth } = await getDates();
+  const { formatDateTime, formatDate, formatMonth, formatTick } = await getDates();
   const tc = await getTranslations("common");
   const td = await getTranslations("dues");
   const sp = await searchParams;
@@ -197,7 +197,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
     if (byDay) for (let d = from; d <= to; d = addDaysToDate(d, 1)) keys.push(d);
     else keys.push(...[...sold.keys()].sort());
     const points: ChartPoint[] = keys.map((k) => ({
-      key: k, label: periodLabel(k), tick: byDay ? periodLabel(k).replace(/ \d{4}$/, "") : periodLabel(k), amount: formatBDT(sold.get(k) ?? 0), value: sold.get(k) ?? 0,
+      key: k, label: periodLabel(k), tick: byDay ? formatTick(k, keys.length) : periodLabel(k), amount: formatBDT(sold.get(k) ?? 0), value: sold.get(k) ?? 0,
     }));
     body = (
       <div className="flex flex-col gap-4">

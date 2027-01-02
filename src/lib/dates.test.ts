@@ -63,3 +63,13 @@ describe("formatMonth", () => {
     expect(formatMonth("2027-01")).toBe("Jan 2027");
   });
 });
+
+describe("chart labels", () => {
+  it("are a weekday for a week and a short month past that, with no year", async () => {
+    const { datesFor } = await import("./dates");
+    expect(datesFor("en").formatTick("2026-12-27", 7)).toBe("Sun 27");
+    expect(datesFor("bn").formatTick("2026-12-29", 7)).toBe("মঙ্গল 29");
+    expect(datesFor("en").formatTick("2026-12-27", 30)).toBe("27 Dec");
+    expect(datesFor("bn").formatTick("2026-12-27", 30)).toBe("27 ডিসে");
+  });
+});

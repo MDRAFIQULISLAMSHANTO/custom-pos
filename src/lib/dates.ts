@@ -94,6 +94,15 @@ const MONTHS: Record<string, string[]> = {
   bn: ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"],
 };
 
+// Short forms for under a chart's bars, where seven have to fit on a phone.
+const TICKS: Record<string, { days: string[]; months: string[] }> = {
+  en: { days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], months: MONTHS.en ?? [] },
+  bn: {
+    days: ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"],
+    months: ["জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন", "জুলা", "আগ", "সেপ্টে", "অক্টো", "নভে", "ডিসে"],
+  },
+};
+
 const clockFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: DHAKA_TZ, hour: "numeric", minute: "2-digit", hour12: true });
 
 /**
@@ -114,6 +123,12 @@ export function datesFor(locale: string) {
     formatDay: (value: string | Date) => {
       const [y, m, d] = parts(dateOf(value));
       return String(y) === todayDhaka().slice(0, 4) ? `${d} ${months[m - 1]}` : `${d} ${months[m - 1]} ${y}`;
+    },
+    /** Under a chart bar: "Tue 22" while every bar has a label, "22 Dec" when only some do. Never the year. */
+    formatTick: (date: string, bars: number) => {
+      const [y, m, d] = parts(date);
+      const names = locale.startsWith("bn") ? TICKS.bn : TICKS.en;
+      return bars <= 10 ? `${names?.days[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d}` : `${d} ${names?.months[m - 1]}`;
     },
     formatDateTime: (value: string | Date) => `${formatDate(value)}, ${clockFormatter.format(typeof value === "string" ? new Date(value) : value)}`,
     formatTime: (value: string | Date) => clockFormatter.format(typeof value === "string" ? new Date(value) : value),

@@ -164,7 +164,8 @@ export async function openDialog(page: Page, button: string, field: Locator) {
     // Once it is open a second click would only hit the overlay, so click only
     // while it is still shut.
     if (!(await field.isVisible())) {
-      await page.getByRole("button", { name: button }).click({ timeout: 2_000 });
+      // An empty list offers the same button a second time.
+      await page.getByRole("button", { name: button }).first().click({ timeout: 2_000 });
     }
     await expect(field).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 20_000 });

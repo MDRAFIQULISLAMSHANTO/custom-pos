@@ -6,7 +6,7 @@ import {
 import { requireRole } from "@/lib/session";
 import { db, getRule, rpc } from "@/lib/data";
 import { formatBDT } from "@/lib/money";
-import { addDaysToDate, spanRange, todayDhaka } from "@/lib/dates";
+import { addDaysToDate, daysBetween, spanRange, todayDhaka } from "@/lib/dates";
 import { chartScale } from "@/lib/chart";
 import { docNo } from "@/lib/doc-no";
 import { getDates } from "@/lib/server-dates";
@@ -62,12 +62,13 @@ function periodOf(sp: Params) {
 /** One bar per day of the period, empty ones included: a quiet week must not look like a busy one. */
 async function chartPoints(rows: Summary["by_period"] | undefined, from: string, to: string): Promise<ChartPoint[]> {
   const t = await getTranslations("dashboard");
-  const { formatDate, formatDay } = await getDates();
+  const { formatDate, formatTick } = await getDates();
+  const bars = daysBetween(from, to) + 1;
   const by = new Map((rows ?? []).map((r) => [r.period, n(r.sales_paisa)]));
   const out: ChartPoint[] = [];
   for (let d = from; d <= to; d = addDaysToDate(d, 1)) {
     const v = by.get(d) ?? 0;
-    out.push({ key: d, label: formatDate(d), tick: d === to ? t("today") : formatDay(d), amount: formatBDT(v), value: v });
+    out.push({ key: d, label: formatDate(d), tick: d === to ? t("today") : formatTick(d, bars), amount: formatBDT(v), value: v });
   }
   return out;
 }

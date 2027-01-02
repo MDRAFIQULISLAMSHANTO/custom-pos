@@ -30,7 +30,7 @@ function AccountRow({ icon, title, body, action }: { icon: ReactNode; title: str
   );
 }
 
-const MESSAGE = { wrong: "wrongPassword", locked: "tooManyTries", weak: "passwordFailed", failed: "notSaved" } as const;
+const MESSAGE = { wrong: "wrongPassword", locked: "tooManyTries", weak: "passwordFailed", failed: "notSaved", busy: "signInBusy" } as const;
 
 function CurrentPassword({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useTranslations("settings");

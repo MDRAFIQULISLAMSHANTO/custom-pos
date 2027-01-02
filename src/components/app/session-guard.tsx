@@ -158,7 +158,7 @@ export function SessionGuard({ sessionId, startLocked, children }: {
                 <p className="text-sm text-muted-foreground">{t("idleBody")}</p>
               </div>
             </div>
-            {failed && <Notice tone="danger">{failed === "locked" ? t("locked") : isStaff ? t("wrongPin") : t("wrongPassword")}</Notice>}
+            {failed && <Notice tone="danger">{failed === "locked" || failed === "busy" ? t(failed) : isStaff ? t("wrongPin") : t("wrongPassword")}</Notice>}
             {isStaff ? (
               <div className="flex flex-col gap-2">
                 <label className="field-label" htmlFor="unlock-secret">{secretLabel}</label>

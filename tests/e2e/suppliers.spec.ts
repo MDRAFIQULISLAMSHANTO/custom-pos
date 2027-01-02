@@ -38,7 +38,7 @@ test("a company purchase creates its supplier, with a dated bill on the ledger",
   await page.getByRole("dialog").getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByRole("dialog", { name: "Payment recorded" })).toBeVisible();
   await page.reload();
-  await expect(shown(page, "Payment · Cash CH-1")).toBeVisible();
+  await expect(shown(page, "Paid. Cash · CH-1")).toBeVisible();
   await noHorizontalScroll(page);
 });
 

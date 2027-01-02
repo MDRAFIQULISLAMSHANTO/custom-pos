@@ -170,7 +170,7 @@ export function CountSheet({ countId, canEdit, products, initial, owners }: {
             {canEdit && (
               <>
                 <p className="text-sm text-muted-foreground">{t("countHint")}</p>
-                <SaveButton size="lg" ready={counted.length > 0} reason={t("noItems")} onClick={() => { setReview(true); setShown(SHOWN); window.scrollTo({ top: 0 }); }}>{t("review")}</SaveButton>
+                <SaveButton size="lg" ready={counted.length > 0 || Object.values(typed).some(Boolean)} reason={t("noItems")} onClick={async () => { await sending.current; setReview(true); setShown(SHOWN); window.scrollTo({ top: 0 }); }}>{t("review")}</SaveButton>
               </>
             )}
           </div>
